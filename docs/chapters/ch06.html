@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6章　服务器内存子系统架构 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item active" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="6">第6章　服务器内存子系统架构</h1>
+<blockquote>
+<p>本章目标：把内存条放回整台服务器里，理解 CPU 内存控制器、通道、NUMA、地址交织与时钟协同是如何工作的，以及为什么"同样容量、插法不同"性能会差很多。读完你应该能自己画出一台服务器的内存拓扑，并解释降频与跨节点访问的代价。</p>
+</blockquote>
+<hr>
+<h2 id="61-24-12">6.1 引子：为什么插满 24 条反而不如插 12 条快</h2>
+<p>一个常让新手困惑的现象：某双路服务器有 24 个内存槽，业务团队为了"用满预算"插满了 24 条 64 GB，结果内存带宽测试反而比只插 12 条 128 GB 略低。</p>
+<p>原因藏在平台的频率策略里：1DPC（每通道 1 条）时能跑 DDR5-6400，2DPC（每通道 2 条）时总线负载加重，只能降到 4800 MT/s。算一笔：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>总容量</th>
+<th>1DPC/2DPC</th>
+<th>运行速率</th>
+<th>单通道带宽</th>
+<th>12 通道理论带宽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 × 128 GB</td>
+<td>1536 GB</td>
+<td>1DPC</td>
+<td>6400 MT/s</td>
+<td>51.2 GB/s</td>
+<td><strong>614.4 GB/s</strong></td>
+</tr>
+<tr>
+<td>24 × 64 GB</td>
+<td>1536 GB</td>
+<td>2DPC</td>
+<td>4800 MT/s</td>
+<td>38.4 GB/s</td>
+<td><strong>460.8 GB/s</strong></td>
+</tr>
+</tbody>
+</table>
+<p>同样 1.5 TB 容量，带宽却少了 25%，再加上训练裕度收紧与实际达成率下降，性能反而不如插 12 条并不奇怪。</p>
+<p>这个例子说明：<strong>服务器内存的性能不是"条数 × 单条速率"这么简单，它是整个子系统架构共同作用的结果。</strong></p>
+<hr>
+<h2 id="62-numa-cpu">6.2 NUMA：两颗 CPU 各有各的院子</h2>
+<p>现代多路服务器里，每颗 CPU 都集成自己的内存控制器（IMC），各自直连一部分内存插槽。CPU 访问<strong>本地内存</strong>走自己的 IMC，速度快；访问<strong>远端内存</strong>（另一颗 CPU 挂的）需要经过 CPU 之间的互联链路（Intel 的 UPI、AMD 的 Infinity Fabric），延迟更高、带宽也受链路限制。</p>
+<p>这就是 <strong>NUMA（Non-Uniform Memory Access，非一致内存访问）</strong>。</p>
+<div class="mermaid">flowchart TB
+    subgraph S0["Socket 0 / NUMA node 0"]
+        CPU0["CPU 0 + IMC"] --> LOC0["本地内存<br/>12 通道"]
+    end
+    subgraph S1["Socket 1 / NUMA node 1"]
+        CPU1["CPU 1 + IMC"] --> LOC1["本地内存<br/>12 通道"]
+    end
+    CPU0 <-->|"UPI / Infinity Fabric<br/>跨 socket 访问"| CPU1
+</div>
+<p>在 Linux 上可以用 <code>numactl -H</code> 看到这套拓扑：</p>
+<pre><code class="language-text">available: 2 nodes (0-1)
+node 0 cpus: 0 1 2 ... 95
+node 0 size: 515400 MB
+node 1 cpus: 96 97 98 ... 191
+node 1 size: 515400 MB
+node distances:
+node   0   1
+  0:  10  21
+  1:  21  10
+</code></pre>
+<p><code>node distances</code> 里的 10 与 21 是相对访问代价：同节点为 10，跨节点约 2 倍。从绝对延迟看，本地 DDR5 访问约 80~100 ns，远端可能增加到 140~200 ns；而 UPI/Infinity Fabric 链路带宽虽高，却要由跨节点流量与 CPU 间一致性流量共同分享。</p>
+<p>对数据库、Redis、Java 大堆这类内存敏感应用，如果线程跑在 node 0、内存却分配在 node 1，等于每次访存都绕远路，性能损失可能达到 20%~40%。更隐蔽的是，Linux 默认采用"首次触碰分配"（first-touch）：<strong>物理页分配在第一次写入它的那个 CPU 所在的节点</strong>。如果初始化数据的线程集中在 node 0，而后续业务线程分布在两颗 CPU 上，就天然制造了大量远端访问。</p>
+<p><strong>NUMA 亲和性</strong>因此是服务器性能调优第一课：让计算靠近数据（<code>numactl --cpunodebind</code> / <code>--membind</code>，或开启内核自动 NUMA 均衡 <code>numad</code> / <code>kernel.numa_balancing</code>）。第 10 章会带大家实际测出这个差异。</p>
+<hr>
+<h2 id="63">6.3 通道与子通道：并行公路有几条</h2>
+<p>一个<strong>通道（Channel）</strong>是一套独立的数据总线（64 bit，ECC 则 72 bit）及配套的地址/命令信号。DDR5 把每个逻辑通道拆成两个 32-bit <strong>子通道（Sub-channel）</strong>，各自有独立的片选与命令时序，能并行服务不同请求。</p>
+<p>典型平台配置：</p>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>单路通道数</th>
+<th>单路最高速率（代表配置）</th>
+<th>单路理论带宽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intel Xeon Scalable 第 4/5 代</td>
+<td>8 通道</td>
+<td>DDR5-4800 / 5600</td>
+<td>307.2 / 358.4 GB/s</td>
+</tr>
+<tr>
+<td>Intel Xeon 6（部分型号）</td>
+<td>8 / 12 通道</td>
+<td>DDR5-6400</td>
+<td>409.6 / 614.4 GB/s</td>
+</tr>
+<tr>
+<td>AMD EPYC 9004</td>
+<td>12 通道</td>
+<td>DDR5-4800</td>
+<td>460.8 GB/s</td>
+</tr>
+<tr>
+<td>AMD EPYC 9005</td>
+<td>12 通道</td>
+<td>DDR5-6400</td>
+<td>614.4 GB/s</td>
+</tr>
+</tbody>
+</table>
+<p>带宽公式回顾（第 1 章）：<code>速率(MT/s) × 8 Byte × 通道数</code>。双路系统理论上再乘以 2，但实际跨 socket 流量要过 UPI，不能简单线性叠加。</p>
+<p><strong>插满通道比插大容量更重要</strong>：同样 512 GB，插 8 条 64 GB（8 通道全满）通常明显快于插 4 条 128 GB（只开 4 通道）。因为通道数直接决定能同时服务多少访存请求。</p>
+<p><strong>还要警惕不对称插法。</strong> 有些 administrator 为了省钱只在部分通道插条，比如 12 通道平台只插 6 条。此时硬件可能启用"部分通道交织"，地址只映射到已插条的通道；也可能因配置不合规而退化为单通道模式，带宽断崖式下跌。具体行为依平台而异，务必以 OEM 的内存配置手册为准（第 9 章）。</p>
+<hr>
+<h2 id="64">6.4 地址交织：把请求摊到所有通道上</h2>
+<p>光有 12 条通道还不够，还得让数据<strong>均匀铺开</strong>，否则热点全挤在一个通道上，其余通道闲着。这就是<strong>地址交织（Interleaving）</strong>的工作：把连续物理地址按一定粒度轮流映射到不同通道、Rank、Bank。</p>
+<div class="mermaid">flowchart LR
+    A["CPU 物理地址"] --> B["通道交织<br/>按 256B / 1KB / 4KB 粒度轮流"]
+    B --> C["Rank 交织<br/>交替使用不同 Rank"]
+    C --> D["Bank / Bank Group 交织<br/>隐藏行激活开销"]
+    D --> E["Row / Column<br/>最终定位到单元"]
+</div>
+<p>交织粒度由平台固件设定，常见为 256 B 到 4 KB：</p>
+<table>
+<thead>
+<tr>
+<th>粒度</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>较小（如 256 B）</td>
+<td>连续访问迅速摊到所有通道，带宽利用率高</td>
+<td>命令调度开销略增，跨通道频繁</td>
+</tr>
+<tr>
+<td>较大（如 4 KB）</td>
+<td>单通道内局部性好，适合大块顺序访问</td>
+<td>小于粒度的数据热点可能集中在一个通道</td>
+</tr>
+</tbody>
+</table>
+<p>交织的最终效果，是把"串行的一串地址访问"变成"多通道、多 Rank、多 Bank 并行的流水线"。这也是为什么 STREAM 顺序读写能逼近理论带宽，而随机小访问远达不到——后者打散了行局部性，还容易撞上同一 Bank 的行冲突。</p>
+<p>顺带一提，DDR5 双 32-bit 子通道让交织又多了一个维度：即便只访问一个通道，两个子通道也可以并行处理不同请求，进一步降低了"撞车"概率。</p>
+<hr>
+<h2 id="65-dimm">6.5 从物理地址到 DIMM：一条完整的定位链路</h2>
+<p>把前面几层串起来，一个物理地址的解码大致经过：</p>
+<ol>
+<li><strong>NUMA 节点选择</strong>：高位地址或操作系统页表策略决定它归属哪个 Socket；</li>
+<li><strong>通道选择</strong>：交织位决定走哪个内存通道（进而哪个内存控制器）；</li>
+<li><strong>子通道 / 片选（CS）选择</strong>：决定是本通道的另一个子通道、哪一个 Rank（哪一条 DIMM 的哪一面）；</li>
+<li><strong>Bank Group / Bank 选择</strong>：决定颗粒内部的哪个 Bank；</li>
+<li><strong>Row / Column 选择</strong>：激活行、再读列，最终定位到 1T1C 单元。</li>
+</ol>
+<div class="mermaid">flowchart TB
+    PA["物理地址"] --> N["NUMA 节点 / Socket"]
+    N --> CH["通道 Channel"]
+    CH --> SUB["子通道 Sub-channel"]
+    SUB --> CS["片选 CS → Rank / DIMM"]
+    CS --> BG["Bank Group → Bank"]
+    BG --> RC["Row → Activate<br/>Column → Read/Write"]
+</div>
+<p>理解这条链路有个实际好处：当 EDAC 日志报出 <code>socket:0 imc:0 rank:0 bg:3 ba:1 row:b82f col:1c8</code> 时（第 5 章），你会知道它精确到了哪一层，也就明白为什么同一地址反复出错指向单个单元，而地址分散更像是通道或供电层面的问题。</p>
+<hr>
+<h2 id="66-gear">6.6 Gear 模式与频率协同</h2>
+<p>内存频率不必与 CPU 内核频率同步。Intel 平台引入 <strong>Gear 模式</strong>来协调内存控制器时钟（MCC）与内存时钟（MC）：</p>
+<ul>
+<li><strong>Gear 1</strong>：内存控制器与内存同频，延迟低，但控制器频率受限于内存频率；</li>
+<li><strong>Gear 2 / Gear 4</strong>：控制器与内存按 1:2 或 1:4 分频，能支持更高的内存速率，代价是跨时钟域增加少量延迟。</li>
+</ul>
+<p>对服务器而言，带宽敏感型负载（HPC、AI 推理、大吞吐数据库）通常倾向更高内存频率；延迟敏感型负载则要权衡 Gear 带来的额外时钟域延迟。</p>
+<p>此外，内存频率还会与 UPI 互联频率、PCIe 分频共享时钟资源，平台 BIOS 里的频率组合往往有既定规则，不是想设多少就设多少。当 BIOS 里把内存设为某档速率后，UPI 或 PCIe 可能被连带降频——这也是"改了内存频率，网卡/存储性能变了"这类诡异现象的根源之一。</p>
+<hr>
+<h2 id="67">6.7 多通道与多核的带宽匹配：一个粗略估算</h2>
+<p>CPU 核心数与内存带宽之间需要大致匹配。以一颗 192 核、12 通道 DDR5-6400（614.4 GB/s）的处理器为例，平均每个核心理论上能分到约 3.2 GB/s。听起来不少，但一个核心在 3 GHz 下每周期可以发出多次访存请求，如果业务是流式读大数组，少量核心就能把一条通道打满。</p>
+<p>经验上可以这么判断：</p>
+<ul>
+<li><strong>每核带宽 &lt; 2 GB/s</strong>：多核并发时容易撞带宽墙，增加核心数收益递减；</li>
+<li><strong>每核带宽 3~5 GB/s</strong>：多数通用服务器负载处于较为平衡的区间；</li>
+<li><strong>AI / HPC 场景</strong>：往往特意提高通道数或改用 MRDIMM，把每核带宽往上推。</li>
+</ul>
+<p>估算本身很粗糙，但它能帮你在选型时建立直觉：核数翻倍而通道数不变，内存带宽并不会跟着翻倍，此时升级内存子系统（更多通道、MRDIMM、HBM）可能比加 CPU 更划算。</p>
+<hr>
+<h2 id="68-12">6.8 一个完整配置推演：12 通道平台的三种插法</h2>
+<p>假设某双路服务器每路 12 通道、每通道 2 个槽（共 48 槽），平台规则为 1DPC 支持 6400 MT/s、2DPC 降至 4800 MT/s。目标配置约 1.5 TB 单路容量，比较三种方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>插法</th>
+<th>单路容量</th>
+<th>运行速率</th>
+<th>单路理论带宽</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>12 × 128 GB（1DPC）</td>
+<td>1536 GB</td>
+<td>6400 MT/s</td>
+<td>614.4 GB/s</td>
+<td>带宽最优，槽位留一半便于后续扩容</td>
+</tr>
+<tr>
+<td>B</td>
+<td>24 × 64 GB（2DPC）</td>
+<td>1536 GB</td>
+<td>4800 MT/s</td>
+<td>460.8 GB/s</td>
+<td>容量相同但带宽低 25%，不推荐</td>
+</tr>
+<tr>
+<td>C</td>
+<td>12 × 64 GB（1DPC）</td>
+<td>768 GB</td>
+<td>6400 MT/s</td>
+<td>614.4 GB/s</td>
+<td>带宽与 A 相同，容量小一半，成本更低</td>
+</tr>
+</tbody>
+</table>
+<p>如果业务实测只需要 600 GB 而带宽吃紧，方案 C 明显优于把钱花在 2DPC 上；如果业务确实需要 1.5 TB，方案 A 优于方案 B；只有当平台不支持 128 GB 单条、或预算受限只能用 64 GB 条时，方案 B 才成为无奈之选。</p>
+<p>这个推演也说明了第 9 章选型时的核心顺序：<strong>先定通道与 DPC 策略以锁定带宽，再选单条容量以满足容量需求，最后核 QVL 与板型。</strong></p>
+<hr>
+<h2 id="69">6.9 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. 多路服务器采用 NUMA 架构，本地与远端内存访问代价不同；首次触碰分配与亲和性调优是内存性能优化的第一步。
+2. 通道数决定并行度，DDR5 子通道进一步细化并发；"插满通道且对称"常比"插大单条"更重要。
+3. 地址交织把连续地址摊到多通道、多 Rank、多 Bank，是并行度得以发挥的前提；交织粒度需要匹配访问模式。
+4. 物理地址到 DIMM 的解码链路与 EDAC 错误日志字段一一对应，是故障定位的理论基础。
+5. 1DPC/2DPC 的频率折衷、Gear 模式与平台时钟协同，决定了"标称速率"与"实际运行速率"的差距。</p>
+<p><strong>思考题：</strong>
+1. 双路服务器中，一个线程在 socket 0 上频繁访问挂载在 socket 1 的内存，会发生什么？用什么工具可以确认？
+2. 同样 512 GB 内存，8 通道各插 1 条 64 GB 与 4 通道各插 1 条 128 GB，理论带宽差多少？
+3. 为什么"插满 24 条"有时反而比"插 12 条"慢？除了降频，还有哪些可能原因？
+4. 首次触碰（first-touch）分配机制，会给多线程程序的初始化代码带来什么坑？</p>
+<hr>
+<h2 id="_1">本章主要参考资料</h2>
+<ul>
+<li>AMD EPYC 9004/9005、Intel Xeon Scalable 与 Xeon 6 平台内存规格资料</li>
+<li>Linux <code>numactl</code> / NUMA 内核文档与 EDAC 地址解码实践资料</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch05.html">← 第5章　ECC 与 RAS 体系</a>
+<a class="pager-link next" href="ch07.html">第7章　HBM 与 AI 服务器内存 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

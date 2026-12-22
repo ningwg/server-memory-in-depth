@@ -42,5 +42,6 @@
 
 ---
 
+> 在线阅读：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　一键下载：[全书 PDF（107 页）](https://ningwg.github.io/server-memory-in-depth/server-memory-in-depth.pdf)
 > 本文图表使用 Mermaid 编写，GitHub / GitBook 可直接渲染；发布公众号时导出为静态图片。
 > 文中数据均来自公开标准、厂商资料与公开技术文献，具体产品规格以官方最新文档与平台 QVL 为准。

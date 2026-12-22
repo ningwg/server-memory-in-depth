@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4章　内存模组硬件解剖 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item active" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="4">第4章　内存模组硬件解剖</h1>
+<blockquote>
+<p>本章目标：把一条服务器内存条拆开，看清每颗芯片干什么、信号怎么走、开机时经历了哪些"训练"，以及 MRDIMM 凭什么做到带宽翻倍。读完你应该能解释"为什么服务器冷启动那么慢"，以及"为什么换条重插有时能解决玄学问题"。</p>
+</blockquote>
+<hr>
+<h2 id="41-rdimm">4.1 引子：拆开一条 RDIMM</h2>
+<p>拿一条 DDR5 RDIMM 放在桌上，它看起来只是块绿色（或黑色）PCB，中间一排黑色大方块是 DRAM 颗粒，旁边几颗小芯片，底部一排金手指。但如果把信号按功能分组，你会发现这是一套精心设计的"高速公路网"：</p>
+<table>
+<thead>
+<tr>
+<th>信号组</th>
+<th>包含信号</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址/命令/时钟</td>
+<td>CA、CLK、CS、CKE、ACT 等</td>
+<td>CPU 发号施令，告诉颗粒"打开哪一行、做什么操作"</td>
+</tr>
+<tr>
+<td>数据选通</td>
+<td>DQS、DM/DBI</td>
+<td>DQS 是伴随数据的选通脉冲，用来在接收端对齐 DQ；DM 是写数据掩码</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>DQ</td>
+<td>真正搬运数据的通道</td>
+</tr>
+<tr>
+<td>校验</td>
+<td>CB（Check Bit）</td>
+<td>ECC 校验位走的独立通道，与 DQ 一起构成 72-bit 码字</td>
+</tr>
+<tr>
+<td>配置与感知</td>
+<td>SPD Hub、TS（I²C/I3C）</td>
+<td>模组身份、温度、电源状态</td>
+</tr>
+<tr>
+<td>电源</td>
+<td>5 V / 12 V 输入，条内生成 VDD / VDDQ / VPP</td>
+<td>给颗粒与接口芯片供电</td>
+</tr>
+</tbody>
+</table>
+<p>服务器内存条上所有"多出来的芯片"，本质上都在解决一件事：<strong>让这些信号在更高频率、更多条数、更大容量下还能被正确识别</strong>。下一节从最核心的 RCD 开始。</p>
+<hr>
+<h2 id="42-rcd">4.2 RCD：为什么加一级寄存器就能插更多条</h2>
+<p>RDIMM 的核心器件是 <strong>RCD（Registering Clock Driver，寄存时钟驱动器）</strong>。CPU 内存控制器发出的地址、命令和时钟，先到 RCD，由 RCD 寄存、整形、重新驱动，再分发到本条 DIMM 上的 DRAM 颗粒。</p>
+<div class="mermaid">flowchart LR
+    IMC["CPU 内存控制器"] -->|"CA / CLK<br/>每通道 1~2 条 DIMM"| RCD["RCD 寄存器"]
+    RCD -->|"重驱动后 CA / CLK"| G0["DRAM 颗粒组 0"]
+    RCD --> G1["DRAM 颗粒组 1"]
+    RCD --> GN["……颗粒 N"]
+    IMC -.->|"DQ / DQS / CB<br/>直连"| G0
+    IMC -.-> G1
+</div>
+<p>两个细节值得注意：</p>
+<p><strong>第一，RCD 只缓冲地址/命令/时钟，不缓冲数据。</strong> 数据线（DQ/DQS/CB）仍然是内存控制器直连 DRAM 颗粒。所以 RDIMM 降低的是"命令总线负载"，而不是"数据总线负载"；要连数据也缓冲，就得靠 LRDIMM 的 DB。</p>
+<p><strong>第二，"寄存"意味着一拍延迟。</strong> 命令在 RCD 里寄存一拍再发出，所以 RDIMM 相比 UDIMM 会有轻微的延迟增加。这点代价换来的是信号完整性、可插条数与容量上限，对服务器而言非常划算。</p>
+<p>在 DDR5 上，一颗 RCD 对应一条 DIMM 的两个 32-bit 子通道，缓冲并重新驱动对应的 CA/CLK，并支持多个片选输出。它是整条模组上技术含量最高的逻辑芯片之一：要在 6400 MT/s 以上的速率下保持极低的抖动与足够眼图裕度，本身就是一项模拟/混合信号设计挑战。</p>
+<hr>
+<h2 id="43-lrdimm-db">4.3 LRDIMM 的 DB：把数据总线也扛下来</h2>
+<p><strong>LRDIMM（Load-Reduced DIMM，减载 DIMM）</strong> 在 RCD 之外增加了 <strong>DB（Data Buffer，数据缓冲器）</strong>。DDR4 时代典型架构是"1 颗 RCD + 9 颗 DB"，DDR5 演变为"1 + 10"。</p>
+<div class="mermaid">flowchart LR
+    IMC["CPU 内存控制器"] <-->|"CA / CLK"| RCD["RCD"]
+    IMC <-->|"主机侧 DQ / DQS"| DB["DB ×10<br/>数据缓冲器"]
+    RCD --> D["DRAM 颗粒（多 Rank）"]
+    DB <--> D
+</div>
+<p>DB 位于金手指与 DRAM 颗粒之间，是个双向缓冲：写数据时，主机侧数据先进入 DB，再由 DB 分发给目标颗粒；读数据时，DB 把多颗颗粒的数据汇聚、对齐后送给主机。</p>
+<p>这样内存控制器直接面对的负载只剩 RCD 和 DB，与条上颗粒数量、Rank 数基本解耦。这就是"减载"的含义：CPU 不再需要直接带动几十颗颗粒的电容。</p>
+<p><strong>收益</strong>是单条容量可以做到很大（3DS 堆叠 + 多 Rank，单条 256 GB 甚至更高），且在多 DPC 配置下信号裕度更好。<strong>代价</strong>是数据多经过一级缓冲，延迟比 RDIMM 更高，DB 芯片也增加了成本与功耗。因此 LRDIMM 更适合"容量密度优先、对延迟相对不敏感"的场景，例如大内存数据库、内存计算。</p>
+<hr>
+<h2 id="44-mrdimmmrcd-mdb">4.4 MRDIMM：MRCD + MDB 如何让带宽翻倍</h2>
+<p><strong>MRDIMM（Multiplexed Rank DIMM，多路复用 DIMM）</strong> 是 DDR5 时代最重要的模组创新，也是本节最值得展开的内容。</p>
+<p>它的目标很直接：<strong>不提高单颗 DRAM 颗粒的运行速率，却让主机侧的数据吞吐翻倍。</strong> 做法可以概括为"两个阵列同时干活，出口按两倍速率交错送出"：</p>
+<div class="mermaid">flowchart LR
+    MC["主机内存控制器<br/>12800 MT/s"] <-->|"高速主机侧接口"| MDB["MDB ×10<br/>多路数据缓冲器"]
+    MDB <-->|"A 侧阵列<br/>6400 MT/s"| A["DRAM 阵列 A<br/>2 个物理 Rank"]
+    MDB <-->|"B 侧阵列<br/>6400 MT/s"| B["DRAM 阵列 B<br/>2 个物理 Rank"]
+    MRCD["MRCD ×1<br/>生成 4 个独立片选"] --> A
+    MRCD --> B
+</div>
+<h3 id="_1">三条关键机制</h3>
+<p><strong>1）MDB 的双面接口与交错合并。</strong> 每颗 MDB 有两个独立的 DRAM 侧接口（A 侧与 B 侧），分别接一组 DRAM 阵列；主机侧只有一个接口，但速率是 DRAM 侧的两倍。MDB 把两侧读来的数据缓存，按 A、B 交替的顺序以两倍采样率送出。类似两条慢速传送带汇入一条快速传送带：只要两条慢线轮流供货，出口就能一直满载。</p>
+<p><strong>2）MRCD 提供 4 个独立片选。</strong> 标准 RCD 只支持 2 个片选（对应 2 个 Rank），MRCD 支持 4 个，因此 MRDIMM 最多可支持 4 个物理 Rank，容量也随之翻倍。</p>
+<p><strong>3）DRAM 颗粒本身无需改动。</strong> 第二代 MRDIMM 只需升级 MRCD/MDB 芯片组，沿用成熟的 DDR5 颗粒；升级的是"组织与接口"，不是颗粒工艺。</p>
+<h3 id="_2">带宽是怎么算出来的</h3>
+<p>以 12 通道平台为例：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>单通道速率</th>
+<th>单通道带宽</th>
+<th>12 通道理论带宽</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDR5-6400 RDIMM</td>
+<td>6400 MT/s</td>
+<td>51.2 GB/s</td>
+<td>614.4 GB/s</td>
+</tr>
+<tr>
+<td>MRDIMM Gen1</td>
+<td>8800 MT/s</td>
+<td>70.4 GB/s</td>
+<td>844.8 GB/s（约 +37.5%）</td>
+</tr>
+<tr>
+<td>MRDIMM Gen2</td>
+<td>12800 MT/s</td>
+<td>102.4 GB/s</td>
+<td>1228.8 GB/s（2 倍）</td>
+</tr>
+</tbody>
+</table>
+<p>注意这里的"两倍"来自<strong>接口侧吞吐翻倍</strong>，单颗 DRAM 颗粒依然按 6400 MT/s 级别的成熟速率工作，因此不必冒颗粒超频的信号完整性风险。</p>
+<p>代际数据：第一子代 8800 MT/s（Intel Xeon 6 P-Core 等平台支持）；第二子代 12800 MT/s（2025 年规模试用，2026~2027 年更多平台铺开）；第三子代规划 16000 MT/s。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）。公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升。</p>
+<h3 id="_3">为什么"引脚兼容"却不是即插即用</h3>
+<p>尽管与 DDR5 RDIMM 插槽引脚兼容，MRDIMM 对平台仍有实打实的要求：</p>
+<ul>
+<li>内存控制器与 PHY 需支持两组阵列（PS0/PS1）的时序与训练序列；</li>
+<li>需编程额外的 RCD/DB 控制字；</li>
+<li>需支持两倍突发长度（相当于两个 BL16）的传输模式；</li>
+<li>BIOS 与微码需包含对应的初始化与训练流程。</li>
+</ul>
+<p>所以"无需更改主板设计"准确的含义是<strong>硬件形态与插槽不变</strong>，而不是"任何一台 DDR5 服务器插上就能跑 12800 MT/s"。选型时必须核对 CPU 平台与 OEM 的 QVL（第 9 章）。</p>
+<hr>
+<h2 id="45-pmicspd-hub-ts">4.5 PMIC、SPD Hub 与 TS：条上的"后勤系统"</h2>
+<p>DDR5 把供电与管理搬上了内存条，形成一套本地后勤系统：</p>
+<div class="mermaid">flowchart TB
+    MB["主板 5V / 12V 供电"] -->|"经插槽送入"| PMIC["PMIC<br/>条内电源管理"]
+    PMIC --> VDD["VDD ≈ 1.1V<br/>颗粒核心"]
+    PMIC --> VDDQ["VDDQ ≈ 1.1V<br/>I/O 接口"]
+    PMIC --> VPP["VPP ≈ 1.8V<br/>字线升压"]
+    SPD["SPD Hub<br/>模组身份证 + I3C 中转"] <--> HOST["主机 BIOS / BMC"]
+    TS["TS 温度传感器"] --> SPD
+    SPD --> RCD["RCD / MRCD"]
+</div>
+<ul>
+<li><strong>PMIC（电源管理集成电路）</strong>：把主板送来的 5 V 或 12 V 输入，在条内转换成 VDD、VDDQ、VPP 等多路电压，并支持按负载动态调整。DDR4 时代这些电压由主板稳压器统一提供，经过插槽和走线压降大、调节粗放；DDR5 改成分布式调压后，供电路径更短、纹波更小，对高密度条的信号裕度与能效都有帮助。</li>
+<li><strong>SPD Hub</strong>：模组中配置信息的中枢。内置 SPD EEPROM（存容量、速率、时序、Rank、厂商、部件号等），同时作为温度传感器与 PMIC 状态的数据中转站，通过 I²C/I3C 与主机 BIOS/BMC 通信。开机时 BIOS 读的第一份数据就是它。</li>
+<li><strong>TS（温度传感器）</strong>：通常每侧或每个热区布置一颗，实时上报温度。平台据此调整刷新频率（高温下漏电加快，需更频繁刷新）或主动降频，避免热失控与数据错误。</li>
+</ul>
+<blockquote>
+<p>一个实际的运维联系：BMC 里看到的 DIMM 温度就来自 TS。当机房风道被堵、某条内存温度持续偏高时，系统可能先缩短 tREFI 提高刷新频率（吃掉带宽），再触发降频，最后才报温度告警。所以"性能莫名下降"有时要查散热而不是查 CPU。</p>
+</blockquote>
+<hr>
+<h2 id="46">4.6 信号完整性：为什么高速内存需要"校准"</h2>
+<p>信号速率到了 6400 MT/s 甚至更高，PCB 上每一厘米走线、每一个过孔、每一个插槽触点都不再是"理想导线"，而是会影响波形的传输线。几个核心概念：</p>
+<ul>
+<li><strong>眼图（Eye Diagram）</strong>：把大量数据波形叠加后，中间张开的区域就是"眼"。眼图越张开，接收端越容易在正确时刻判对 0/1；速率升高、负载变重，眼图就会闭合。</li>
+<li><strong>Fly-by 拓扑</strong>：地址/命令/时钟线依次经过各颗颗粒，而不是等长星形分支。走线简单、信号质量好，但不同颗粒收到时钟的时间天然有先后差异——这正是需要 Write Leveling 的原因。</li>
+<li><strong>ODT（On-Die Termination，片内终结）</strong>：在接收端芯片内部接入匹配电阻吸收信号反射，替代主板上的外接电阻，减少 BOM 与走线Stub。</li>
+<li><strong>DFE / CTLE 与内部 VREF</strong>：接收端均衡与可调参考电压，把被信道衰减、码间干扰压扁的眼图"撑开"。</li>
+<li><strong>DBI / CAI（数据与命令/地址总线反转）</strong>：当一组信号里同时翻转的位数过多时，把整组取反并附一位反转标志，降低同时开关噪声与电源纹波。</li>
+</ul>
+<p>这些设计共同决定了：同一条内存插在不同主板、不同槽位，信号裕度可能差别很大；而"开机训练"就是把这些差异逐一测出来、补偿掉的过程。</p>
+<hr>
+<h2 id="47">4.7 开机训练：内存条插上后发生了什么</h2>
+<p>服务器按下电源键到操作系统启动之间，BIOS 要做一件相当复杂的事，叫<strong>内存训练（Memory Training）</strong>。原因是高速信号在 PCB 走线、插槽、颗粒之间传播，延迟与衰减各不相同，必须让发送端与接收端"对齐时钟与电平"，才能稳定读写。</p>
+<div class="mermaid">flowchart TB
+    A["1. 读取 SPD<br/>识别容量/速率/Rank/时序"] --> B["2. 确定频率与电压<br/>按平台规则与 DPC 降频"]
+    B --> C["3. CA / CS 训练<br/>对齐地址、命令与片选"]
+    C --> D["4. Write Leveling<br/>补偿 CLK 与 DQS 走线偏差"]
+    D --> E["5. Read / DQ 训练<br/>用 MPR 码型找眼图中心"]
+    E --> F["6. VREF / ODT 校准<br/>最大化电压与阻抗裕度"]
+    F --> G["7. ECC 初始化与刷新配置<br/>清零校验位、启用 Scrub"]
+</div>
+<p>每一步的意义：</p>
+<ol>
+<li><strong>读取 SPD</strong>：获知模组类型、容量、速率、Rank 数、时序参数，决定后续训练目标；</li>
+<li><strong>确定运行频率</strong>：结合通道插法（1DPC/2DPC）、Rank 数与平台规则，可能从标称 6400 降到 4800/5600；</li>
+<li><strong>CA / CS 训练</strong>（DDR5 新增）：调整地址/命令/片选信号的时序余量，因为高速下连"命令本身"都可能对不齐；</li>
+<li><strong>Write Leveling（写均衡）</strong>：Fly-by 拓扑下，时钟到达各颗粒有先后，需要调整各 DQS 的相位，让写入数据与时钟对齐；</li>
+<li><strong>Read Training / DQ 训练</strong>：颗粒内有 <strong>MPR（多用途寄存器）</strong> 存放预设训练码型，控制器通过读取它来扫描 DQS 与 DQ 的相位，找到眼图中心；</li>
+<li><strong>VREF / ODT 校准</strong>：扫描参考电压与终结电阻组合，选出裕度最大的一组参数；</li>
+<li><strong>ECC 与 RAS 初始化</strong>：清零校验位、配置刷新周期、开启 Patrol/Demand Scrub 等。</li>
+</ol>
+<p>这也解释了三个常见现象：</p>
+<ul>
+<li><strong>服务器冷启动比桌面慢得多</strong>：训练要花时间，插条越多、速率越高越久，大内存系统首次开机等上几分钟并不罕见；</li>
+<li><strong>换条、换槽甚至升级 BIOS 后稳定性可能变化</strong>：训练参数重新协商，某条边缘模组在新位置可能过不了训练或需要降频；</li>
+<li><strong>"偶尔不开机、反复重启"可能是训练失败</strong>：第 11 章会把这个现象放进完整排查流程。</li>
+</ul>
+<hr>
+<h2 id="48-spd">4.8 电源完整性与 SPD 里到底存了什么</h2>
+<p>高速内存不只是"信号对齐"问题，还是<strong>电源完整性（Power Integrity）</strong>问题。DDR5 在一个时钟周期内可能有几十根 DQ 线同时翻转，瞬间电流突变会在供电网络上产生压降（IR Drop）与地弹噪声。如果电压跌落超过裕度，接收端就可能把 0 判成 1 或反之。</p>
+<p>条内 PMIC 与去耦电容网络要配合解决这个问题：</p>
+<ul>
+<li><strong>VDD</strong> 供颗粒核心阵列，<strong>VDDQ</strong> 供 I/O 接口，<strong>VPP</strong> 供字线升压（约 1.8 V，用于打开存储单元晶体管）；</li>
+<li>靠近颗粒与接口芯片布置的去耦电容，负责在纳秒级瞬间补上电流，PMIC 则负责毫秒级的稳态调节；</li>
+<li>PMIC 本身也带过流、过温保护与遥测，状态可通过 SPD Hub 的 I3C 总线被 BMC 读取。</li>
+</ul>
+<p>至于 SPD，它远不止"容量和频率"两项。通过 <code>decode-dimms</code> 可以看到的信息通常包括：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>典型字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>身份</td>
+<td>制造商 JEDEC ID、部件号、序列号、生产年月</td>
+</tr>
+<tr>
+<td>组织</td>
+<td>容量、Rank 数、颗粒位宽（x4/x8）、Bank 数、行/列地址位数</td>
+</tr>
+<tr>
+<td>时序</td>
+<td>tCL、tRCD、tRP、tRAS、tRFC、tCCD 等一整套参数</td>
+</tr>
+<tr>
+<td>电气</td>
+<td>工作电压、PMIC 电流能力、功耗档位</td>
+</tr>
+<tr>
+<td>热</td>
+<td>温度传感器数量、热阈值与降频策略</td>
+</tr>
+</tbody>
+</table>
+<p>这些字段共同决定了 BIOS 的训练目标与平台兼容性。第 9 章会演示如何用 <code>dmidecode</code> 和 <code>decode-dimms</code> 把标签、SPD 与系统实际运行参数三方对齐。</p>
+<hr>
+<h2 id="49">4.9 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. 模组信号分为 CA/CLK、DQ/DQS/DM、CB、配置与电源五组；服务器内存的所有附加芯片都在解决高速信号完整性问题。
+2. RCD 缓冲 CA/CLK 降低命令负载；DB 缓冲数据降低数据负载；MRCD/MDB 通过双阵列多路复用让带宽翻倍。
+3. LRDIMM 与 MRDIMM 都用"1+10"芯片架构，但目标分别指向最大容量与最高带宽。
+4. DDR5 的 PMIC、SPD Hub、TS 构成条内分布式供电与感知体系，直接关系到信号裕度、温度与刷新策略。
+5. Fly-by、ODT、DFE、DBI/CAI 与开机训练（CA/CS、Write Leveling、Read Training、VREF/ODT 校准）共同支撑高速运行。</p>
+<p><strong>思考题：</strong>
+1. RDIMM 的 RCD 为什么不能顺带缓冲数据线？如果缓冲了会变成什么模组？
+2. MRDIMM 的 MDB 主机侧速率是 DRAM 侧的两倍，如果 A、B 两侧阵列只有一侧能供数，还能跑满两倍带宽吗？为什么？
+3. 服务器更换内存条后第一次开机明显变慢，通常是在做什么？
+4. 为什么机房风道堵塞有时表现为"内存带宽下降"而不是直接报过热故障？</p>
+<hr>
+<h2 id="_4">本章主要参考资料</h2>
+<ul>
+<li>澜起科技、瑞萨电子 DDR5 RCD / DB / MRCD / MDB 芯片组公开技术资料</li>
+<li>半导纵横《DDR5 MRDIMM：DDR5 内存模组的变革式演进》</li>
+<li>美光 DDR5 SDRAM 训练与信号完整性相关技术资料</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch03.html">← 第3章　DRAM 颗粒原理</a>
+<a class="pager-link next" href="ch05.html">第5章　ECC 与 RAS 体系 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第10章　性能测试与基准 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item active" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="10">第10章　性能测试与基准</h1>
+<blockquote>
+<p>本章目标：学会用正确的指标和工具测出内存的真实带宽与延迟，并识别测试陷阱，让数字能指导选型与调优，而不是自我安慰。读完你应该能设计一套完整的内存验收测试，并判断业务瓶颈究竟在容量、带宽还是延迟。</p>
+</blockquote>
+<hr>
+<h2 id="101-stream">10.1 引子：为什么 STREAM 跑得很高，业务却还是很慢</h2>
+<p>运维常拿 STREAM 测出"带宽 500 GB/s"，觉得内存没问题；可业务侧的随机点查依然慢得让人抓狂。这并不矛盾：STREAM 测的是<strong>大块顺序访问的峰值带宽</strong>，而点查类业务关心的是<strong>随机小访问的延迟</strong>。两者考察的是内存系统的不同侧面。</p>
+<p>反过来也成立：某数据库的 P99 延迟很低，但批量报表一跑就把整个节点拖垮，因为报表是流式扫描，吃的是带宽。只看一个指标，几乎必然会得出错误结论。</p>
+<p>这一章把"测什么、怎么测、怎么读"讲清楚，并给出一套可复用的验收流程。</p>
+<hr>
+<h2 id="102">10.2 四个核心指标与它们之间的关系</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>单位</th>
+<th>测什么</th>
+<th>典型工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>峰值带宽</td>
+<td>GB/s</td>
+<td>顺序读写能跑多快</td>
+<td>STREAM、MLC</td>
+</tr>
+<tr>
+<td>随机带宽</td>
+<td>GB/s</td>
+<td>随机访问下的有效吞吐</td>
+<td>MLC、自写程序</td>
+</tr>
+<tr>
+<td>访问延迟</td>
+<td>ns</td>
+<td>一次访存从发出到返回多久</td>
+<td>lmbench <code>lat_mem_rd</code>、<code>MLC --latency_matrix</code></td>
+</tr>
+<tr>
+<td>延迟-带宽曲线</td>
+<td>GB/s @ ns</td>
+<td>并发压力上升时延迟如何变化</td>
+<td>MLC <code>--loaded_latency</code></td>
+</tr>
+</tbody>
+</table>
+<p>外加两个常被忽略的维度：<strong>NUMA 本地 vs 远端</strong>的差异（第 6 章），以及<strong>达成率</strong>（实测 ÷ 理论峰值）。</p>
+<p>带宽和延迟不是简单的倒数关系。可以用高速路类比：延迟是单车跑完全程的时间，带宽是整条路单位时间能通过多少车。拓宽车道（加通道、加 I/O 宽度）能提带宽，却几乎不缩短单车耗时；缩短路程（靠近计算、缓存命中）能降延迟，但路宽不变带宽也不一定涨。把这两件事分开度量，是内存性能分析的第一步。</p>
+<hr>
+<h2 id="103-stream">10.3 STREAM：测顺序峰值带宽</h2>
+<p>STREAM 是最经典的内存带宽基准，包含四项：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>表达式</th>
+<th>每元素读/写次数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copy</td>
+<td><code>a[i] = b[i]</code></td>
+<td>读 1 写 1</td>
+<td>纯拷贝</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td><code>a[i] = q * b[i]</code></td>
+<td>读 1 写 1</td>
+<td>拷贝 + 一次乘</td>
+</tr>
+<tr>
+<td>Add</td>
+<td><code>a[i] = b[i] + c[i]</code></td>
+<td>读 2 写 1</td>
+<td>双源读</td>
+</tr>
+<tr>
+<td>Triad</td>
+<td><code>a[i] = b[i] + q * c[i]</code></td>
+<td>读 2 写 1</td>
+<td>最常用，综合读写</td>
+</tr>
+</tbody>
+</table>
+<p>编译与运行：</p>
+<pre><code class="language-bash">gcc -O3 -march=native -fopenmp stream.c -o stream
+export OMP_NUM_THREADS=$(nproc)
+numactl --cpunodebind=0 --membind=0 ./stream
+</code></pre>
+<p>输出形如：</p>
+<pre><code class="language-text">Function    Rate (MB/s)   Avg time     Min time     Max time
+Copy:       412345.6      0.0194       0.0193       0.0199
+Scale:      398765.4      0.0201       0.0200       0.0205
+Add:        376543.2      0.0319       0.0317       0.0325
+Triad:      389012.3      0.0309       0.0307       0.0314
+</code></pre>
+<p>读法与注意事项：</p>
+<ul>
+<li><strong>数组大小必须远大于 LLC</strong>：否则测的是缓存带宽而不是内存带宽。编译时可通过 <code>-DSTREAM_ARRAY_SIZE=200000000</code> 设定（约 1.6 GB/数组，三项数组合计约 4.8 GB），确保远超 CPU 的 L3（几十到几百 MB）；</li>
+<li><strong>实际成绩通常为理论峰值的 60%~85%</strong>：受行命中率、读写方向切换、刷新占用、交织策略与 NUMA 放置影响。若达成率低于 50%，几乎一定有问题要查；</li>
+<li><strong>线程数要匹配核心与通道</strong>：<code>OMP_NUM_THREADS</code> 从物理核数起步，可试 1/2/4 倍找拐点；超线程过多反而带来调度噪声；</li>
+<li><strong>读比写便宜</strong>：Copy/Scale 与 Add/Triad 的差异，反映读写混合下的总线周转代价。</li>
+</ul>
+<p><strong>算一个达成率</strong>：12 通道 DDR5-6400 的理论带宽是 614.4 GB/s，若 Triad 测出 389 GB/s，达成率约 63%，属于正常区间；若只测出 200 GB/s，就要检查是否只启用了一半通道、落在 2DPC 降频、或线程/内存绑错了 NUMA 节点。</p>
+<hr>
+<h2 id="104-mlc-lmbenchnuma">10.4 MLC 与 lmbench：延迟、NUMA 矩阵与负载曲线</h2>
+<p>Intel MLC（Memory Latency Checker）能同时给出延迟与带宽，并可测<strong>跨 NUMA 节点的延迟矩阵</strong>：</p>
+<pre><code class="language-bash">./mlc --latency_matrix          # 本地 vs 远端 socket 的延迟矩阵
+./mlc --bandwidth_matrix        # 节点间带宽矩阵
+./mlc --loaded_latency          # 延迟-带宽曲线
+</code></pre>
+<p><code>--latency_matrix</code> 输出形如：</p>
+<pre><code class="language-text">Numa node 0   1
+      0   91.2 176.8
+      1  175.4  90.8
+</code></pre>
+<p>矩阵里对角线是本地延迟，非对角线是跨 socket 延迟。两者相差近一倍，这就是 NUMA 亲和性调优的量化依据。</p>
+<p><code>--loaded_latency</code> 输出的曲线更有参考价值：低注入带宽时延迟接近空载值，随并发压力逼近峰值，延迟会<strong>陡然上升</strong>——这个拐点就是系统内存子系统的实际承载边界。对在线业务而言，把稳态运行点控制在拐点之前，比追求跑满峰值带宽更重要，因为 P99 延迟往往在拐点附近崩坏。</p>
+<p>lmbench 则更轻量，适合快速看不同工作集下的延迟变化：</p>
+<pre><code class="language-bash">lat_mem_rd -P 1 1024 128       # 测不同工作集下的读延迟
+</code></pre>
+<p>当工作集从小于 L2 一路增大到大于 L3，会看到延迟呈台阶式上升——这正是第 1 章那张存储金字塔的实测版本。</p>
+<hr>
+<h2 id="105-perf">10.5 用 perf 看应用层到底卡在哪</h2>
+<p>基准测试之外，更该看真实业务的访存行为：</p>
+<pre><code class="language-bash"># 统计缓存未命中与内存访问
+perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
+
+# 找出访存热点函数
+perf record -e LLC-load-misses -g -p &lt;PID&gt; -- sleep 10
+perf report
+</code></pre>
+<p>几个高信号指标：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>怎么读</th>
+<th>意味着什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cache-misses / cache-references</code></td>
+<td>缓存未命中率</td>
+<td>工作集超出缓存，数据在往 DRAM 跑</td>
+</tr>
+<tr>
+<td><code>LLC-load-misses</code></td>
+<td>最后一级缓存读缺失</td>
+<td>真实 DRAM 读压力的近似</td>
+</tr>
+<tr>
+<td><code>CPI</code>（cycles / instructions）</td>
+<td>每指令周期数</td>
+<td>升高说明 CPU 在等数据，而非算不过来</td>
+</tr>
+<tr>
+<td><code>perf record</code> 热点函数</td>
+<td>哪些函数贡献最多 LLC miss</td>
+<td>定位可优化的数据结构与访问顺序</td>
+</tr>
+</tbody>
+</table>
+<p><strong>把硬件指标与业务指标连起来判断</strong>：</p>
+<ul>
+<li><code>CPI 高 + LLC miss 高 + STREAM 带宽接近上限</code> → 真的撞上内存带宽墙，该插满通道、上 MRDIMM，或做数据局部性优化（分块、压缩、减少无效搬运）；</li>
+<li><code>CPI 高 + LLC miss 高 + STREAM 富余</code> → 更像随机访问延迟或 NUMA 远端访问问题，先查绑核绑内存；</li>
+<li><code>CPI 低 + CPU 利用率高</code> → 瓶颈在计算，换内存帮助不大。</li>
+</ul>
+<hr>
+<h2 id="106">10.6 测试陷阱清单</h2>
+<ol>
+<li><strong>工作集小于 LLC</strong>：测到的是缓存性能，不是内存性能；</li>
+<li><strong>没绑 NUMA</strong>：跨 socket 访问让数字失真，用 <code>numactl --cpunodebind=0 --membind=0</code> 固定；三组对照（本地、跨节点、不绑）对比最有说服力；</li>
+<li><strong>线程数不足或过多</strong>：并发不足以打满通道，或线程切换带来噪声；</li>
+<li><strong>未预热 / 未关频率缩放</strong>：CPU 与内存频率未稳定，结果波动大；检查 BIOS 节能策略与 <code>scaling_governor</code>（<code>performance</code> 模式可减少抖动）；</li>
+<li><strong>后台负载干扰</strong>：其他业务、Patrol Scrub、日志刷盘都会抢带宽，尽量在维护窗口测，每项至少跑 3 次取中位数；</li>
+<li><strong>把理论峰值当实测目标</strong>：6400 MT/s × 8 B × 12 = 614.4 GB/s 是上限，不是承诺值；</li>
+<li><strong>虚拟化和容器嵌套</strong>：如果跑在虚拟机里，vCPU 与物理 NUMA 的映射可能被隐藏，测出的数字要注明环境。</li>
+</ol>
+<hr>
+<h2 id="107">10.7 从应用视角看内存：四种典型画像</h2>
+<table>
+<thead>
+<tr>
+<th>负载类型</th>
+<th>访存特征</th>
+<th>最敏感指标</th>
+<th>优化方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据库 / 缓存</td>
+<td>随机点查 + 顺序扫描混合</td>
+<td>延迟、NUMA 本地性</td>
+<td>绑核绑内存、增大缓冲池、避免跨节点</td>
+</tr>
+<tr>
+<td>HPC / 科学计算</td>
+<td>大块连续流式读写</td>
+<td>顺序带宽</td>
+<td>插满通道、高带宽模组（MRDIMM）、向量化与分块</td>
+</tr>
+<tr>
+<td>AI 推理</td>
+<td>权重反复读 + KV Cache 大块访问</td>
+<td>带宽与容量并重</td>
+<td>HBM 承接热数据、MRDIMM/CXL 分层</td>
+</tr>
+<tr>
+<td>虚拟化宿主机</td>
+<td>多租户混合、访存模式不可控</td>
+<td>带宽与延迟的稳定性</td>
+<td>对称插法、NUMA 亲和调度、预留余量</td>
+</tr>
+</tbody>
+</table>
+<p><strong>先画负载画像，再选测试工具与优化手段。</strong> 同一台服务器跑不同业务，内存瓶颈的表现完全不同；用错工具比不测更危险，因为它会给你一个虚假的"一切正常"。</p>
+<hr>
+<h2 id="108">10.8 一套可复用的验收流程</h2>
+<p>新服务器上架或换完内存后，建议按以下顺序验收：</p>
+<ol>
+<li><strong>配置核对</strong>：<code>dmidecode -t memory</code> 核对条数、容量、Rank、标称与实际速率；<code>numactl -H</code> 核对节点对称；</li>
+<li><strong>稳定性</strong>：完整跑一轮开机训练，观察是否降频或报错；</li>
+<li><strong>带宽基线</strong>：STREAM Triad（本地绑核）与跨节点对照，记录达成率；</li>
+<li><strong>延迟基线</strong>：MLC <code>--latency_matrix</code> 与 <code>--loaded_latency</code>，记录本地/远端延迟与拐点；</li>
+<li><strong>ECC 观察</strong>：<code>edac-util -v</code> 与 <code>rasdaemon</code> 计数，72 小时内无异常 CE 增长；</li>
+<li><strong>业务压测</strong>：用真实业务流量回放，比对 <code>perf</code> 指标与 P99 延迟。</li>
+</ol>
+<p>把 1~4 的基线存档，日后性能退化时才有对照物。</p>
+<hr>
+<h2 id="109">10.9 把基准变成验收阈值</h2>
+<p>基准测试的价值在于可复用。把第 10.8 节的流程固化为验收标准时，建议按"硬件基线 + 业务基线"两层设阈值：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>指标</th>
+<th>阈值示例</th>
+<th>触发动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>硬件</td>
+<td>STREAM Triad 达成率</td>
+<td>≥ 60%（12 通道 6400 理论 614.4 GB/s，实测 ≥ 368 GB/s）</td>
+<td>低于阈值查通道、DPC、NUMA 绑定</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>本地内存延迟</td>
+<td>≤ 110 ns（同型号节点横向对比）</td>
+<td>偏高查频率、Gear、BIOS 设置</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>远端/本地延迟比</td>
+<td>≤ 2.2</td>
+<td>偏高查 NUMA 拓扑与互联频率</td>
+</tr>
+<tr>
+<td>硬件</td>
+<td>72 小时 CE 增长</td>
+<td>0 或稳定在个位数</td>
+<td>增长趋势按第 5、11 章处置</td>
+</tr>
+<tr>
+<td>业务</td>
+<td>缓存命中率 / P99 延迟</td>
+<td>按业务 SLA 设定</td>
+<td>与基线偏差 &gt; 10% 触发复盘</td>
+</tr>
+</tbody>
+</table>
+<p><strong>阈值要按同型号节点横向对比，而不是和理论值死磕。</strong> 同一批硬件、同一套 BIOS 的节点之间，STREAM 成绩差异通常只有几个百分点；如果某台机器明显偏低，先怀疑配置或硬件，而不是环境波动。</p>
+<p><strong>测试 reproducibility 的三条纪律</strong>：同一频率策略、同一绑核方式、同一后台负载状态。把这三条写进测试脚本，比写在文档里更可靠。</p>
+<hr>
+<h2 id="1010">10.10 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. 带宽和延迟是两个独立指标，STREAM 测顺序峰值带宽，MLC/lmbench 测延迟与延迟-带宽曲线。
+2. STREAM 数组必须远大于 LLC，且要绑好 NUMA、打满并发，否则数字无意义；达成率 60%~85% 属正常区间。
+3. <code>--loaded_latency</code> 的拐点比峰值带宽更贴近在线业务的容量边界。
+4. <code>perf</code> 的 LLC miss 与 CPI 能把"硬件能力"和"业务实际瓶颈"连起来。
+5. 负载画像决定优化方向：随机点查看延迟与 NUMA，流式计算看带宽，AI 推理两者并重。</p>
+<p><strong>思考题：</strong>
+1. STREAM 成绩达到理论带宽的 85%，但业务 P99 延迟高，下一步该查什么？
+2. <code>mlc --latency_matrix</code> 显示本地 90 ns、远端 175 ns，对部署在这台机器上的 Redis 意味着什么？
+3. 为什么测内存带宽时要把数组设得比 LLC 大很多？如果只测 16 MB 数组会看到什么现象？
+4. 为什么在线业务更应关注延迟-带宽曲线的拐点，而不是峰值带宽？</p>
+<hr>
+<h2 id="_1">本章主要参考资料</h2>
+<ul>
+<li>STREAM 基准测试项目文档</li>
+<li>Intel Memory Latency Checker（MLC）用户指南</li>
+<li>Linux <code>perf</code>、<code>lmbench</code>、<code>numactl</code> 文档</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch09.html">← 第9章　选型与配置</a>
+<a class="pager-link next" href="ch11.html">第11章　故障诊断与运维 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

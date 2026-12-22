@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第14章　案例集 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item active" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="14">第14章　案例集</h1>
+<blockquote>
+<p>本章目标：把前十三章的知识放到五个完整的工程场景里跑一遍，展示"定位瓶颈 → 选择方案 → 验证收益 → 复盘改进"的完整思路。案例为基于公开实践与典型场景的综合性示例，数字用于建立量级直觉，具体项目需以实测为准。</p>
+</blockquote>
+<hr>
+<h2 id="141-cxl">14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</h2>
+<p><strong>背景</strong>：某电商公司的 Redis 集群承载全量商品数据，约 12 TB，内存成本占了数据库总预算的大头。同时，报表库常因 <code>shared_buffers</code> 设不大而频繁读盘，峰值查询超时。业务团队的第一反应是"再买一批机器加内存"，但预算已经见底。</p>
+<p><strong>诊断</strong>：</p>
+<ul>
+<li>用内存访问采样与键空间分析发现，热点商品与活跃索引只占总量的一小部分（符合常见的长尾分布），其余为冷数据；</li>
+<li>单机 DDR 插槽已满，继续加容量必须换更高密度单条或扩容节点，成本高；</li>
+<li>集群之间存在明显的内存利用率不均，部分节点闲置内存无法借调，整体呈现"总容量够、局部不够"的结构性矛盾。</li>
+</ul>
+<p><strong>方案</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>动作</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>本地 DDR5 继续承载热数据与索引，保持 ~80~100 ns 低延迟</td>
+<td>第 8 章延迟分层</td>
+</tr>
+<tr>
+<td>2</td>
+<td>引入 CXL 2.0 内存扩展 / 分层，冷数据与低频缓存下沉到 CXL 节点</td>
+<td>延迟高 150~300 ns 但远快于 SSD</td>
+</tr>
+<tr>
+<td>3</td>
+<td>操作系统与数据库层配合冷热分层策略（demotion / 自定义分配）</td>
+<td>避免把热点误放远端</td>
+</tr>
+<tr>
+<td>4</td>
+<td>中长期评估 CXL 2.0 交换机做机柜级池化，应对峰值弹性</td>
+<td>消除闲置内存</td>
+</tr>
+</tbody>
+</table>
+<p><strong>验证要点</strong>：对比改造前后的 P99 延迟、缓存命中率、每 TB 成本、故障切换时间，以及 CXL 节点故障时的降级行为。<strong>关键不是"能不能多插内存"，而是"冷数据下沉后业务延迟是否不受影响"</strong>——必须先用真实流量回放，再灰度上线，并保留一键回退方案。</p>
+<p><strong>容易踩的坑</strong>：如果 BIOS 没有正确配置 HMAT（第 8 章），操作系统可能把 CXL 节点当成普通 NUMA 节点，热数据被错误分配过去，结果延迟全面恶化，反而得出"CXL 不好用"的结论。</p>
+<p><strong>对应章节</strong>：第 2、6、8、9、10 章。</p>
+<hr>
+<h2 id="142-ai-kv-cache">14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</h2>
+<p><strong>背景</strong>：某大模型推理服务在并发上升时，吞吐不再随 GPU 数量线性增长，GPU 利用率波动大，长上下文请求的尾延迟明显偏高。</p>
+<p><strong>诊断</strong>：</p>
+<ul>
+<li>权重与活跃 KV Cache 占满 HBM，长上下文的 KV Cache 被迫换出到 CPU 主存甚至 SSD，换入或重算带来长尾延迟；</li>
+<li>CPU 侧数据预处理与 KV Cache 搬运吃满 DDR5 带宽，GPU 出现"等数据"空档；</li>
+<li>多节点间重复缓存相似前缀（如系统提示词、文档上下文），内存资源浪费。</li>
+</ul>
+<p><strong>方案</strong>：</p>
+<ol>
+<li>加速器侧继续用 HBM3E / HBM4 承接热权重与活跃 KV Cache（第 7 章）；</li>
+<li>CPU 主存从 DDR5-6400 RDIMM 升级到支持 MRDIMM 的平台，主机侧带宽从 614.4 GB/s 翻倍到 1228.8 GB/s（12 通道理论值），缓解喂数据瓶颈；</li>
+<li>溢出的冷 KV Cache 分层到 CXL 内存池，并评估 CXL 3.0 的多节点前缀共享能力；</li>
+<li>调度层配合：把长上下文请求尽量路由到缓存命中率高的节点，减少重复计算。</li>
+</ol>
+<p><strong>收益评估</strong>：内存带宽敏感型负载在公开测试中从 MRDIMM 获得 30% 以上性能提升；叠加分层后，长尾延迟与单请求成本进一步下降。评估指标应同时看 <strong>吞吐（tokens/s）与 P99 首 token / 每 token 延迟</strong>，不能只看平均吞吐。</p>
+<p><strong>前提提醒</strong>：此方案成立的条件是业务确实受带宽 / 容量约束。若瓶颈在计算、NVLink 互联或调度策略，换内存不会有收益——先用第 10 章的方法定位瓶颈。</p>
+<p><strong>对应章节</strong>：第 1、4、7、8、10 章。</p>
+<hr>
+<h2 id="143-rdimm-mrdimm-tco">14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</h2>
+<p><strong>背景</strong>：某 HPC 与科学计算集群，双路服务器配 12 通道 DDR5-6400 RDIMM，运行 HPCG、AMG 等求解器，CPU 核心利用率长期不高，用户怀疑内存带宽受限，想评估升级到 MRDIMM 是否划算。</p>
+<p><strong>评估步骤</strong>：</p>
+<ol>
+<li><strong>先确认瓶颈</strong>：用 STREAM 测带宽（达成率多少？），用 <code>perf</code> 看 LLC miss 与 CPI，确认应用访存密集且带宽确实接近上限；同时确认不是行冲突或 NUMA 远端访问造成的假瓶颈（第 6、10 章）；</li>
+<li><strong>确认平台支持</strong>：核对 CPU、BIOS 与 OEM QVL 是否支持第一 / 第二子代 MRDIMM。插槽引脚兼容，但控制器、PHY 与训练序列必须支持（第 4 章）；</li>
+<li><strong>小样本实测</strong>：在 2~4 台节点上替换同容量 MRDIMM，跑真实业务与 STREAM 对比，记录提升幅度与稳定性；</li>
+<li><strong>算 TCO</strong>：对比内存采购差价、性能提升折算的节点数减少、整机功耗变化与培训/运维成本。</li>
+</ol>
+<p><strong>一个简化的 TCO 判断框架</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>RDIMM 方案</th>
+<th>MRDIMM 方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单节点内存成本</td>
+<td>基准</td>
+<td>更高（单 GB 溢价）</td>
+</tr>
+<tr>
+<td>单节点性能</td>
+<td>基准</td>
+<td>带宽受限场景 +30% 左右</td>
+</tr>
+<tr>
+<td>完成同等算力的节点数</td>
+<td>N</td>
+<td>约 0.75N~0.8N</td>
+</tr>
+<tr>
+<td>总采购与机柜/电力成本</td>
+<td>较高</td>
+<td>可能更低</td>
+</tr>
+<tr>
+<td>生态与兼容性风险</td>
+<td>低</td>
+<td>依赖平台支持成熟度</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论逻辑</strong>：第二子代 MRDIMM 主机侧速率 12800 MT/s，是 6400 MT/s RDIMM 的两倍；在带宽受限的求解器上，应用性能提升通常明显，若折算后每单位算力成本下降，则升级成立。若业务本身是延迟敏感或容量受限，则收益有限，应把预算投向更大容量 RDIMM 或 CXL。</p>
+<p><strong>对应章节</strong>：第 2、4、6、9、10 章。</p>
+<hr>
+<h2 id="144-ue">14.4 案例四：一次内存 UE 故障从告警到更换的全流程</h2>
+<p><strong>背景</strong>：某虚拟化宿主机白天突然宕机，上面数十台虚拟机同时中断。BMC SEL 与内核日志均已记录事件。</p>
+<p><strong>处置时间线</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>动作</th>
+<th>关键证据 / 原则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0~5 min</td>
+<td>确认宕机范围，BMC 远程查看 SEL</td>
+<td><code>UE</code> 相关 MCE 事件、槽位编号；业务优先</td>
+</tr>
+<tr>
+<td>5~15 min</td>
+<td>迁移虚拟机到备用宿主机，恢复业务</td>
+<td>先恢复，再查因</td>
+</tr>
+<tr>
+<td>15~30 min</td>
+<td>导出 <code>ipmitool sel elist</code>、<code>journalctl -k</code>、EDAC 记录</td>
+<td>保留原始日志，<strong>不急于重启</strong></td>
+</tr>
+<tr>
+<td>30~60 min</td>
+<td>用 <code>dmidecode Locator</code> 与 BMC FRU 对齐物理槽位</td>
+<td>确定待换 DIMM，避免拔错</td>
+</tr>
+<tr>
+<td>维护窗口</td>
+<td>断电更换内存条，重插相邻条并检查金手指与插槽</td>
+<td>按规范防静电</td>
+</tr>
+<tr>
+<td>恢复后</td>
+<td>跑内存训练确认、EDAC 计数归零、STREAM 基线比对、观察 72 小时</td>
+<td>闭环验证</td>
+</tr>
+</tbody>
+</table>
+<p><strong>复盘追问</strong>：</p>
+<ul>
+<li>宕机前是否已有 CE 缓慢增长被忽略？（第 5、11 章）</li>
+<li><code>rasdaemon</code> 是否部署、CE 突增是否接入监控告警？</li>
+<li>关键宿主机是否配置了页面隔离 / 内存镜像等高可用能力？</li>
+<li>备件库中是否有同型号、同批次的可用条？</li>
+</ul>
+<p><strong>核心结论</strong>：UE 处置的重点不是"换条"，而是<strong>先恢复业务、保留证据、精准定位、闭环验证、并补上监控缺口</strong>。把一次事故变成一次体系改进，才算真正处理完毕。</p>
+<p><strong>对应章节</strong>：第 5、11 章。</p>
+<hr>
+<h2 id="145">14.5 案例五：新机上架验收发现"隐性降频"</h2>
+<p><strong>背景</strong>：某单位采购一批 2U 服务器，CPU 支持 DDR5-6400、12 通道，采购清单写着 24 × 64 GB DDR5-6400 RDIMM。上架后业务反馈性能不及预期。</p>
+<p><strong>排查</strong>：</p>
+<ol>
+<li><code>dmidecode -t memory</code> 显示 <code>Speed: 6400 MT/s</code>，但 <code>Configured Clock Speed: 4800 MT/s</code>——<strong>标称对、实际降频</strong>；</li>
+<li>核对内存配置指南：该平台 1DPC 支持 6400，2DPC 仅支持 4800；</li>
+<li>STREAM Triad 实测约 440 GB/s，而 12 通道 6400 理论值为 614.4 GB/s，达成率 71%（本身不算差，但上限被平台规则锁死了）；</li>
+<li>业务真实需求是 1.2 TB 内存、带宽敏感，而 12 × 128 GB（1DPC）即可满足容量且跑满 6400。</li>
+</ol>
+<p><strong>处置</strong>：调整为 12 × 128 GB 1DPC 配置（需核对 QVL 与板型），STREAM Triad 提升至约 560 GB/s，业务吞吐提升约 20%+；空出的 12 个槽位还留作后续扩容余量。</p>
+<p><strong>教训</strong>：<strong>"买够容量"和"买对插法"是两件事</strong>。采购时若只按每 GB 单价比较 64 GB 与 128 GB 单条，忽略了 2DPC 的降频代价，就会花同样的钱买到更低的带宽。第 6、9 章的插法推演在这里变成了真金白银。</p>
+<p><strong>对应章节</strong>：第 6、9、10 章。</p>
+<hr>
+<h2 id="146">14.6 五类案例的共同方法论</h2>
+<p>把五个案例抽象一层，会发现它们遵循同一个循环：</p>
+<div class="mermaid">flowchart LR
+    A["画负载画像"] --> B["用数据确认瓶颈"]
+    B --> C["选方案并小样本验证"]
+    C --> D["上线并采集基线"]
+    D --> E["监控趋势与闭环复盘"]
+    E --> A
+</div>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>画像</th>
+<th>瓶颈</th>
+<th>方案</th>
+<th>验证指标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一、CXL 分层</td>
+<td>容量型 + 冷热分明</td>
+<td>单机容量上限与成本</td>
+<td>本地 DDR 放热、CXL 放冷</td>
+<td>P99 延迟、每 TB 成本</td>
+</tr>
+<tr>
+<td>二、AI KV Cache</td>
+<td>带宽与容量并重</td>
+<td>HBM 装不下、主机侧搬运慢</td>
+<td>MRDIMM + CXL 分层</td>
+<td>tokens/s、P99 尾延迟</td>
+</tr>
+<tr>
+<td>三、MRDIMM 升级</td>
+<td>带宽型</td>
+<td>内存带宽接近上限</td>
+<td>换平台 + 小样本实测</td>
+<td>应用性能、每算力成本</td>
+</tr>
+<tr>
+<td>四、UE 处置</td>
+<td>可靠性事件</td>
+<td>单条颗粒失效</td>
+<td>隔离→留证→定位→换件</td>
+<td>72h CE 归零、业务恢复</td>
+</tr>
+<tr>
+<td>五、隐性降频</td>
+<td>验收疏漏</td>
+<td>2DPC 降频锁死带宽</td>
+<td>改插法为 1DPC</td>
+<td>STREAM 达成率、业务吞吐</td>
+</tr>
+</tbody>
+</table>
+<p><strong>共同教训</strong>：先测量再动手，先小样本再规模推广，先留基线再谈优化，先补监控再宣布闭环。这四条看似朴素，却能把绝大多数"凭直觉换硬件"的浪费省下来。</p>
+<hr>
+<h2 id="147">14.7 案例使用建议</h2>
+<p>这五个案例覆盖了服务器内存工程里最常见的五类决策：<strong>容量与分层、AI 带宽分层、平台升级评估、故障处置、上架验收</strong>。把第 9、10、11 章的方法套进去，可以形成团队自己的选型与运维 checklist：</p>
+<ol>
+<li>先画负载画像（容量型 / 带宽型 / 延迟型 / 混合型）；</li>
+<li>用数据确认瓶颈，不凭直觉换硬件；</li>
+<li>先确认通道与 DPC 策略，再谈单条容量与型号；</li>
+<li>先小样本验证，再规模推广；</li>
+<li>把监控与告警建在故障之前，把基线档案建在上线之前。</li>
+</ol>
+<hr>
+<h2 id="_1">本章主要参考资料</h2>
+<ul>
+<li>CXL 池化、MRDIMM 性能评估与 AI 推理内存优化相关公开产业资料</li>
+<li>Linux EDAC / rasdaemon 生产故障处置实践</li>
+<li>服务器 OEM 内存配置指南与上架验收实践</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch13.html">← 第13章　持久化内存与新兴方向</a>
+<a class="pager-link next" href="appendix.html">附录A～E　术语表与速查资料 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

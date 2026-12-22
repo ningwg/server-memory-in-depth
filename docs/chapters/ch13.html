@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第13章　持久化内存与新兴方向 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item active" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="13">第13章　持久化内存与新兴方向</h1>
+<blockquote>
+<p>本章目标：回望持久化内存的尝试与教训，看看近内存计算、新型介质和下一代标准会把服务器内存带向何处。技术史里最有价值的往往不是成功案例，而是"技术上做成了、商业上没成"的那些尝试。</p>
+</blockquote>
+<hr>
+<h2 id="131">13.1 引子：断电不丢的内存，为什么没能普及</h2>
+<p>有一类需求一直存在：希望内存像 SSD 一样断电不丢数据，又像 DRAM 一样按字节随机访问、纳秒级延迟。这样数据库就不必在"内存里算"和"落盘持久化"之间来回搬运，重启后缓冲池还在，恢复时间从分钟级缩到秒级；分布式系统里那些为了持久化而反复写 WAL、刷 Checkpoint 的开销，也有机会大幅简化。</p>
+<p>这个想法催生了 NVDIMM 和 Intel Optane Persistent Memory。它们技术上确实做成了——标准 DIMM 形态、可按字节寻址、断电不丢、延迟介于 DRAM 与 SSD 之间——商业上却没能成为主流。理解其中的原因，比追新概念更有价值，因为它揭示了<strong>硬件创新要跨越的不只是物理门槛，还有软件生态与产业周期的门槛</strong>。</p>
+<hr>
+<h2 id="132-nvdimm-optane">13.2 NVDIMM 与 Optane：两条路线，一个教训</h2>
+<h3 id="nvdimm">NVDIMM 家族</h3>
+<p><strong>NVDIMM（Non-Volatile DIMM）</strong> 有几个不同子类型，名字相近但原理差别很大：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>介质与机制</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NVDIMM-N</td>
+<td>DRAM + 后备电池/超级电容 + NAND</td>
+<td>运行时是 DRAM 速度，断电时由电池供电把内容刷进 NAND</td>
+</tr>
+<tr>
+<td>NVDIMM-F</td>
+<td>直接用 NAND Flash 做成 DIMM 形态</td>
+<td>容量大、断电不丢，但延迟接近 SSD，靠 PCIe/NVDIMM 协议访问</td>
+</tr>
+<tr>
+<td>NVDIMM-P</td>
+<td>面向持久化内存语义的下一代形态</td>
+<td>设想结合 DRAM 级延迟与非易失性，生态未成熟</td>
+</tr>
+</tbody>
+</table>
+<p>NVDIMM-N 的好处是兼容性好、延迟与 DRAM 一致，坏处是电池有寿命与维护成本，且刷写过程需要可靠的电源管理；NVDIMM-F 则更像是"插在内存槽里的 SSD"，对应用透明性有限。</p>
+<h3 id="optane-persistent-memory">Optane Persistent Memory：走得最远的一次尝试</h3>
+<p><strong>Intel Optane Persistent Memory（基于 3D XPoint 介质）</strong> 把这件事推进到了产品化：一种非易失、可按字节寻址的新型存储介质，做成标准 DDR4 DIMM 形态，插在服务器内存槽上，可与普通 DRAM 混插。它提供两种模式：</p>
+<ul>
+<li><strong>Memory Mode（内存模式）</strong>：把 Optane 当作易失大容量内存，普通 DRAM 作为其硬件管理的缓存。应用无需改造就能获得更大内存容量，但断电后内容不保留；</li>
+<li><strong>App Direct Mode（应用直连模式）</strong>：把 Optane 作为独立的持久化命名空间暴露给操作系统，应用通过 PMDK 等工具直接持久化数据结构，重启后数据仍在，实现秒级恢复。</li>
+</ul>
+<h3 id="_1">为什么最终退潮</h3>
+<p>原因不是单一的，而是多重因素叠加：</p>
+<ol>
+<li><strong>成本与容量卡在夹缝里</strong>：单位容量价格远高于 DRAM，而容量又远不及 NAND SSD。对"需要大容量"的场景，SSD 更便宜；对"需要低延迟"的场景，DRAM 更快；</li>
+<li><strong>生态门槛高</strong>：要真正发挥持久化语义，应用必须改造数据结构、改用持久化内存编程模型（PMDK、libpmemobj）、重新设计崩溃一致性逻辑。这是一笔不小的人力投入，收益却只在特定场景才明显；</li>
+<li><strong>时机不对</strong>：DDR5 单条容量快速上探、CXL 与分层内存迅速成熟，"更便宜的大内存 + 快速持久化日志"就能满足绝大多数需求，不再需要一种专门介质；</li>
+<li><strong>产业战略调整</strong>：原厂退出 3D XPoint 研发后，这条路线失去了持续迭代的推动力，客户自然不敢继续押注。</li>
+</ol>
+<p><strong>留下的遗产并没有消失</strong>：持久化内存提出的数据分层、冷热迁移、按字节寻址的大容量内存池、故障隔离与恢复语义，如今大部分被 CXL 生态接了过去（第 8 章）。技术路线的退场，常常是商业与生态的退场，而非想法本身错了。</p>
+<hr>
+<h2 id="133-pim">13.3 近内存计算（PIM）：让计算去数据那边</h2>
+<p>内存墙还有另一条解法：<strong>别搬运数据，把计算搬到数据旁边</strong>。</p>
+<p>数据搬运的能耗与耗时，在大规模访存场景里往往远超计算本身。以一次简单的列过滤为例：从 DRAM 读 1 bit 数据所消耗的能量，可能比在逻辑单元里对它做一次 AND 运算高出一两个数量级。如果能就地完成过滤，只把结果传回 CPU，收益非常可观。</p>
+<p><strong>PIM（Processing-In-Memory，存内 / 近内存计算）</strong> 有几条不同路线：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>做法</th>
+<th>代表思路</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>近内存处理</td>
+<td>在内存控制器或模组缓冲芯片旁加轻量计算单元</td>
+<td>在 Rank / 通道附近做归约、过滤</td>
+<td>与现有 DRAM 工艺解耦，较易落地</td>
+</tr>
+<tr>
+<td>存储体内计算</td>
+<td>利用 DRAM 阵列特性做原位逻辑运算</td>
+<td>行内 AND/OR 等位运算</td>
+<td>带宽极高，但编程模型受限</td>
+</tr>
+<tr>
+<td>HBM 逻辑基底</td>
+<td>在 HBM Base Die 中集成定制逻辑</td>
+<td>与加速器紧耦合做数据预处理</td>
+<td>高带宽、定制强，HBM4 开始提供可能</td>
+</tr>
+</tbody>
+</table>
+<p>典型受益场景是<strong>访存密集但计算简单</strong>的操作：数据库列扫描与过滤（"找出所有 status=1 的记录"）、图计算中的邻居遍历、推荐系统的嵌入向量近似检索、大规模归约与位图运算。这些场景数据量极大、每字节的计算很少，搬运本身才是瓶颈。</p>
+<p>难点也很实在：DRAM 工艺不适合做复杂逻辑电路、堆叠散热与良率挑战大、编程模型与编译器支持尚不成熟，且需要软硬件协同设计才能把算法映射到 PIM 原语上。目前 PIM 更多出现在特定加速器与研究中，尚未成为通用服务器主存的标准能力。但 HBM4 允许定制 Base Die 之后，这条路线在 AI 领域有了新的落脚点。</p>
+<hr>
+<h2 id="134-dram">13.4 新型介质：谁能接替或补充 DRAM</h2>
+<p>内存层级里一直不缺"下一代介质"的候选，每种都有诱人的特性与顽固的工程门槛：</p>
+<table>
+<thead>
+<tr>
+<th>介质</th>
+<th>优势</th>
+<th>主要门槛</th>
+<th>目前位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MRAM（磁阻 RAM）</td>
+<td>非易失、读写快、耐久高</td>
+<td>密度与成本难正面竞争 DRAM</td>
+<td>嵌入式、特定缓存</td>
+</tr>
+<tr>
+<td>ReRAM（阻变 RAM）</td>
+<td>结构简单、密度潜力高、非易失</td>
+<td>一致性、耐久与规模化量产</td>
+<td>研究与小众应用</td>
+</tr>
+<tr>
+<td>PCM（相变存储）</td>
+<td>非易失、密度潜力大</td>
+<td>写入功耗、耐久与漂移</td>
+<td>曾用于 Optane，已退潮</td>
+</tr>
+<tr>
+<td>新型 DRAM 架构</td>
+<td>延续 DRAM 生态与速度</td>
+<td>4F2+VCT、3D DRAM 等工艺难度高</td>
+<td>原厂研发方向</td>
+</tr>
+</tbody>
+</table>
+<p>一个值得记住的判断是：<strong>DRAM 的统治地位短期内不会被单一新介质取代</strong>。它赢的不只是单项指标，而是"密度 × 速度 × 成本 × 成熟度 × 全球产能"的综合平衡，以及几十年积累的控制器、接口、主板与软件生态。更可能的演进是"分层共存"——DRAM 继续做主存与缓存，新型介质填补特定空白，NAND 负责大容量持久化，CXL 负责把这些层灵活组织起来。</p>
+<hr>
+<h2 id="135">13.5 持久化内存留下的编程模型遗产</h2>
+<p>Optane 退场了，但它逼迫业界回答的问题没有消失：<strong>当内存不再易失、当访问延迟出现多个层级，程序该怎么写才对？</strong></p>
+<p>持久化内存带来三个编程模型层面的挑战：</p>
+<ol>
+<li><strong>持久化语义</strong>：普通内存里 <code>store</code> 指令完成后，数据何时真正落到非易失介质并不确定。要保证崩溃后数据可恢复，需要显式的刷新与屏障（如 <code>clflushopt</code> + <code>sfence</code>），这催生了 PMDK 等持久化内存开发库；</li>
+<li><strong>崩溃一致性</strong>：一次更新可能涉及多个指针与结构，崩溃发生在中间步骤时怎么恢复？传统数据库用 WAL + Checkpoint 解决这个问题，持久化内存则用事务与日志结构重新设计；</li>
+<li><strong>数据放置</strong>：有了 DRAM / 持久内存 / SSD 多个层级，哪些数据常驻哪一层，需要在数据结构设计阶段就考虑。</li>
+</ol>
+<p>这些挑战在 CXL 时代以另一种形式回归：CXL 分层内存同样是"多种延迟、多种容量"，只是不再要求非易失。应用与运行时需要知道"哪些页可以放在慢层"，并提供迁移策略——这正是第 8 章讨论的 demotion 机制与 <code>memkind</code> 一类库的价值所在。</p>
+<p><strong>技术路线会退潮，问题不会。</strong> 理解 Optane 为什么难用，比记住它的规格参数更能帮助判断 CXL 分层能不能在自己的业务里落地。</p>
+<hr>
+<h2 id="136-ddr6mrdimm-gen3-cxl-40">13.6 向前看：DDR6、MRDIMM Gen3 与 CXL 4.0</h2>
+<p>未来 2~4 年，服务器内存有几条清晰的主线，可以当成选型与技术路线的观察清单：</p>
+<ol>
+<li><strong>DDR5 持续成熟与 DDR6 启动</strong>：DDR5 接口芯片已迭代到更高子代，速率持续上探；JEDEC 的 DDR6 规范将带来新的信号架构与速率台阶，但标准发布到服务器规模商用通常仍需数年，就像 DDR5 从 2020 发布到 2022 前后普及一样。</li>
+<li><strong>MRDIMM 进入爬坡期</strong>：第二子代 12800 MT/s 生态在 2026~2027 年逐步铺开，第三子代规划到 16000 MT/s。AI 推理与 Agent 应用对带宽的刚性需求，是它最稳的推动力（第 4 章）。</li>
+<li><strong>CXL 从扩展到池化</strong>：CXL 2.0 的机柜级池化先落地，CXL 3.0 的 Fabric 与多主机共享随后跟进，CXL 4.0 把带宽再翻倍。真正决定普及速度的，不是规范写得多漂亮，而是软件栈与互操作性的成熟程度（第 8 章）。</li>
+<li><strong>AI 专用内存形态分化</strong>：HBM 继续向更高堆叠、更宽 I/O、更好散热演进；SOCAMM/LPDDR 类低功耗模组在能效敏感的 AI 节点上争取份额；MRDIMM 与 CXL 则补齐 CPU 侧的带宽与容量层（第 7 章）。</li>
+<li><strong>RAS 与可观测性升级</strong>：容量越大、节点越密，CE/UE 监控、页面隔离、故障预测与自动化运维就越是刚需，而不是加分项（第 5、11 章）。</li>
+</ol>
+<hr>
+<h2 id="136">13.6 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. NVDIMM 与 Optane 试图模糊内存与存储的边界，技术可行但受成本、生态与产业战略限制未能普及；其分层与池化思想被 CXL 继承。
+2. PIM 把计算搬到数据旁，适合访存密集、计算简单的场景，但受工艺与编程模型制约；HBM4 的定制 Base Die 带来了新机会。
+3. 新型存储介质短期内难以取代 DRAM，更可能形成分层共存格局。
+4. 未来主线是 DDR5/DDR6 稳步提频、MRDIMM 带宽跃升、CXL 解耦池化、AI 内存形态分化，以及 RAS 能力常态化。</p>
+<p><strong>思考题：</strong>
+1. 如果持久化内存已经能让数据库重启秒级恢复，为什么最终没成为主流？除了技术，还有哪些生态因素？
+2. 哪些应用最适合 PIM？为什么"计算简单、数据量大"是关键前提？
+3. 结合第 7、8 章，推测一台 2028 年的 AI 推理节点里可能同时存在哪几种内存，各自承担什么角色？
+4. 从 Optane 的退潮中，如果要给 CXL 生态提一条"避免重蹈覆辙"的建议，你会提什么？</p>
+<hr>
+<h2 id="_2">本章主要参考资料</h2>
+<ul>
+<li>Intel Optane Persistent Memory 与 NVDIMM 公开技术资料及产业复盘</li>
+<li>PIM / 近内存计算公开研究综述</li>
+<li>JEDEC DDR6 路线、MRDIMM 第三子代规划与 CXL 4.0 规范公开信息</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch12.html">← 第12章　动手实验</a>
+<a class="pager-link next" href="ch14.html">第14章　案例集 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

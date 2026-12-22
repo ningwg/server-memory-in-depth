@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第12章　动手实验 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item active" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="12">第12章　动手实验</h1>
+<blockquote>
+<p>本章目标：用六组可在普通 Linux 服务器上完成的实验，把前十一章的概念变成看得见、测得到的数字。建议在测试机或维护窗口操作。纸上得来终觉浅，把下面这张记录表填满一两台真机，你对服务器内存的理解就会从"读来"变成"测来"。</p>
+</blockquote>
+<hr>
+<h2 id="_1">实验环境与注意事项</h2>
+<p><strong>硬件</strong>：一台带 ECC RDIMM 的 Linux 服务器；双路平台更能体现 NUMA 效应，单路平台也能完成除"跨节点矩阵"外的多数实验。</p>
+<p><strong>软件</strong>：安装 <code>dmidecode</code>、<code>numactl</code>、<code>lmbench</code>、<code>edac-utils</code>、<code>rasdaemon</code>、<code>ipmitool</code>；STREAM 需自行编译，Intel MLC 从官网获取。</p>
+<pre><code class="language-bash"># RHEL / CentOS 系
+sudo yum install -y dmidecode numactl lmbench edac-utils rasdaemon ipmitool perf
+# Debian / Ubuntu 系
+sudo apt install -y dmidecode numactl lmbench edac-utils rasdaemon ipmitool linux-tools-common
+</code></pre>
+<p><strong>安全注意</strong>：
+- 所有压测请避开生产业务，最好在维护窗口进行；
+- 不要热插拔不支持热插拔的 DIMM，操作前断电并释放静电；
+- 每项测试至少运行 3 次取中位数，避免偶然抖动误导结论；
+- 记录测试时的 CPU 频率策略与后台负载，否则数据不可复现、不可对比。</p>
+<hr>
+<h2 id="121-spd">12.1 实验一：读取 SPD 与内存拓扑——看清内存条的身份证</h2>
+<p><strong>目的</strong>：把标签、SPD 与操作系统识别结果三方对齐，验证标称速率与实际运行速率，并确认通道与 NUMA 节点是否对称。</p>
+<pre><code class="language-bash"># 1. 逐条查看插槽、容量、类型、标称速率与实际速率
+sudo dmidecode -t memory | grep -E &quot;Handle|Locator|Size|Type:|Type Detail|Speed|Configured Clock Speed|Manufacturer|Part Number|Rank&quot;
+
+# 2. 快速核对全机插法是否对称
+sudo dmidecode -t memory | grep -E &quot;Locator|Size|Rank|Configured Clock Speed&quot; | paste - - - -
+
+# 3. 查看整体内存与 NUMA 拓扑
+free -h
+numactl -H
+
+# 4. 如具备 i2c 权限，读取 SPD 原始解码
+sudo modprobe i2c-dev
+decode-dimms | head -80
+</code></pre>
+<p><strong>预期现象</strong>：
+- <code>Configured Clock Speed</code> 常见低于 <code>Speed</code>，例如标称 6400 而实际跑 4800，多由 2DPC 或平台规则导致（第 6、9 章）；
+- <code>Type Detail</code> 中出现 <code>Synchronous Registered (Buffered)</code> 即 RDIMM；
+- <code>numactl -H</code> 的两个节点容量应基本相同，distance 对角线为 10、跨节点约 20 上下。</p>
+<p><strong>观察与思考</strong>：
+1. 实际速率与标称速率差多少？能用 DPC、Rank 或固件规则解释吗？
+2. 每条的 <code>Rank</code> 与 <code>Type Detail</code> 是否与物理标签一致？
+3. 两个 NUMA 节点的容量与 CPU 核心数是否对称？不对称会带来什么后果？</p>
+<hr>
+<h2 id="122-stream">12.2 实验二：用 STREAM 测顺序带宽</h2>
+<p><strong>目的</strong>：测量本地 NUMA 节点上的峰值内存带宽，并与理论值计算达成率，再量化 NUMA 放置的影响。</p>
+<pre><code class="language-bash"># 编译：按机器内存调整 STREAM_ARRAY_SIZE，确保三项数组远大于 LLC
+gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=200000000 stream.c -o stream
+
+export OMP_NUM_THREADS=$(nproc)
+numactl --cpunodebind=0 --membind=0 ./stream
+</code></pre>
+<p><strong>记录</strong>：Copy / Scale / Add / Triad 四项速率，计算 <code>达成率 = Triad 实测 ÷ 理论带宽</code>。理论带宽按第 1 章公式：<code>速率(MT/s) × 8 B × 通道数</code>。</p>
+<p><strong>三组对照</strong>：</p>
+<pre><code class="language-bash"># A. 本地绑定：CPU 与内存都在 node 0
+numactl --cpunodebind=0 --membind=0 ./stream
+
+# B. 跨节点：CPU 在 node 0，内存分配在 node 1
+numactl --cpunodebind=0 --membind=1 ./stream
+
+# C. 不绑定：交给内核默认策略
+./stream
+</code></pre>
+<p><strong>观察与思考</strong>：
+1. A 组达成率是否在 60%~85% 区间？若低于 50%，按第 10 章的陷阱清单逐项排查；
+2. B 组相较 A 组下降多少？这个百分比就是 NUMA 远端访问的直接代价；
+3. C 组通常介于 A 与 B 之间，说明默认策略并不总是最优——这也是数据库与 AI 框架普遍自己管 NUMA 绑定的原因。</p>
+<hr>
+<h2 id="123-mlc-lmbench-">12.3 实验三：用 MLC / lmbench 测延迟与延迟-带宽曲线</h2>
+<p><strong>目的</strong>：体会"带宽高不等于延迟低"，找到延迟开始陡升的拐点，并用 lmbench 观察存储金字塔的台阶。</p>
+<pre><code class="language-bash"># 延迟矩阵：本地 vs 远端 socket
+./mlc --latency_matrix
+
+# 节点间带宽矩阵
+./mlc --bandwidth_matrix
+
+# 延迟-带宽曲线：找到延迟陡升的拐点
+./mlc --loaded_latency
+
+# 轻量替代：不同工作集下的读延迟（单位 KB）
+lat_mem_rd -P 1 1024 64
+</code></pre>
+<p><strong>预期现象</strong>：
+- 本地延迟通常 80~110 ns，远端约 150~200 ns，比值与 <code>numactl -H</code> 的 distance 大致呼应；
+- <code>--loaded_latency</code> 中，注入带宽逼近峰值时延迟会从百纳秒级陡升到数百甚至上千纳秒；
+- <code>lat_mem_rd</code> 的输出会随工作集跨过 L2、L3 边界出现明显台阶。</p>
+<p><strong>观察与思考</strong>：
+1. 本地与远端延迟相差多少纳秒？把它换算成"每次访存多花的 CPU 周期"（3 GHz 下 100 ns ≈ 300 周期），感受一下有多贵；
+2. <code>--loaded_latency</code> 的拐点对应多大带宽？在线业务应把稳态运行点留在拐点之前，为什么？
+3. 如果这台机器是 2DPC 降频配置，本地延迟与 1DPC 机器相比变化大吗？这印证了第 3 章的哪个结论？</p>
+<hr>
+<h2 id="124-perf">12.4 实验四：用 perf 找应用的访存瓶颈</h2>
+<p><strong>目的</strong>：把硬件指标与真实业务连接起来，学会判断"是 CPU 算不过来，还是在等内存"。</p>
+<pre><code class="language-bash"># 对目标进程采样 10 秒
+sudo perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
+
+# 采集 LLC miss 热点函数
+sudo perf record -e LLC-load-misses -g -p &lt;PID&gt; -- sleep 10
+sudo perf report
+</code></pre>
+<p><strong>观察与思考</strong>：
+1. 计算 <code>cache-misses / cache-references</code>（未命中率）与 <code>IPC = instructions / cycles</code>；
+2. 若 LLC miss 高且 IPC 低，说明 CPU 在等内存；若 IPC 接近 1 以上且 CPU 利用率高，瓶颈更可能在计算；
+3. <code>perf report</code> 里排名靠前的函数，是否存在可以改进数据局部性的机会——例如把"结构体数组"改成"数组结构体"、对大矩阵做分块（tiling）、避免随机指针跳转？</p>
+<p><strong>进阶</strong>：对同一个程序分别用 <code>numactl --membind=0</code> 和 <code>--membind=1</code> 运行，对比 IPC 与耗时，把第 6 章的 NUMA 理论落到具体业务上。</p>
+<hr>
+<h2 id="125-ecc">12.5 实验五：观察 ECC 计数与错误日志链路</h2>
+<p><strong>目的</strong>：熟悉 EDAC 与 <code>rasdaemon</code> 的完整监控链路（本实验通常只做配置与读数，不人为制造硬件错误）。</p>
+<pre><code class="language-bash"># 1. 确认驱动与守护进程
+lsmod | grep edac
+systemctl status rasdaemon
+
+# 2. 查看当前 CE / UE 计数
+find /sys/devices/system/edac -name &quot;*_ce_count&quot; -o -name &quot;*_ue_count&quot; | xargs grep -H &quot;&quot;
+edac-util -v
+
+# 3. 对齐物理槽位
+dmidecode -t memory | grep -E &quot;Locator|Size|Part Number&quot;
+
+# 4. 查看内核硬件错误日志
+journalctl -k -g &quot;EDAC|mce|Hardware Error&quot; --since &quot;7 days ago&quot;
+
+# 5. 查看 BMC 事件日志（需 ipmitool）
+ipmitool sel elist | tail -30
+</code></pre>
+<p><strong>观察与思考</strong>：
+1. 能否把 sysfs 里的 <code>mc/chan/dimm</code> 对应到 <code>dmidecode</code> 的 <code>Locator</code>？对照第 5 章的日志字段表逐项解读；
+2. 为什么需要 <code>rasdaemon</code> 落库，而不能只看 sysfs 计数？
+3. 如果为 CE 与 UE 设置监控告警，阈值该怎么定？结合第 5、11 章给出你的方案：UE 立即告警，CE 看同一 Rank 的增长率而非绝对值。</p>
+<hr>
+<h2 id="126-first-touch-numa">12.6 实验六（选做）：验证首次触碰（First-Touch）的 NUMA 效应</h2>
+<p><strong>目的</strong>：亲眼看到"哪个 CPU 先写内存，页就落在哪个节点"，理解第 6 章埋下的初始化陷阱。</p>
+<pre><code class="language-bash">cat &gt; first_touch.c &lt;&lt;'EOF'
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;sys/mman.h&gt;
+#include &lt;numa.h&gt;
+int main() {
+    size_t n = 1UL &lt;&lt; 30; // 1 GB
+    char *p = mmap(NULL, n, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+    // 在 node 0 上首次写入，触发物理页分配
+    numa_run_on_node(0);
+    memset(p, 1, n);
+    // 之后让 node 1 的 CPU 读取，制造远端访问
+    printf(&quot;allocated on node 0 via first-touch\n&quot;);
+    return 0;
+}
+EOF
+gcc -O2 -o first_touch first_touch.c -lnuma
+./first_touch
+</code></pre>
+<p>可配合 <code>numastat -p &lt;PID&gt;</code> 观察进程 pages 在各 NUMA 节点的分布。</p>
+<p><strong>观察与思考</strong>：如果初始化线程全部跑在一个节点上，而业务线程分布在两个节点，会发生什么？这也是为什么许多高性能程序要按 NUMA 节点分片初始化数据。</p>
+<hr>
+<h2 id="127">12.7 实验记录模板</h2>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th>关键指标</th>
+<th>实测值</th>
+<th>理论/预期值</th>
+<th>差异解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实验一</td>
+<td>标称速率 / 实际速率 / Rank</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>实验二</td>
+<td>STREAM Triad 带宽（本地 / 跨节点）</td>
+<td></td>
+<td></td>
+<td>达成率 = ?</td>
+</tr>
+<tr>
+<td>实验三</td>
+<td>本地 / 远端延迟 / 拐点带宽</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>实验四</td>
+<td>LLC miss 率 / IPC</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>实验五</td>
+<td>CE / UE 计数 / 槽位映射</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>实验六</td>
+<td>各 NUMA 节点页数分布</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>把这张表连同 <code>dmidecode</code>、<code>numactl -H</code> 与 STREAM/MLC 原始输出一起存档，就是一台服务器的<strong>内存基线档案</strong>。日后换件、升级 BIOS 或性能退化时，它是最好的对照物。</p>
+<hr>
+<h2 id="_2">小结</h2>
+<p><strong>要点：</strong>
+1. <code>dmidecode</code> + <code>numactl -H</code> 建立硬件拓扑认知，重点比对标称与实际运行速率。
+2. STREAM 测顺序带宽并计算达成率，MLC/lmbench 测延迟与负载曲线，两者互补。
+3. <code>perf</code> 的 LLC miss 与 IPC 能把内存子系统表现与业务性能关联起来。
+4. EDAC + <code>rasdaemon</code> + BMC SEL 构成完整的错误观测链路。
+5. 所有实验都要控制 NUMA 绑定、工作集大小、频率策略与后台干扰，否则数字不可比。</p>
+<hr>
+<h2 id="_3">本章主要参考资料</h2>
+<ul>
+<li>STREAM、Intel MLC、lmbench、Linux perf、edac-utils、rasdaemon 官方文档</li>
+<li><code>numactl</code> / <code>numastat</code> 工具文档与 Linux NUMA 内存分配机制</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch11.html">← 第11章　故障诊断与运维</a>
+<a class="pager-link next" href="ch13.html">第13章　持久化内存与新兴方向 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3章　DRAM 颗粒原理 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item active" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="3-dram">第3章　DRAM 颗粒原理</h1>
+<blockquote>
+<p>本章目标：从一颗电容讲起，搞懂 DRAM 是怎么存位、怎么组织、怎么读写，以及 DDR5 为什么能在 DRAM 内核频率几乎不变的前提下把接口速率一路推高。读完你应该能自己推算一次访问的大致延迟，并解释"为什么频率涨了 CL 反而更大"。</p>
+</blockquote>
+<hr>
+<h2 id="31">3.1 引子：一个电容如何记住一位数据</h2>
+<p>把一条 128 GB 的内存条拆到最后，里面是一颗颗黑色封装的 DRAM 芯片；再往里，是数以十亿计的微型结构。每个结构只做一件极简单的事：<strong>用一个晶体管控制一个电容，电容里有电荷记作 1，没有电荷记作 0</strong>。</p>
+<p>这就是 1T1C（One Transistor, One Capacitor）存储单元。它简单到近乎简陋，却撑起了整个现代计算世界的运行内存，原因只有一个：面积小到可以疯狂堆叠。相比之下，CPU 缓存用的 SRAM 一个单元要 6 个晶体管，稳定是稳定，但同样面积下容量差一个数量级，做不了 GB 级更别说 TB 级。</p>
+<p>简单也带来三个与生俱来的麻烦，后面会一一展开：</p>
+<ol>
+<li>电容会漏电，所以必须<strong>刷新</strong>；</li>
+<li>读操作会扰动电容电荷，所以读出后必须<strong>恢复</strong>；</li>
+<li>电荷量极小，容易受干扰，所以会有<strong>软错误</strong>与<strong>行锤击</strong>。</li>
+</ol>
+<p>理解这三点，DRAM 的大部分"怪脾气"就都能解释了——为什么刷新会拖慢系统、为什么随机访问比顺序访问慢、为什么温度高了要降频、为什么微缩越往下越难。</p>
+<hr>
+<h2 id="32-1t1c">3.2 1T1C 与灵敏放大器：一次读取到底发生了什么</h2>
+<div class="mermaid">flowchart LR
+    WL["字线 Word Line<br/>（行选通）"] --> T["访问晶体管"]
+    BL["位线 Bit Line<br/>（列选通）"] --> T
+    T --> C["存储电容<br/>有电荷=1 / 无电荷=0"]
+    BL --> SA["灵敏放大器<br/>放大微小电压差并锁存"]
+</div>
+<p>一次完整的读过程比"读电容电压"要精巧得多：</p>
+<ol>
+<li><strong>预充电（Precharge）</strong>：先把位线充到电源电压的一半（VDD/2），并让同一 Bank 内所有位线保持一致的参考电平；</li>
+<li><strong>激活（Activate）</strong>：拉高目标行的字线，该行所有访问晶体管导通，存储电容与位线连通；</li>
+<li><strong>电荷共享</strong>：电容里的少量电荷与位线电容共享，使位线电压相对 VDD/2 产生一个极微小的偏移——可能只有几十到上百毫伏。存 1 则略高于 VDD/2，存 0 则略低于 VDD/2；</li>
+<li><strong>放大与锁存</strong>：位线两端各接一个<strong>灵敏放大器（Sense Amplifier）</strong>，把这个微小差分电压放大到满摆幅（0 或 VDD），锁存为数字电平；</li>
+<li><strong>恢复（Restore）</strong>：因为电荷被分走，原电容的电荷状态已被破坏，灵敏放大器立刻把放大后的满电平写回电容，完成恢复；</li>
+<li><strong>列选择</strong>：行缓冲里锁存了整行数据，再由列地址选出目标列，经数据总线送出。</li>
+</ol>
+<p>这里有个关键设计思想：<strong>激活一行时，整行所有列同时被灵敏放大器读出来并锁存</strong>。这一整行暂存在行缓冲里，后续的列访问只要还落在这一行，就不必重新激活，直接取数即可。行缓冲是理解 DRAM 性能的第二把钥匙（下一节展开）。</p>
+<blockquote>
+<p>一个直观类比：把 DRAM 阵列想象成一排书架，激活一行 = 把整层书架一次性搬到工作台，列访问 = 从工作台上拿某一本书；换到另一行 = 先把这层放回去，再把下一层搬过来。搬书架慢，从台面上拿书快。</p>
+</blockquote>
+<hr>
+<h2 id="33">3.3 刷新：动态二字的来历</h2>
+<p>电容的电荷会随时间泄漏，通常需要在几十毫秒内把它读出再写回一次，这就是<strong>刷新（Refresh）</strong>。刷新的本质是"激活一行 + 锁存恢复"，但不向外输出数据，也不需要列地址。</p>
+<p>常见刷新方式：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All-Bank Refresh</td>
+<td>一次刷新命令作用于所有 Bank 的一行</td>
+<td>刷新期间所有 Bank 都不可访问，阻塞大</td>
+</tr>
+<tr>
+<td>Same-Bank Refresh（DDR4 引入）</td>
+<td>指定某一个 Bank 刷新一行</td>
+<td>其余 Bank 仍可正常服务，阻塞小</td>
+</tr>
+<tr>
+<td>Per-Bank Refresh（DDR5 细化）</td>
+<td>配合 REFsb 按 Bank Group / Bank 粒度刷新</td>
+<td>进一步缩短阻塞窗口</td>
+</tr>
+</tbody>
+</table>
+<p>刷新由内存控制器按 <strong>tREFI（刷新命令间隔）</strong> 周期性发起，标准工况下平均刷新周期约 64 ms（DDR4/DDR5 引入按温度分段补偿：温度越高漏电越快，刷新越频繁，即 tREFI 缩短）。</p>
+<p>刷新带来的代价有两重：一是占用通道时间，直接吃掉一部分有效带宽；二是打断正常请求的节奏，造成延迟抖动。在高密度服务器上，几十条 DIMM 同时刷新，叠加效应不可忽视。这也是为什么高温、低功耗模式、以及 RowHammer 缓解措施都会改变刷新策略，进而让内存基准测试成绩出现波动。</p>
+<blockquote>
+<p>一个小洞察：DRAM 的"动态"，指的就是这种必须周期性刷新的特性。它不像 SRAM 那样通电即稳定，也因此内存控制器的一个核心职责，就是在"正常读写"和"刷新"之间安排好节奏。</p>
+</blockquote>
+<hr>
+<h2 id="34-rank">3.4 阵列层级：从单元到 Rank</h2>
+<p>一颗 DRAM 芯片内部不是平面铺开的一大块，而是层层分组的矩阵：</p>
+<div class="mermaid">flowchart TB
+    CELL["1T1C 单元"] --> ROW["Row / Column 构成 Bank 阵列<br/>一行一次激活，行缓冲暂存整行"]
+    ROW --> BANK["Bank（每 Bank Group 内 4 个）"]
+    BANK --> BG["Bank Group<br/>DDR5 x4/x8：8 BG × 4 Bank = 32 Bank"]
+    BG --> DIE["DRAM Die / 芯片"]
+    DIE --> RANK["Rank：共享同一片选的一组芯片<br/>x8 为 9 颗 / x4 为 18 颗，凑满 72-bit"]
+    RANK --> DIMM["DIMM：可含 1~4 个（或更多）Rank"]
+</div>
+<p><strong>为什么要有这么多 Bank？</strong> 因为激活一行（Activate）和预充电（Precharge）都需要时间，而不同 Bank 之间可以并行工作。当控制器在 Bank 0 读取一行时，可以同时让 Bank 1 预充电、Bank 2 激活另一行，把等待时间藏起来。Bank 越多，越容易找到"不冲突"的下一个请求。</p>
+<p><strong>Bank Group 的意义</strong>在于进一步区分"组间快、组内慢"：不同 Bank Group 之间的连续列命令间隔（tCCD_S）比同一 Bank Group 内（tCCD_L）更短。DDR4 引入 4 个 Bank Group，DDR5 在 x4/x8 颗粒上扩展到 8 个 Bank Group × 4 Bank = 32 Bank，并行度翻倍。</p>
+<p><strong>算一笔行大小</strong>：假设某颗粒一行有 1 KB 数据，一个 32 Bank 的颗粒同时打开 32 行就是 32 KB 的行缓冲；一个 Rank 有 16 颗数据颗粒，合计可同时保持数百 KB 的活跃行数据。这就是 DRAM 内部隐藏并行度的物质基础。</p>
+<p><strong>行命中率决定有效带宽</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>访问模式</th>
+<th>行缓冲行为</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顺序扫描大数组</td>
+<td>大量连续访问落在同一行</td>
+<td>行命中率高，接近峰值带宽</td>
+</tr>
+<tr>
+<td>跨行但同 Bank 交替</td>
+<td>频繁 Precharge + Activate</td>
+<td>行冲突，带宽骤降</td>
+</tr>
+<tr>
+<td>随机小数据点查</td>
+<td>几乎每次都要开关行</td>
+<td>延迟主导，带宽利用率低</td>
+</tr>
+<tr>
+<td>跨 Bank 交错访问</td>
+<td>不同 Bank 并行隐藏开销</td>
+<td>介于两者之间</td>
+</tr>
+</tbody>
+</table>
+<p>这也解释了第 10 章的一个现象：STREAM 顺序测试能跑出几百 GB/s，而随机点查的有效带宽可能只有零头——不是内存"变慢了"，是访问模式把并行度浪费掉了。</p>
+<hr>
+<h2 id="35">3.5 一次读写的完整时序</h2>
+<p>一次最典型的 DRAM 读操作分三步：</p>
+<div class="mermaid">sequenceDiagram
+    participant MC as 内存控制器
+    participant DRAM as DRAM 颗粒
+    MC->>DRAM: ACTIVATE (行地址)
+    Note over DRAM: 打开指定 Bank 的指定行<br/>整行送入行缓冲
+    MC->>DRAM: READ (列地址) + CAS
+    Note over DRAM: 经过 CL 个时钟后输出数据<br/>按 BL16 突发送出
+    DRAM-->>MC: DQ 数据流（16 拍）
+    MC->>DRAM: PRECHARGE
+    Note over DRAM: 关闭当前行，为下一行做准备
+</div>
+<p>对应几个最常出现的时序参数：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>直觉理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tRCD</td>
+<td>ACTIVATE → READ/CAS 的最小间隔</td>
+<td>"打开仓库门"要多久</td>
+</tr>
+<tr>
+<td>CL（CAS Latency）</td>
+<td>READ 命令到第一拍数据输出的时钟数</td>
+<td>"点货后第一箱出仓"要多久</td>
+</tr>
+<tr>
+<td>tRP</td>
+<td>PRECHARGE → 下一次 ACTIVATE 的间隔</td>
+<td>"关上当前门、准备下一行"要多久</td>
+</tr>
+<tr>
+<td>tRAS</td>
+<td>ACTIVATE → PRECHARGE 的最小间隔</td>
+<td>一行打开后至少要维持多久</td>
+</tr>
+<tr>
+<td>tRC</td>
+<td>同一 Bank 两次 ACTIVATE 的最小间隔（≈ tRAS + tRP）</td>
+<td>完整换一行的最快周期</td>
+</tr>
+<tr>
+<td>tCCD</td>
+<td>两次列读之间的最小间隔</td>
+<td>连续发货的最小节拍</td>
+</tr>
+<tr>
+<td>BL</td>
+<td>Burst Length，一次命令连续传的数据拍数</td>
+<td>一次命令发几箱</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_1">把周期换算成纳秒：一个实算</h3>
+<p>这些参数大多以<strong>时钟周期</strong>计，换算成纳秒要除以实际时钟频率（注意是时钟 MHz，不是 MT/s）：</p>
+<ul>
+<li><strong>DDR4-3200</strong>：时钟 = 3200 ÷ 2 = 1600 MHz，单周期 0.625 ns。常见 CL22 → CAS 延迟 = 22 × 0.625 ≈ <strong>13.75 ns</strong>。</li>
+<li><strong>DDR5-4800</strong>：时钟 = 4800 ÷ 2 = 2400 MHz，单周期约 0.417 ns。常见 CL40 → CAS 延迟 = 40 × 0.417 ≈ <strong>16.7 ns</strong>。</li>
+</ul>
+<p>看似 DDR5 的 CAS 延迟反而更长了，但 DDR5 的带宽接近翻倍，且突发长度、子通道并发机制不同，整体吞吐更好。<strong>不要脱离代际和工作负载，单独比较 CL 数字的大小</strong>——这是第 1 章埋下、这里解开的伏笔。</p>
+<p>再算一次完整行未命中的粗略延迟：tRCD + CL + tRP 对应的纳秒数，通常落在几十纳秒量级，再加上命令与数据在系统总线上的往返，就构成了应用感受到的 ~80~100 ns 本地 DRAM 延迟。</p>
+<hr>
+<h2 id="36-ddr5">3.6 DDR5 靠什么提速：内核没变快，接口变快了</h2>
+<p>一个反直觉的事实：从 DDR3 到 DDR5，DRAM 阵列内核的工作频率几乎没怎么提升（长期在 100~200 MHz 量级），但接口速率从 800 MT/s 涨到了 6400 MT/s 以上。诀窍主要靠以下几招：</p>
+<p><strong>1）预取加深（Prefetch 16n）与 BL16。</strong>
+DDR4 是 8n 预取、BL8，一次命令从内核取 8 拍数据；DDR5 做到 16n 预取、BL16，一次取 16 拍。内核慢没关系，一次多拿点，由高速接口排出去。
+算一笔：DDR5 一个 32-bit 子通道一次 BL16 突发 = 32 bit × 16 拍 ÷ 8 = <strong>64 B</strong>，正好是一个 CPU Cache Line。这意味着读一个缓存行只需一个子通道的一次突发，不需要像 DDR4 那样用 64-bit 通道发 BL8（64 bit × 8 ÷ 8 = 64 B）。吞吐的组织效率明显提升。</p>
+<p><strong>2）双 32-bit 子通道。</strong>
+DDR4 的 DIMM 是一条 64-bit 通道；DDR5 把它拆成两条独立的 32-bit 子通道（各带独立校验能力），各自有独立的地址/命令与控制。这样一次访问不会占满整条总线，控制器可以让两条子通道并行服务不同请求，通道利用率提升。</p>
+<p><strong>3）更细粒度的刷新与电源管理。</strong>
+DDR5 支持 Same-Bank Refresh、Per-Bank Refresh 等机制，刷新时不必锁定所有 Bank；PMIC 上条带来更精细的分区调压。</p>
+<p><strong>4）信号完整性增强。</strong>
+速率上去后眼图收窄，DDR5 引入了一整套对抗手段（美光公开资料中的 DDR4/DDR5 对比）：</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>DDR4</th>
+<th>DDR5</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DQ 接收端均衡</td>
+<td>CTLE</td>
+<td>DFE（判决反馈均衡）</td>
+<td>改善高速下数据眼图</td>
+</tr>
+<tr>
+<td>内部参考电压</td>
+<td>仅 VREFDQ</td>
+<td>VREFDQ / VREFCA / VREFCS</td>
+<td>改善电压裕量、降低 BOM</td>
+</tr>
+<tr>
+<td>总线反转</td>
+<td>DBI（数据）</td>
+<td>DBI + CAI（命令/地址）</td>
+<td>降低同时翻转噪声</td>
+</tr>
+<tr>
+<td>训练机制</td>
+<td>Write Leveling、读训练</td>
+<td>增加 CA 训练、CS 训练、DQS 间隔振荡器</td>
+<td>扩大时序裕度、增强环境鲁棒性</td>
+</tr>
+<tr>
+<td>模式寄存器</td>
+<td>7 × 17 bit</td>
+<td>最高 256 × 8 bit</td>
+<td>为未来特性预留空间</td>
+</tr>
+<tr>
+<td>预充电/刷新粒度</td>
+<td>全 Bank / 单 Bank</td>
+<td>增加 REFsb / PREsb（按 Bank Group）</td>
+<td>细化阻塞范围</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5）两类 ECC 与链路保护。</strong>
+DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内部单比特纠错与巡检），提升微缩制程下的良率与可靠性；同时支持<strong>读写 CRC</strong> 与<strong>链路保护</strong>。再次强调：On-Die ECC 是颗粒内部的事，CPU 看不见，<strong>不能替代服务器级的 72-bit Side-band ECC</strong>（第 5 章）。</p>
+<hr>
+<h2 id="37-3d">3.7 制程微缩与 3D 堆叠</h2>
+<p>单颗 DRAM 容量能一路从 1 Gb 做到 16 Gb、24 Gb、32 Gb，靠的是制程微缩（业界习惯称 1a / 1b / 1c nm 这类 10 nm 级节点的迭代）与 3D 堆叠。</p>
+<p>微缩越往下越难：电容面积变小、可存储的电荷量减少、漏电与单元间耦合干扰加剧，对工艺精度与 On-Die ECC 的依赖越来越重。于是除了把平面做小，还要往竖直方向叠——3DS 把多颗 DRAM Die 用 TSV 垂直连起来（第 2 章），HBM 则把 8~16 层 Die 堆成高带宽立方体（第 7 章）。</p>
+<p><strong>平面微缩解决密度，垂直堆叠解决容量与带宽</strong>，两者已经成了 DRAM 技术演进的双引擎。而制程节点与堆叠层数的组合，也直接决定了同一条 DIMM 的容量、功耗与成本曲线。</p>
+<hr>
+<h2 id="38-rowhammer">3.8 可靠性隐患：RowHammer、保持时间与软错误</h2>
+<p><strong>RowHammer（行锤击）</strong>：反复打开（激活）某一行，会通过字线耦合与电容间干扰，加速相邻行电荷泄放，最终造成比特翻转。这个效应随着单元间距缩小而更明显——攻击者甚至可以用精心构造的访存序列，在普通用户态程序里触发它，因此它从物理现象升级成了安全漏洞。</p>
+<p>缓解手段包括：
+- 内存控制器记录行激活次数，对高频行主动刷新其相邻行（Target Row Refresh，TRR）；
+- 缩短刷新周期、提高刷新频率；
+- 平台 BIOS / 微码更新引入更精细的缓解策略。</p>
+<p>一个有意思的副作用：某些 BIOS 微码更新在修复 RowHammer 的同时会改变刷新策略，从而让内存带宽测试成绩出现几个百分点的变化。这也是"固件升级后性能变了"的原因之一。</p>
+<p><strong>数据保持（Retention）</strong>：高温下电容漏电加快，原本能保持 64 ms 的数据可能更快丢失。服务器内存条上的温度传感器与平台温控策略，除了防过热损坏，也在动态维护刷新参数的可靠性。</p>
+<p><strong>软错误</strong>：宇宙射线、封装材料中微量 α 粒子、电源噪声造成的随机翻转，与容量和运行时长成正比。这是第 5 章 ECC/RAS 体系存在的根本理由——在 TB 级内存的服务器上，软错误不是"会不会"，而是"多久一次"。</p>
+<hr>
+<h2 id="39">3.9 从时序表到实际延迟：读懂一颗颗粒的参数</h2>
+<p>规格书或 SPD 里常见形如 <code>40-39-39-77</code> 的一串数字，对应 CL - tRCD - tRP - tRAS（单位为时钟周期）。以 DDR5-4800、时钟 2400 MHz（周期约 0.417 ns）为例：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>周期数</th>
+<th>换算纳秒</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CL</td>
+<td>40</td>
+<td>≈ 16.7 ns</td>
+<td>行已打开时的列访问延迟</td>
+</tr>
+<tr>
+<td>tRCD</td>
+<td>39</td>
+<td>≈ 16.3 ns</td>
+<td>行激活到列命令</td>
+</tr>
+<tr>
+<td>tRP</td>
+<td>39</td>
+<td>≈ 16.3 ns</td>
+<td>预充电到下一次激活</td>
+</tr>
+<tr>
+<td>tRAS</td>
+<td>77</td>
+<td>≈ 32.1 ns</td>
+<td>一行必须保持打开的最短时间</td>
+</tr>
+<tr>
+<td>tRC（≈ tRAS + tRP）</td>
+<td>116</td>
+<td>≈ 48.4 ns</td>
+<td>同一 Bank 换一行的最快周期</td>
+</tr>
+</tbody>
+</table>
+<p>对比两种访问场景，差异一目了然：</p>
+<ul>
+<li><strong>行命中</strong>：只需发出 READ，等 CL ≈ 16.7 ns，随后按 BL16 连续输出 16 拍数据（16 ÷ 2400 MHz ≈ 6.7 ns）；</li>
+<li><strong>行未命中</strong>：先 PRECHARGE（tRP）→ ACTIVATE（tRCD）→ READ（CL）→ 数据，仅命令与等待就约 49 ns，再加上总线往返，轻松突破 80 ns。</li>
+</ul>
+<p>也就是说，<strong>一次行冲突的代价大约是行命中的三倍</strong>。这就是为什么数据库索引、哈希表等随机访问结构对内存延迟如此敏感，也是为什么优化数据局部性（让相邻请求落在同一行、同一 Bank）有时比换更快的内存条更有效。</p>
+<p>还有一个容易被忽略的参数是 <strong>tRFC（刷新恢复时间）</strong>：一次刷新命令发出后，相关 Bank 需要等待 tRFC 才能接受正常命令。容量越大的颗粒，需要刷新的行越多，tRFC 通常越长——这意味着大容量单条在刷新期间对正常访问的阻塞也更长，是高密度配置下延迟抖动的一个隐藏来源。</p>
+<hr>
+<h2 id="310">3.10 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. DRAM 用 1T1C 存储单元换取极高密度，代价是破坏性读出需恢复、电荷泄漏需刷新、抗干扰能力弱。
+2. 激活一行会把整行读入行缓冲；行命中与行冲突的代价差异，是访问模式决定有效带宽的根源。
+3. Bank / Bank Group / Rank 的多层组织，本质是为了并行隐藏行激活与预充电开销。
+4. tRCD、CL、tRP 等时序以时钟周期计，跨代际比较必须换算成纳秒；DDR5 CL 数字更大不等于更慢。
+5. DDR5 靠 16n 预取、BL16、双 32-bit 子通道与信号均衡，在内核频率几乎不变下把接口速率翻倍以上；On-Die ECC 不能替代系统级 ECC。
+6. RowHammer、Retention 与软错误是微缩带来的长期挑战，也是刷新策略与 RAS 设计的重要输入。</p>
+<p><strong>思考题：</strong>
+1. 为什么随机小数据访问的内存带宽往往远低于 STREAM 顺序测试成绩？请结合行缓冲解释。
+2. 一条 DDR5 子通道一次 BL16 突发传多少字节？为什么这正好匹配一个 CPU Cache Line？
+3. DDR4-3200 CL22 与 DDR5-4800 CL40，哪一个的 CAS 绝对延迟更低？为什么带宽反而更高的是后者？
+4. 为什么 RowHammer 的缓解措施有时会让内存带宽测试成绩下降？</p>
+<hr>
+<h2 id="_2">本章主要参考资料</h2>
+<ul>
+<li>JEDEC JESD79-5（DDR5 SDRAM）标准公开资料</li>
+<li>美光 DDR5 SDRAM 产品特性对比（预取、BL16、DFE、VREF、On-Die ECC、CAI 等）</li>
+<li>RowHammer 相关公开研究与 JEDEC / 平台缓解机制资料</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch02.html">← 第2章　产品形态与分类</a>
+<a class="pager-link next" href="ch04.html">第4章　内存模组硬件解剖 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

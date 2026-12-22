@@ -1,0 +1,391 @@
+# -*- coding: utf-8 -*-
+"""构建《深入浅出服务器内存条》GitHub Pages 静态网页版与打印版 HTML。
+
+用法：python build_site.py
+输出：docs/ 下的静态站点；打印版 docs/_print.html 供 Chrome 生成 PDF。
+"""
+import html
+import os
+import re
+import markdown
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+DOCS = os.path.join(ROOT, "docs")
+CHAP_DIR = os.path.join(DOCS, "chapters")
+ASSET_DIR = os.path.join(DOCS, "assets")
+PDF_NAME = "server-memory-in-depth.pdf"
+
+GROUPS = [
+    ("第一篇　产品与市场篇", [
+        ("ch01", "第1章　服务器内存综述", "第1章-服务器内存综述.md"),
+        ("ch02", "第2章　产品形态与分类", "第2章-产品形态与分类.md"),
+    ]),
+    ("第二篇　核心技术篇", [
+        ("ch03", "第3章　DRAM 颗粒原理", "第3章-DRAM颗粒原理.md"),
+        ("ch04", "第4章　内存模组硬件解剖", "第4章-内存模组硬件解剖.md"),
+        ("ch05", "第5章　ECC 与 RAS 体系", "第5章-ECC与RAS体系.md"),
+    ]),
+    ("第三篇　系统与架构篇", [
+        ("ch06", "第6章　服务器内存子系统架构", "第6章-服务器内存子系统架构.md"),
+        ("ch07", "第7章　HBM 与 AI 服务器内存", "第7章-HBM与AI服务器内存.md"),
+        ("ch08", "第8章　CXL 与内存解耦", "第8章-CXL与内存解耦.md"),
+    ]),
+    ("第四篇　测试与实践篇", [
+        ("ch09", "第9章　选型与配置", "第9章-选型与配置.md"),
+        ("ch10", "第10章　性能测试与基准", "第10章-性能测试与基准.md"),
+        ("ch11", "第11章　故障诊断与运维", "第11章-故障诊断与运维.md"),
+        ("ch12", "第12章　动手实验", "第12章-动手实验.md"),
+    ]),
+    ("第五篇　扩展篇", [
+        ("ch13", "第13章　持久化内存与新兴方向", "第13章-持久化内存与新兴方向.md"),
+        ("ch14", "第14章　案例集", "第14章-案例集.md"),
+    ]),
+    ("附录", [
+        ("appendix", "附录A～E　术语表与速查资料", "附录-术语表与速查资料.md"),
+    ]),
+]
+
+FLAT = [(sid, title, fname) for _, items in GROUPS for sid, title, fname in items]
+MD_TO_HTML = {fname[:-3]: f"chapters/{sid}.html" for sid, _, fname in FLAT}
+MD_TO_HTML.update({
+    "README": "index.html",
+    "SUMMARY": "chapters/toc.html",
+    "深入浅出服务器内存-目录与主要内容": "chapters/outline.html",
+})
+
+EXTRA_PAGES = [
+    ("toc", "全书目录", "SUMMARY.md"),
+    ("outline", "目录与主要内容", "深入浅出服务器内存-目录与主要内容.md"),
+]
+
+
+def read_md(name):
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+        return f.read()
+
+
+def render_md(text, in_chapters=False):
+    def repl(m):
+        target = MD_TO_HTML.get(m.group(1), m.group(1) + ".html")
+        if in_chapters and target.startswith("chapters/"):
+            target = target[len("chapters/"):]
+        return "](" + target + ")"
+
+    text = re.sub(r"\]\(([^)]+)\.md\)", repl, text)
+    body = markdown.markdown(
+        text,
+        extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
+        output_format="html5",
+    )
+    body = re.sub(
+        r"<pre><code class=\"language-mermaid\">(.*?)</code></pre>",
+        lambda m: '<div class="mermaid">' + html.unescape(m.group(1)) + "</div>",
+        body,
+        flags=re.S,
+    )
+    return body
+
+
+def sidebar(active_sid, root_prefix=""):
+    """root_prefix: 从当前页面到 docs/ 根目录的相对路径；chap_prefix: 到 chapters/ 的路径。"""
+    chap_prefix = "chapters/" if root_prefix == "" else ""
+    root = lambda p: root_prefix + p
+    chap = lambda p: chap_prefix + p
+    parts = ['<nav class="side" aria-label="章节导航">']
+    parts.append(f'<a class="side-brand" href="{root("index.html")}"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>')
+    parts.append('<div class="side-links">')
+    parts.append(f'<a class="side-top{" active" if active_sid == "index" else ""}" href="{root("index.html")}">首页 · 简介</a>')
+    parts.append(f'<a class="side-top{" active" if active_sid == "toc" else ""}" href="{chap("toc.html")}">全书目录</a>')
+    parts.append(f'<a class="side-top{" active" if active_sid == "outline" else ""}" href="{chap("outline.html")}">节级大纲</a>')
+    for gname, items in GROUPS:
+        parts.append(f'<div class="side-group">{html.escape(gname)}</div>')
+        for sid, title, _ in items:
+            parts.append(f'<a class="side-item{" active" if sid == active_sid else ""}" href="{chap(sid + ".html")}">{html.escape(title)}</a>')
+    parts.append("</div>")
+    parts.append(f'<a class="side-pdf" href="{root(PDF_NAME)}" download>下载全书 PDF</a>')
+    parts.append("</nav>")
+    return "\n".join(parts)
+
+
+def page_html(title, body, active_sid, depth=1):
+    root_prefix = "../" if depth == 1 else ""
+    nav = sidebar(active_sid, root_prefix)
+    prefix = root_prefix
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)} · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="{prefix}assets/style.css">
+</head>
+<body>
+<div class="layout">
+{nav}
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="{prefix}{PDF_NAME}" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+{body}
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="{prefix}assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {{
+  mermaid.initialize({{ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: {{ htmlLabels: true, useMaxWidth: true }} }});
+}}
+</script>
+</body>
+</html>
+"""
+
+
+def prev_next(sid):
+    idx = [x[0] for x in FLAT].index(sid)
+    prev = FLAT[idx - 1] if idx > 0 else None
+    nxt = FLAT[idx + 1] if idx < len(FLAT) - 1 else None
+    parts = ['<div class="pager">']
+    if prev:
+        parts.append(f'<a class="pager-link" href="{prev[0]}.html">← {html.escape(prev[1])}</a>')
+    else:
+        parts.append("<span></span>")
+    if nxt:
+        parts.append(f'<a class="pager-link next" href="{nxt[0]}.html">{html.escape(nxt[1])} →</a>')
+    parts.append("</div>")
+    return "\n".join(parts)
+
+
+def build_site():
+    os.makedirs(CHAP_DIR, exist_ok=True)
+    os.makedirs(ASSET_DIR, exist_ok=True)
+
+    # 首页：README 渲染 + 醒目的下载入口
+    readme_body = render_md(read_md("README.md"))
+    hero = f"""<div class="hero">
+  <div class="hero-tag">公众号「存储观察员」连载 · 开源电子书</div>
+  <h1>深入浅出服务器内存条</h1>
+  <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
+  <div class="hero-actions">
+    <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
+    <a class="hero-btn" href="{PDF_NAME}" download>一键下载全书 PDF</a>
+    <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+  </div>
+  <div class="hero-meta">14 章 + 附录 A～E · 约 11.1 万字符 · 29 张原理图 · 可离线阅读</div>
+</div>
+"""
+    with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page_html("深入浅出服务器内存条", hero + readme_body, "index", depth=0))
+
+    # 目录页与节级大纲
+    for sid, title, fname in EXTRA_PAGES:
+        body = render_md(read_md(fname), in_chapters=True)
+        with open(os.path.join(CHAP_DIR, f"{sid}.html"), "w", encoding="utf-8") as f:
+            f.write(page_html(title, body, sid))
+
+    # 全部章节
+    print_html_parts = []
+    for sid, title, fname in FLAT:
+        body = render_md(read_md(fname))
+        with open(os.path.join(CHAP_DIR, f"{sid}.html"), "w", encoding="utf-8") as f:
+            f.write(page_html(title, body + prev_next(sid), sid))
+        print_html_parts.append(f'<section class="print-chapter" id="{sid}">{body}</section>')
+
+    # 打印版：封面 + 目录 + 全部章节
+    toc_items = []
+    for gname, items in GROUPS:
+        toc_items.append(f'<div class="ptoc-group">{html.escape(gname)}</div>')
+        for sid, title, _ in items:
+            toc_items.append(f'<div class="ptoc-item"><span>{html.escape(title)}</span><span class="dots"></span><span>{sid.upper()}</span></div>')
+
+    cover = """<div class="cover">
+  <div class="cover-kicker">公众号「存储观察员」连载 · 开源技术书</div>
+  <h1>深入浅出服务器内存条</h1>
+  <div class="cover-sub">从 DRAM 颗粒到数据中心：原理、架构、选型与实战</div>
+  <div class="cover-line"></div>
+  <div class="cover-note">体例参考《深入浅出SSD：固态存储核心技术、原理与实战》</div>
+  <div class="cover-meta">全书 14 章 + 附录 A～E<br>公众号「存储观察员」连载汇编<br>https://github.com/ningwg/server-memory-in-depth</div>
+</div>
+<div class="ptoc">
+  <h2>目　录</h2>
+  <div class="ptoc-intro">本书在公众号「存储观察员」以连载形式发表，现汇编为 PDF 便于离线阅读与打印。图表使用 Mermaid 绘制，GitHub 仓库中可查看可编辑源文件。</div>
+  """ + "\n".join(toc_items) + """
+</div>
+"""
+    print_doc = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>深入浅出服务器内存条 · 全书 PDF</title>
+<link rel="stylesheet" href="assets/print.css">
+</head>
+<body>
+{cover}
+<main class="print-body">
+{''.join(print_html_parts)}
+</main>
+<script src="assets/mermaid.min.js"></script>
+<script>
+mermaid.initialize({{ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+  flowchart: {{ htmlLabels: true, useMaxWidth: true }} }});
+</script>
+</body>
+</html>
+"""
+    with open(os.path.join(DOCS, "_print.html"), "w", encoding="utf-8") as f:
+        f.write(print_doc)
+    print("站点生成完成：", len(FLAT) + 3, "个页面 + 打印版 _print.html")
+
+
+def build_css():
+    style = """/* 深入浅出服务器内存条 · 网页版样式 */
+:root {
+  --bg: #ffffff; --surface: #f7f8fa; --ink: #1f2329; --muted: #646a73;
+  --line: #e5e6eb; --brand: #1f6feb; --brand-soft: #eaf2ff; --code-bg: #f5f6f8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px; line-height: 1.8; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.layout { display: flex; min-height: 100vh; }
+.side { width: 268px; flex: 0 0 268px; background: var(--bg); border-right: 1px solid var(--line);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 14px; display: flex; flex-direction: column; }
+.side-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px;
+  color: var(--ink); padding: 4px 8px 18px; border-bottom: 1px solid var(--line); }
+.side-brand:hover { text-decoration: none; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border-radius: 7px; background: var(--brand); color: #fff; font-size: 14px; flex: 0 0 28px; }
+.side-links { flex: 1; padding-top: 12px; }
+.side-group { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em;
+  margin: 18px 8px 6px; }
+.side-top, .side-item { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); font-size: 13.5px; }
+.side-top:hover, .side-item:hover { background: var(--surface); text-decoration: none; }
+.side-item.active, .side-top.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.side-pdf { display: block; text-align: center; margin-top: 14px; padding: 9px 10px; border-radius: 8px;
+  background: var(--brand); color: #fff; font-size: 13.5px; font-weight: 600; }
+.side-pdf:hover { text-decoration: none; opacity: .92; }
+.content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line); padding: 10px 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crumb { font-size: 12.5px; color: var(--muted); }
+.topbar-actions { display: flex; gap: 8px; }
+.btn-pdf, .btn-gh { font-size: 12.5px; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); }
+.btn-pdf { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+.btn-gh { background: var(--bg); color: var(--ink); }
+.btn-pdf:hover, .btn-gh:hover { text-decoration: none; opacity: .9; }
+.markdown-body { max-width: 900px; margin: 0 auto; padding: 36px 44px 48px; background: var(--bg);
+  flex: 1; width: 100%; }
+.markdown-body > :first-child { margin-top: 0; }
+.hero { background: linear-gradient(135deg, #0d3b8e, #1f6feb); color: #fff; border-radius: 14px;
+  padding: 34px 36px; margin-bottom: 30px; }
+.hero-tag { font-size: 12px; opacity: .85; letter-spacing: .06em; }
+.hero h1 { color: #fff; font-size: 30px; margin: 10px 0 6px; border: 0; padding: 0; }
+.hero p { opacity: .92; margin: 0 0 20px; font-size: 15px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.45);
+  color: #fff; font-size: 14px; font-weight: 500; }
+.hero-btn.primary { background: #fff; color: #0d3b8e; border-color: #fff; font-weight: 600; }
+.hero-btn.ghost { background: rgba(255,255,255,.1); }
+.hero-btn:hover { text-decoration: none; opacity: .92; }
+.hero-meta { margin-top: 18px; font-size: 12.5px; opacity: .8; }
+.markdown-body h1 { font-size: 26px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin: 32px 0 18px; line-height: 1.4; }
+.markdown-body h2 { font-size: 21px; margin: 34px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.markdown-body h3 { font-size: 17px; margin: 26px 0 10px; line-height: 1.45; }
+.markdown-body h4 { font-size: 15px; margin: 20px 0 8px; }
+.markdown-body p { margin: 0 0 14px; }
+.markdown-body ul, .markdown-body ol { padding-left: 24px; margin: 0 0 16px; }
+.markdown-body li { margin: 4px 0; }
+.markdown-body blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--brand);
+  background: var(--brand-soft); color: #33435c; border-radius: 0 6px 6px 0; }
+.markdown-body blockquote p:last-child { margin-bottom: 0; }
+.markdown-body code { background: var(--code-bg); padding: 2px 5px; border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+.markdown-body pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.6; }
+.markdown-body pre code { background: none; padding: 0; font-size: 12.5px; }
+.markdown-body table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: 13.5px; display: block; overflow-x: auto; }
+.markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+.markdown-body th { background: var(--surface); font-weight: 600; }
+.markdown-body hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.mermaid { margin: 20px 0; text-align: center; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 14px; overflow-x: auto; }
+.mermaid svg { max-width: 100%; height: auto; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px;
+  padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.pager-link { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.pager-link.next { background: var(--brand-soft); border-color: #cfe0ff; }
+.footer { border-top: 1px solid var(--line); padding: 18px 36px; font-size: 12px; color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px; background: var(--bg); }
+@media (max-width: 960px) {
+  .layout { flex-direction: column; }
+  .side { position: static; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side-links { max-height: 220px; overflow-y: auto; }
+  .markdown-body { padding: 24px 20px; }
+  .topbar { padding: 10px 18px; }
+}
+"""
+    with open(os.path.join(ASSET_DIR, "style.css"), "w", encoding="utf-8") as f:
+        f.write(style)
+
+    printer = """/* 全书 PDF 打印样式 */
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #1f2329; font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 10.5pt; line-height: 1.75; }
+a { color: #1f6feb; text-decoration: none; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; page-break-after: always; }
+.cover-kicker { font-size: 11pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 26px; }
+.cover h1 { font-size: 32pt; margin: 0 0 16px; font-weight: 600; }
+.cover-sub { font-size: 14pt; color: #4b5563; margin-bottom: 30px; }
+.cover-line { width: 70mm; height: 3px; background: #1f6feb; margin-bottom: 26px; }
+.cover-note { font-size: 10.5pt; color: #646a73; margin-bottom: 60px; }
+.cover-meta { font-size: 10pt; color: #646a73; line-height: 2; }
+.ptoc { page-break-after: always; }
+.ptoc h2 { font-size: 18pt; text-align: center; border: 0; margin: 0 0 18px; }
+.ptoc-intro { font-size: 9.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 14px; margin-bottom: 18px; }
+.ptoc-group { font-size: 11pt; font-weight: 600; color: #1f6feb; margin: 16px 0 6px; }
+.ptoc-item { display: flex; align-items: baseline; font-size: 10pt; padding: 3px 0; }
+.ptoc-item .dots { flex: 1; border-bottom: 1px dotted #c9cdd4; margin: 0 8px; }
+.print-chapter { page-break-before: always; }
+h1 { font-size: 19pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 18px; line-height: 1.4; }
+h2 { font-size: 14pt; border-bottom: 1px solid #e5e6eb; padding-bottom: 5px; margin: 22px 0 10px;
+  page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 16px 0 8px; page-break-after: avoid; }
+h4 { font-size: 11pt; margin: 12px 0 6px; page-break-after: avoid; }
+p { margin: 0 0 9px; }
+ul, ol { padding-left: 20px; margin: 0 0 10px; }
+li { margin: 3px 0; }
+blockquote { margin: 12px 0; padding: 6px 12px; border-left: 3px solid #1f6feb;
+  background: #f2f6fd; color: #33435c; }
+blockquote p:last-child { margin-bottom: 0; }
+code { background: #f5f6f8; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
+pre { background: #f5f6f8; border: 1px solid #e5e6eb; border-radius: 6px; padding: 10px 12px;
+  overflow-x: auto; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: 8.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #d9dce1; padding: 5px 8px; text-align: left; }
+th { background: #f2f4f7; font-weight: 600; }
+hr { border: 0; border-top: 1px solid #e5e6eb; margin: 18px 0; }
+.mermaid { margin: 12px 0; text-align: center; page-break-inside: avoid; }
+.mermaid svg { max-width: 100%; height: auto; }
+"""
+    with open(os.path.join(ASSET_DIR, "print.css"), "w", encoding="utf-8") as f:
+        f.write(printer)
+
+
+if __name__ == "__main__":
+    build_css()
+    build_site()

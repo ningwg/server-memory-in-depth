@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8章　CXL 与内存解耦 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item active" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="8-cxl">第8章　CXL 与内存解耦</h1>
+<blockquote>
+<p>本章目标：讲清 CXL 到底是什么、四个易混概念（扩展/分层/池化/共享）的区别、延迟处在什么位置，以及它为什么被认为是数据中心解决"闲置内存"的关键拼图。读完你应该能判断一个具体方案到底属于扩展、分层、池化还是共享。</p>
+</blockquote>
+<hr>
+<h2 id="81-1-tb-oom">8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</h2>
+<p>云运维里有个反复出现的尴尬：为保证业务峰值不崩，每台服务器都按"最坏情况"配内存。某台机器按峰值配了 2 TB，平时只用 500 GB，剩下 1.5 TB 既耗电又占预算，却无法借给隔壁内存已经打满的机器。微软曾估算，Azure 云上任意时刻有高达约 25% 的内存处于闲置状态。</p>
+<p>问题不在内存不够，而在<strong>内存被静态绑死在 CPU 插槽上</strong>。DDR 通道受 CPU 内存控制器、电气负载和主板机构的限制，天然是"一台机器一份"的固定资产。集群整体内存利用率低，却必须按峰值采购，形成所谓的 <strong>Stranded Memory（搁浅内存）</strong>。</p>
+<p>CXL（Compute Express Link）想改变的，正是这件事：让内存可以像网络资源一样，被扩展、调度、按需分配。</p>
+<hr>
+<h2 id="82-cxl-pcie">8.2 CXL 是什么：跑在 PCIe 上的三套协议</h2>
+<p>CXL 建立在 PCIe 的物理层之上，但在其上定义了三套协议，按需组合：</p>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>作用</th>
+<th>直觉理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CXL.io</td>
+<td>设备发现、配置、I/O 访问（基本等同 PCIe）</td>
+<td>"我是谁、怎么找到我"</td>
+</tr>
+<tr>
+<td>CXL.cache</td>
+<td>允许设备缓存主机内存并保持硬件一致性</td>
+<td>"加速器能借用主机内存并保持一致"</td>
+</tr>
+<tr>
+<td>CXL.mem</td>
+<td>让主机把 CXL 设备上的内存当 RAM 访问</td>
+<td>"CPU 能直接读写外挂的内存"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>"一致性"是 CXL 与普通 PCIe 外设的根本区别。</strong> 普通 PCIe 设备（比如网卡）访问主机内存需要通过 DMA，软件要显式管理缓存刷新与同步；CXL.cache 让设备与主机在硬件层面维持缓存一致，设备缓存了主机内存后，主机改了数据，设备看到的是最新值，反之亦然。这让"内存语义"得以跨设备延伸。</p>
+<p>按支持协议组合，CXL 设备分为三类：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>协议组合</th>
+<th>典型设备</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type 1</td>
+<td>CXL.io + CXL.cache</td>
+<td>无板载内存的智能网卡、特定加速器</td>
+<td>只借用主机内存做缓存</td>
+</tr>
+<tr>
+<td>Type 2</td>
+<td>三者全支持</td>
+<td>带板载内存的 AI 加速器</td>
+<td>既能缓存主机内存，也能被主机访问自己的内存</td>
+</tr>
+<tr>
+<td>Type 3</td>
+<td>CXL.io + CXL.mem</td>
+<td><strong>纯内存扩展设备</strong>（CMM 内存模组、E3.S 内存卡、内存池）</td>
+<td>本书最关心的类型</td>
+</tr>
+</tbody>
+</table>
+<div class="mermaid">flowchart LR
+    HOST["CPU / 主机<br/>CXL.mem 语义"] <-->|"PCIe 物理层"| SW["CXL Switch<br/>（可选）"]
+    SW <--> T3A["Type 3 内存设备 A"]
+    SW <--> T3B["Type 3 内存设备 B"]
+    SW <--> T2["Type 2 加速器<br/>带板载内存"]
+</div>
+<p>为什么选择跑在 PCIe 上？因为 PCIe 已有成熟的物理层、线缆、连接器、交换芯片和软件生态，不必重新发明一套互连；CXL 只是在其上加了内存一致性与内存语义。这也是 CXL 能相对快速被平台采纳的重要原因。</p>
+<hr>
+<h2 id="83">8.3 四个必须分清的概念</h2>
+<p>这是 CXL 相关内容里最容易被混用的地方，用一张表定死：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>英文</th>
+<th>做什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内存扩展</td>
+<td>Memory Expansion</td>
+<td>单机在 DDR 之外再接 CXL 内存，增加本机容量</td>
+<td>给房间加盖储藏室</td>
+</tr>
+<tr>
+<td>内存分层</td>
+<td>Tiering</td>
+<td>承认本地 DDR 与 CXL 延迟不同，热数据放本地、冷数据放 CXL</td>
+<td>常用品放床头，换季衣物放仓库</td>
+</tr>
+<tr>
+<td>内存池化</td>
+<td>Pooling</td>
+<td>多台主机共享一个 CXL 内存池，按需动态切分、回收</td>
+<td>建中央仓库，按需求分配，但同一块同时只给一家</td>
+</tr>
+<tr>
+<td>内存共享</td>
+<td>Sharing</td>
+<td>多台主机同时映射同一物理内存区域，靠硬件保证一致性</td>
+<td>多人共同编辑同一份文档</td>
+</tr>
+</tbody>
+</table>
+<p><strong>池化 ≠ 共享</strong>：池化是"分时复用、可改派"，主机 A 用完还给池子，再分给主机 B；共享是"多主机同时读写同一块"，需要一致性协议与软件同步语义配合，复杂度高得多。把"单机插了张 CXL 内存卡"说成"建成了共享内存网络"，是常见的表述错误。</p>
+<p><strong>扩展 ≠ 分层</strong>：插一张 CXL 内存卡、把整个 NUMA 节点暴露给操作系统，属于扩展；只有配合策略把热页留本地、冷页下沉到 CXL，才叫分层。硬件相同，软件策略不同，效果可以差很远。</p>
+<hr>
+<h2 id="84-11-20-30-40">8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</h2>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>物理层</th>
+<th>关键能力</th>
+<th>典型形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CXL 1.1</td>
+<td>PCIe 5.0</td>
+<td>单机内存扩展（Type 3 直连），无交换</td>
+<td>主机直连 CXL 内存卡</td>
+</tr>
+<tr>
+<td>CXL 2.0</td>
+<td>PCIe 5.0</td>
+<td>引入 CXL Switch、单机多设备切换、<strong>机柜级内存池化</strong>（x16 单向约 64 GB/s）</td>
+<td>机架内共享内存池</td>
+</tr>
+<tr>
+<td>CXL 3.0</td>
+<td>PCIe 6.0</td>
+<td>多级交换 Fabric、多主机<strong>内存共享</strong>、Peer-to-Peer（x16 单向约 128 GB/s）</td>
+<td>跨机柜织物、多节点共享 KV Cache</td>
+</tr>
+<tr>
+<td>CXL 4.0</td>
+<td>PCIe 7.0 量级</td>
+<td>带宽再翻倍（约 128 GT/s）、捆绑端口（Bonded Port）等</td>
+<td>更大规模解耦内存架构</td>
+</tr>
+</tbody>
+</table>
+<p>CXL 3.0 的两项语义升级尤其关键：</p>
+<ul>
+<li><strong>Memory Sharing</strong>：多台主机可以同时映射同一块物理内存，依靠硬件一致性协议看到彼此的更新。这让"跨机器的 NUMA"成为可能，对多节点共享 KV Cache、分布式协同计算有吸引力；</li>
+<li><strong>Peer-to-Peer</strong>：加速器之间可以绕过主机 CPU 直接访问 CXL 内存池中的数据，降低延迟与 CPU 开销。</li>
+</ul>
+<p>平台支持也在逐步成熟：Intel Sapphire Rapids / Emerald Rapids 与 AMD Genoa 支持 CXL 1.1，Xeon 6 与 AMD Turin 支持 CXL 2.0，更新一代平台开始引入 CXL 3.0。需要说明的是，规范发布与大规模商用之间通常有 1~2 年以上的生态爬坡期，具体能力以平台与 BIOS 实际支持为准。</p>
+<hr>
+<h2 id="85-cxl">8.5 延迟位置：CXL 夹在哪一层</h2>
+<p>把几种介质的延迟放在同一把尺子上，CXL 的定位就清楚了：</p>
+<div class="mermaid">flowchart LR
+    L["本地 DDR5<br/>~80~100 ns"] --> C["CXL 连接内存<br/>约多出 150~300 ns<br/>（含 PCIe 与交换）"]
+    C --> N["NVMe SSD<br/>~10~100 μs"]
+</div>
+<p>CXL 比本地 DRAM 慢，但比 NVMe SSD 快一到两个数量级。这个位置决定了它<strong>不适合放频繁随机访问的热点数据</strong>，却非常适合：</p>
+<ul>
+<li>数据库缓冲池的冷数据区、大规模哈希表；</li>
+<li>AI 推理中溢出的 KV Cache、长上下文历史；</li>
+<li>内存型中间结果、日志与检查点缓存。</li>
+</ul>
+<p>软件栈方面，Linux 内核较新版本已支持 CXL 设备驱动（<code>cxl</code> 子系统）与内存分层（如 <code>kmem</code> devdax 模式、demotion 机制），配合 <code>numactl</code>、<code>memkind</code>、DPDK 或应用自定义分配策略，可以把冷页下沉到 CXL 节点。不过操作系统与虚拟化层面对于多层异质内存的<strong>透明</strong>管理仍在持续完善：如果应用毫无感知地把热数据放到了 CXL，反而会变慢。这是当前落地的现实约束之一。</p>
+<hr>
+<h2 id="86">8.6 应用场景：省下来的都是真金白银</h2>
+<p><strong>场景一：单机内存扩展。</strong> 一台服务器 DDR 插槽已满，但业务还需要更多内存，插一张 CXL 内存卡（如 E3.S / CMM 形态）即可继续扩容，不必换平台。公开产品已做到单卡 192 GB 量级、延迟约 240 ns、兼容 CXL 1.1/2.0。</p>
+<p><strong>场景二：数据分层。</strong> 本地 DDR 放热数据、CXL 放冷数据，在不改应用代码或只做少量改造的前提下，把"每 GB 成本"降下来。数据库缓冲池是最典型的切入点。</p>
+<p><strong>场景三：机柜级池化。</strong> 用 CXL Switch 把多台服务器的内存组成资源池，由 <strong>Fabric Manager</strong> 按作业需求动态分配与回收。某台机器任务结束后归还内存，另一台突发任务再申请。业界估算，解耦式内存可降低整体内存采购量约 7%~10%，降低服务器综合成本约 4%~5%；对超大规模数据中心，这对应每年数亿美元量级的节省。</p>
+<p><strong>场景四：AI 推理的 KV Cache 与多节点共享。</strong> CXL 3.0 的 Sharing 与 Peer-to-Peer 能力，让加速器之间可以绕过主机 CPU 直接访问共享内存池中的数据，对长上下文推理、多副本共享前缀缓存有吸引力——不过大规模训练中 GPU 间通信目前仍以 NVLink 为主，CXL 更多承担容量层角色。</p>
+<hr>
+<h2 id="87">8.7 现实挑战：别把白皮书当现状</h2>
+<p>CXL 的前景明确，但落地仍有几道硬坎：</p>
+<ol>
+<li><strong>延迟与带宽折衷</strong>：跨 PCIe 与交换机的额外延迟，需要软件分层策略配合，否则会把热数据放错层，反而变慢；</li>
+<li><strong>互操作性</strong>：不同厂商的主机、交换机、CXL 内存设备之间的兼容验证仍在进行，跨品牌混搭必须实测；</li>
+<li><strong>软件生态</strong>：操作系统、虚拟化、数据库与 AI 框架对多层内存的自动识别与透明调度尚不成熟，很多收益需要应用侧配合；</li>
+<li><strong>故障与安全语义</strong>：池化/共享之后，内存故障如何隔离到具体租户、QoS 如何保证、数据如何安全擦除，都比传统单机内存复杂得多；</li>
+<li><strong>成本与场景匹配</strong>：对中小规模部署，CXL 设备与交换机的额外成本未必划算，先算清 TCO 再上。</li>
+</ol>
+<p>一个务实的判断标准：<strong>如果你的瓶颈是"DDR 插槽插满但业务还想加内存"，CXL 扩展现在就能解决问题；如果你想靠池化省整体采购成本，那要先确认机柜规模、平台支持、软件栈和运维体系是否都到位。</strong></p>
+<hr>
+<h2 id="88-cxl">8.8 CXL 内存长什么样：设备形态与软件视图</h2>
+<p>在硬件形态上，CXL Type 3 内存设备常见的有两类：</p>
+<ul>
+<li><strong>E3.S / U.2 形态的 CXL 内存卡</strong>：像一块企业 SSD 插进存储槽，通过 PCIe/CXL 连到主机，容量常见 128~512 GB，部署最方便，适合单机扩展；</li>
+<li><strong>CXL 内存模组（如 CMM-D / CMM-B）</strong>：以 DDR5 模组形态配合 CXL 控制器，面向机架级内存池与交换机连接，便于高密度集中部署。</li>
+</ul>
+<p>在操作系统视角里，CXL 内存通常呈现为一个<strong>独立的 NUMA 节点</strong>。可以通过 <code>numactl -H</code> 或 <code>lsmem</code> 看到它，但它与 CPU 本地内存的距离（distance）更远。软件栈大致分三层：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>代表组件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内核驱动</td>
+<td><code>cxl</code> 子系统、<code>cxl_mem</code>、ACPI SRAT/HMAT 表</td>
+<td>设备枚举、容量上线、报告 NUMA 距离与延迟带宽信息</td>
+</tr>
+<tr>
+<td>内存管理</td>
+<td><code>kmem</code> / <code>devdax</code> 模式、demotion 机制、页面迁移</td>
+<td>决定是否把 CXL 内存纳入系统可用内存、何时下沉冷页</td>
+</tr>
+<tr>
+<td>应用/运行时</td>
+<td><code>numactl</code>、<code>memkind</code>、数据库缓冲池、AI 框架</td>
+<td>显式或按策略分配热/冷数据</td>
+</tr>
+</tbody>
+</table>
+<p>HMAT（Heterogeneous Memory Attribute Table）是其中很关键的一环：固件通过它向操作系统报告不同内存节点的延迟与带宽属性，内核才能据此做智能分配。如果 BIOS 没有正确配置 HMAT，操作系统可能把 CXL 节点当成普通 NUMA 节点，导致热数据被错误地放上去。这也是 CXL 部署中"硬件通了但性能不达预期"的常见原因之一。</p>
+<hr>
+<h2 id="89">8.9 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. CXL 建立在 PCIe 物理层上，通过 CXL.io / CXL.cache / CXL.mem 三类协议实现设备发现、一致性缓存与内存语义访问；Type 3 是纯内存设备。
+2. 扩展、分层、池化、共享是四个递进但不同的概念，池化是分时改派，共享是并发一致访问。
+3. CXL 2.0 带来交换与机柜级池化，CXL 3.0 带来多级 Fabric、内存共享与 Peer-to-Peer，CXL 4.0 继续翻倍带宽。
+4. CXL 延迟位于本地 DDR 与 NVMe SSD 之间，适合冷数据、缓冲池、溢出 KV Cache 等场景；软件分层策略决定实际收益。
+5. 互操作性、软件栈与故障隔离是当前规模化落地的主要挑战。</p>
+<p><strong>思考题：</strong>
+1. 某云厂商把 CXL 内存卡插进每台服务器当"更大内存"用，这属于扩展、分层、池化还是共享？如果想实现池化，还缺什么？
+2. 为什么数据库缓冲池的冷数据适合放 CXL，而热索引更适合留在本机 DDR？
+3. CXL 3.0 的"内存共享"相比"内存池化"，对软件提出了哪些额外要求？
+4. 结合第 7 章，说明 MRDIMM 与 CXL 在 AI 推理节点里为什么是互补关系而非竞争关系。</p>
+<hr>
+<h2 id="_1">本章主要参考资料</h2>
+<ul>
+<li>CXL 联盟 2.0 / 3.0 / 4.0 规范与白皮书</li>
+<li>CXL 驱动数据中心内存架构变革相关产业分析（2025～2026）</li>
+<li>公开资料中关于 CXL 分层、池化与数据库/AI 场景的实践分析</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch07.html">← 第7章　HBM 与 AI 服务器内存</a>
+<a class="pager-link next" href="ch09.html">第9章　选型与配置 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

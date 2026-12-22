@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深入浅出服务器内存条 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top active" href="index.html">首页 · 简介</a>
+<a class="side-top" href="chapters/toc.html">全书目录</a>
+<a class="side-top" href="chapters/outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="chapters/ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="chapters/ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="chapters/ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="chapters/ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="chapters/ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="chapters/ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="chapters/ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="chapters/ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item" href="chapters/ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="chapters/ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="chapters/ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="chapters/ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="chapters/ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="chapters/ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="chapters/appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<div class="hero">
+  <div class="hero-tag">公众号「存储观察员」连载 · 开源电子书</div>
+  <h1>深入浅出服务器内存条</h1>
+  <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
+  <div class="hero-actions">
+    <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
+    <a class="hero-btn" href="server-memory-in-depth.pdf" download>一键下载全书 PDF</a>
+    <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+  </div>
+  <div class="hero-meta">14 章 + 附录 A～E · 约 11.1 万字符 · 29 张原理图 · 可离线阅读</div>
+</div>
+<h1 id="_1">深入浅出服务器内存条</h1>
+<blockquote>
+<p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战
+体例参考《深入浅出SSD：固态存储核心技术、原理与实战》</p>
+</blockquote>
+<p>一本面向服务器／数据中心工程师、运维与硬件爱好者的系统化读物。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。</p>
+<p><strong>当前状态</strong>：全书初版完成，14 章 + 附录 A～E，约 11.1 万字符、29 张 Mermaid 图。</p>
+<hr>
+<h2 id="_2">为什么写这本书</h2>
+<p>"买条内存插上"是桌面电脑的经验，到了服务器却完全不够用：同样是 DDR5，为什么要分 UDIMM / RDIMM / LRDIMM / MRDIMM？为什么 On-Die ECC 不能替代系统级 ECC？为什么 12 通道插满 6 TB 内存，CPU 仍可能等数据？大模型推理里 KV Cache 装不下时，内存、HBM 与 CXL 又该如何分工？</p>
+<p>这些问题散落在 JEDEC 规范、芯片手册、厂商白皮书和运维手册里。本书试图把它们串成一条从底层物理到上层架构的完整线索，既讲清"为什么这样设计"，也给出"现场怎么选、怎么测、怎么修"。</p>
+<p><strong>阅读路线图</strong></p>
+<table>
+<thead>
+<tr>
+<th>你的角色</th>
+<th>建议顺序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有人</td>
+<td>从第一篇开始，建立整体框架</td>
+</tr>
+<tr>
+<td>硬件／固件工程师</td>
+<td>第 3～5 章 → 第 4、6 章</td>
+</tr>
+<tr>
+<td>系统架构师</td>
+<td>第 6～8 章 → 第 14 章案例</td>
+</tr>
+<tr>
+<td>运维／采购</td>
+<td>第 9～12 章 → 第 5 章 ECC 与 RAS</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="_3">章节导航</h2>
+<p>完整目录见 <a href="chapters/toc.html">SUMMARY.md</a>，节级大纲见 <a href="chapters/outline.html">全书目录与主要内容</a>。</p>
+<h3 id="_4">第一篇　产品与市场篇</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="chapters/ch01.html">第1章　服务器内存综述</a></td>
+<td>存储层级、ECC/RDIMM 的由来、DDR1～DDR5 演进、子系统全貌与六大指标</td>
+</tr>
+<tr>
+<td><a href="chapters/ch02.html">第2章　产品形态与分类</a></td>
+<td>UDIMM/RDIMM/LRDIMM/MRDIMM、3DS 与 SOCAMM、外形规格、DDR5 新变化与市场格局</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">第二篇　核心技术篇</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="chapters/ch03.html">第3章　DRAM 颗粒原理</a></td>
+<td>1T1C 与刷新、阵列层级、时序换算、DDR5 关键特性、制程微缩与 RowHammer</td>
+</tr>
+<tr>
+<td><a href="chapters/ch04.html">第4章　内存模组硬件解剖</a></td>
+<td>RCD / DB / MRCD+MDB、PMIC 与 SPD、信号完整性与开机训练</td>
+</tr>
+<tr>
+<td><a href="chapters/ch05.html">第5章　ECC 与 RAS 体系</a></td>
+<td>SECDED 数学推导、Chipkill、三层 ECC 关系、CE/UE 与 EDAC 日志解读</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_6">第三篇　系统与架构篇</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="chapters/ch06.html">第6章　服务器内存子系统架构</a></td>
+<td>IMC、通道与地址交织、NUMA、插槽填充对带宽的影响</td>
+</tr>
+<tr>
+<td><a href="chapters/ch07.html">第7章　HBM 与 AI 服务器内存</a></td>
+<td>TSV 与 2.5D 封装、HBM 带宽推导、HBM3E→HBM4、KV Cache 分层放置</td>
+</tr>
+<tr>
+<td><a href="chapters/ch08.html">第8章　CXL 与内存解耦</a></td>
+<td>CXL 三套协议、扩展/分层/池化/共享辨析、设备形态与软件栈</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">第四篇　测试与实践篇</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="chapters/ch09.html">第9章　选型与配置</a></td>
+<td>容量与带宽倒推、选型决策树、插槽填充规则、QVL 核对</td>
+</tr>
+<tr>
+<td><a href="chapters/ch10.html">第10章　性能测试与基准</a></td>
+<td>STREAM / MLC / perf、带宽与延迟测试、验收阈值</td>
+</tr>
+<tr>
+<td><a href="chapters/ch11.html">第11章　故障诊断与运维</a></td>
+<td>EDAC / BMC 告警、CE 与 UE 处置流程、健康度评分与备件策略</td>
+</tr>
+<tr>
+<td><a href="chapters/ch12.html">第12章　动手实验</a></td>
+<td>6 组可复现实验（含首次触碰、NUMA、EDAC 观察）与基线档案模板</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">第五篇　扩展篇</h3>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="chapters/ch13.html">第13章　持久化内存与新兴方向</a></td>
+<td>Optane 的兴衰与教训、PIM、新型介质、DDR6 / MRDIMM Gen3 / CXL 4.0 展望</td>
+</tr>
+<tr>
+<td><a href="chapters/ch14.html">第14章　案例集</a></td>
+<td>数据库 CXL 分层、AI KV Cache、RDIMM→MRDIMM 收益评估、UE 故障全流程、隐性降频验收</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">附录</h3>
+<ul>
+<li><a href="chapters/appendix.html">附录A～E　术语表与速查资料</a> — 英汉术语、DDR5 速查、标准与资料、开源工具、公式与命令速查、发布约定</li>
+</ul>
+<hr>
+<h2 id="_10">公众号「存储观察员」连载说明</h2>
+<p>本书在公众号 <strong>存储观察员</strong> 以连载形式发表，再汇总修订为 GitHub 仓库。已发布的文章会同步标注对应章节，方便读者按目录回看。</p>
+<p><strong>拆分策略</strong></p>
+<ul>
+<li>每章拆为 <strong>1～2 篇</strong>，单篇控制在 <strong>2000～3500 字</strong>，保留"引子 + 一张图 + 一个案例"的节奏。</li>
+<li>每篇末尾留一道思考题（例如"为什么 MRDIMM 不用改主板就能让带宽接近翻倍？"），便于评论区讨论。</li>
+<li>建议发布顺序：第 1～2 章作为免费开篇建立认知；第 3～5 章是核心技术壁垒，适合做专栏或系列合集；第 6～8 章面向架构与 AI 基础设施读者；第 9～12 章作为实操工具箱单独成系列。</li>
+</ul>
+<p><strong>排版与图表</strong></p>
+<ul>
+<li>仓库中的图表全部用 <strong>Mermaid</strong> 编写，GitHub / GitBook 可直接渲染；发公众号时导出为静态图片插入正文。</li>
+<li>术语首次出现给出英文全称与缩写；速率单位严格区分 <strong>MT/s</strong> 与 <strong>MHz</strong>；跨代际不直接比较 CL 数字。</li>
+<li>引用公开标准、厂商白皮书与公开技术文献，文末附资料清单；具体产品规格以官方最新文档与服务器平台 QVL 为准。</li>
+</ul>
+<p><strong>参与共创</strong></p>
+<p>欢迎通过 Issue 指出技术错误、补充平台实测数据或提出选题建议，也欢迎 PR 修正笔误与补充图表。若引用本书内容，请注明出处与仓库链接。</p>
+<hr>
+<h2 id="_11">许可与免责声明</h2>
+<p>拟采用 <strong>CC BY-NC-SA 4.0</strong>（署名－非商业性使用－相同方式共享 4.0）开放协议，正式发布前以仓库 LICENSE 文件为准。文中参数与案例均来自公开资料，不构成具体采购或架构决策依据；实际选型请以上游官方文档与目标平台 QVL 验证结果为准。</p>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>

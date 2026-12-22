@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第9章　选型与配置 · 深入浅出服务器内存条</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="章节导航">
+<a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
+<div class="side-links">
+<a class="side-top" href="../index.html">首页 · 简介</a>
+<a class="side-top" href="toc.html">全书目录</a>
+<a class="side-top" href="outline.html">节级大纲</a>
+<div class="side-group">第一篇　产品与市场篇</div>
+<a class="side-item" href="ch01.html">第1章　服务器内存综述</a>
+<a class="side-item" href="ch02.html">第2章　产品形态与分类</a>
+<div class="side-group">第二篇　核心技术篇</div>
+<a class="side-item" href="ch03.html">第3章　DRAM 颗粒原理</a>
+<a class="side-item" href="ch04.html">第4章　内存模组硬件解剖</a>
+<a class="side-item" href="ch05.html">第5章　ECC 与 RAS 体系</a>
+<div class="side-group">第三篇　系统与架构篇</div>
+<a class="side-item" href="ch06.html">第6章　服务器内存子系统架构</a>
+<a class="side-item" href="ch07.html">第7章　HBM 与 AI 服务器内存</a>
+<a class="side-item" href="ch08.html">第8章　CXL 与内存解耦</a>
+<div class="side-group">第四篇　测试与实践篇</div>
+<a class="side-item active" href="ch09.html">第9章　选型与配置</a>
+<a class="side-item" href="ch10.html">第10章　性能测试与基准</a>
+<a class="side-item" href="ch11.html">第11章　故障诊断与运维</a>
+<a class="side-item" href="ch12.html">第12章　动手实验</a>
+<div class="side-group">第五篇　扩展篇</div>
+<a class="side-item" href="ch13.html">第13章　持久化内存与新兴方向</a>
+<a class="side-item" href="ch14.html">第14章　案例集</a>
+<div class="side-group">附录</div>
+<a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
+</div>
+<a class="side-pdf" href="../server-memory-in-depth.pdf" download>下载全书 PDF</a>
+</nav>
+<main class="content">
+<div class="topbar">
+  <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
+  <div class="topbar-actions">
+    <a class="btn-pdf" href="../server-memory-in-depth.pdf" download>下载 PDF</a>
+    <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+<article class="markdown-body">
+<h1 id="9">第9章　选型与配置</h1>
+<blockquote>
+<p>本章目标：把前面学到的原理变成一张可执行的采购与配置清单——从读懂标签和 SPD，到算容量、排插槽、避兼容性坑、算 TCO。读完你应该能独立完成一台服务器的内存选型与验收。</p>
+</blockquote>
+<hr>
+<h2 id="91">9.1 引子：一条"看起来都对"的内存为什么点不亮</h2>
+<p>采购回来一批 DDR5-6400 64GB RDIMM，标签规格与 CPU 官网支持列表一致，插上去却反复重启、降频到 4800，甚至点不亮。排查一圈，问题可能出在几个地方：</p>
+<ul>
+<li>板型是标准高，而机箱是 1U，物理上顶到散热器或顶盖；</li>
+<li>标签是 2Rx4，而平台在这款主板的 2DPC 配置下只验证过 1Rx4；</li>
+<li>BIOS 版本太旧，还没包含这批颗粒的训练参数；</li>
+<li>同通道混插了不同批次的条，训练裕度不足。</li>
+</ul>
+<p>服务器内存的选型，从来不是"容量 × 速率"两个数字对上就完事。它是<strong>电气、机构、固件、业务模型与供应链</strong>五条线的交集。这一章给一套从头到尾的检查顺序，把踩坑概率压到最低。</p>
+<div class="mermaid">flowchart TB
+    A["1. 画负载画像<br/>容量型 / 带宽型 / 延迟型"] --> B["2. 定通道与 DPC 策略<br/>锁定带宽与频率"]
+    B --> C["3. 由工作集倒推容量<br/>含峰值与冗余"]
+    C --> D["4. 核 CPU 规格与 OEM QVL<br/>部件号 / Rank / 板型 / 固件"]
+    D --> E["5. 采购与小批量实机验证<br/>SPD / 训练 / 压力 / 基线"]
+</div>
+<hr>
+<h2 id="92-spd">9.2 读懂标签与 SPD</h2>
+<p>一条内存条的标签通常长这样：</p>
+<pre><code class="language-text">DDR5 6400 MT/s 64GB 2Rx4 ECC RDIMM 1.1V CL40
+</code></pre>
+<p>逐段拆解：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDR5 6400 MT/s</td>
+<td>代际与数据速率</td>
+<td>这是模组<strong>标称速率</strong>，实际运行速率取决于平台与插法</td>
+</tr>
+<tr>
+<td>64GB</td>
+<td>可用数据容量</td>
+<td>不含 ECC 校验位开销（第 5 章）</td>
+</tr>
+<tr>
+<td>2Rx4</td>
+<td>2 个 Rank，x4 颗粒</td>
+<td>影响总线负载、频率上限与 Chipkill 能力</td>
+</tr>
+<tr>
+<td>ECC</td>
+<td>支持边带 ECC</td>
+<td>服务器必备</td>
+</tr>
+<tr>
+<td>RDIMM</td>
+<td>寄存式模组</td>
+<td>与 UDIMM/LRDIMM/MRDIMM 不能混插</td>
+</tr>
+<tr>
+<td>1.1V / CL40</td>
+<td>电压与 CAS 延迟</td>
+<td>时序要与平台 QVL 对齐</td>
+</tr>
+</tbody>
+</table>
+<p><strong>SPD（Serial Presence Detect）</strong> 是烧录在模组上、比标签更权威的"身份证"（第 4 章）。它记录的信息远多于标签：JEDEC ID、部件号、生产日期、Rank 与颗粒位宽、Bank/行/列组织、完整时序表、PMIC 电流能力、温度阈值等。</p>
+<p>Linux 下可以用 <code>decode-dimms</code> 读取 SPD 原始解码（需 <code>i2c-dev</code> 模块与权限），而 <code>dmidecode -t memory</code> 读的是 BIOS 汇总后的信息：</p>
+<pre><code class="language-bash">dmidecode -t memory | grep -E &quot;Locator|Size|Type|Type Detail|Speed|Configured Clock Speed|Manufacturer|Part Number|Rank&quot;
+</code></pre>
+<p>输出中重点看两组数字：<strong><code>Speed</code>（模组标称）与 <code>Configured Clock Speed</code>（实际运行速率）</strong>。如果后者低于前者，说明平台降频了，按第 6 章的顺序查 DPC、Rank 数、通道对称性与固件。</p>
+<p>还可以用一条命令快速核对全机插法是否对称：</p>
+<pre><code class="language-bash">dmidecode -t memory | grep -E &quot;Locator|Size|Rank|Configured Clock Speed&quot; | paste - - - -
+</code></pre>
+<blockquote>
+<p>一个实用习惯：新机器上架验收时，把 <code>dmidecode -t memory</code> 与 <code>numactl -H</code> 的输出存档，作为日后故障与性能对比的基线。没有基线，后面就很难判断"是不是变慢了"。</p>
+</blockquote>
+<hr>
+<h2 id="93">9.3 容量规划：从业务模型倒推</h2>
+<p>不要从"插槽有多少"正推容量，要从业务倒推。以三类典型负载为例：</p>
+<table>
+<thead>
+<tr>
+<th>负载</th>
+<th>主要占用</th>
+<th>估算方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>虚拟化宿主机</td>
+<td>虚拟机内存总和 + 虚拟化层开销 + 内存超卖预留</td>
+<td>Σ(VM 内存) × 实际使用率 + 15%~20% 宿主开销</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>缓冲池 + 连接会话 + 排序/临时表 + 操作系统页缓存</td>
+<td>工作集大小 × 1.2~1.3，缓冲池命中率目标 &gt;99%</td>
+</tr>
+<tr>
+<td>AI 推理</td>
+<td>模型权重 + 活跃 KV Cache + 运行时与框架开销</td>
+<td>权重常驻 + 并发数 × 平均上下文长度 × 每 token KV 字节数</td>
+</tr>
+</tbody>
+</table>
+<p>通用步骤：</p>
+<ol>
+<li><strong>操作系统与虚拟化层预留</strong>：按宿主机规格预留基础开销；</li>
+<li><strong>工作集大小</strong>：用监控采集真实常驻内存（RSS / Page Cache / Buffer Pool），而不是看理论最大值；</li>
+<li><strong>峰值与冗余</strong>：留出 20%~30% 余量应对流量波动与故障切换（例如双机热备时单机要能扛住两台的量）；</li>
+<li><strong>平台上限校验</strong>：核算 <code>通道数 × DPC × 单条容量</code> 是否超过 CPU 与主板认证上限；</li>
+<li><strong>通道对称性</strong>：优先保证每个通道、每个 NUMA 节点插法一致，避免不对称配置导致交织失效或性能下降。</li>
+</ol>
+<blockquote>
+<p>一个经验法则：<strong>先满足"通道全满且对称"，再考虑加大单条容量</strong>。例如 12 通道平台，插 12 条 64 GB（768 GB，全通道 1DPC）通常比插 6 条 128 GB（同样 768 GB，只用一半通道）快得多（第 6 章已算过带宽差异）。</p>
+</blockquote>
+<hr>
+<h2 id="94">9.4 插槽填充规则：主板手册比经验可靠</h2>
+<p>不同主板的槽位编号与填充顺序差异很大，务必以主板手册或 OEM 的 <strong>Memory Population Guide</strong> 为准。通用原则：</p>
+<ul>
+<li><strong>同通道内</strong>：优先按手册指定的 A/B 槽顺序安装（常见规则是先装远离 CPU 的槽或先装指定主槽，不同厂商可能相反）；</li>
+<li><strong>跨通道</strong>：尽量让所有通道都有条，且每个通道的 Rank 数、容量一致；</li>
+<li><strong>双路/多路</strong>：两颗 CPU 的内存配置尽量对称，避免 NUMA 节点容量差异过大；</li>
+<li><strong>1DPC 优先</strong>：若容量目标能在 1DPC 下达成，通常不要为了"留扩展余地"提前插成 2DPC——2DPC 的降频是实打实的；</li>
+<li><strong>混插风险</strong>：不同容量、不同 Rank、不同速率、不同厂商颗粒的条混插，通常会全部降频到最低共同分母，严重时训练失败；生产环境强烈建议同批次、同型号、同容量。</li>
+</ul>
+<p>一个简化示例（12 通道、每通道 2 槽的平台，具体编号以实际主板为准）：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>推荐插法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>384 GB，带宽优先</td>
+<td>12 × 32 GB，每通道仅插主槽（1DPC）</td>
+<td>12 通道全开，6400 MT/s，614.4 GB/s</td>
+</tr>
+<tr>
+<td>768 GB，带宽优先</td>
+<td>12 × 64 GB（1DPC）</td>
+<td>12 通道全开，6400 MT/s，614.4 GB/s</td>
+</tr>
+<tr>
+<td>1536 GB，容量优先</td>
+<td>12 × 128 GB（1DPC，若 QVL 支持）</td>
+<td>12 通道全开，6400 MT/s</td>
+</tr>
+<tr>
+<td>1536 GB，降级方案</td>
+<td>24 × 64 GB（2DPC）</td>
+<td>12 通道全开但降至 4800 MT/s，460.8 GB/s</td>
+</tr>
+</tbody>
+</table>
+<p>注意最后两行：<strong>同样是 1.5 TB，选 128 GB 单条比选 64 GB 双插更贵，但带宽高 33%</strong>。这笔账要结合业务是否真的吃带宽来算。</p>
+<hr>
+<h2 id="95-qvl">9.5 兼容性：QVL 与固件是两道硬关</h2>
+<p><strong>QVL（Qualified Vendor List，合格供应商列表）</strong> 是 OEM 实测验证过的内存型号清单。它比"JEDEC 标准兼容"更严格：标准只保证电气与协议互通，QVL 保证在这款主板 + 这版 BIOS + 这颗 CPU 的具体组合下能稳定跑到标称速率，并通过了长时间训练、温控与 RAS 验证。</p>
+<p>选型检查顺序：</p>
+<ol>
+<li><strong>CPU 官方规格</strong>：支持的最大通道数、速率、模组类型（RDIMM/LRDIMM/MRDIMM）与单路容量上限；</li>
+<li><strong>服务器 OEM 的 QVL 与内存配置指南</strong>：具体部件号、板型、Rank 与 DPC 组合；</li>
+<li><strong>BIOS / BMC 固件版本</strong>：是否包含对应颗粒与训练参数支持——同一条内存在新旧 BIOS 下表现不同并不罕见；</li>
+<li><strong>小批量实机验证</strong>：先装 2~4 条跑冷启动训练、STREAM、EDAC 计数观察与 24 小时稳定性，再规模采购。</li>
+</ol>
+<p><strong>固件经常是"最后一块拼图"</strong>：新颗粒、新容量点、MRDIMM 支持，往往通过 BIOS 更新才补齐。遇到"QVL 里有但插上降频"的情况，先查当前固件版本与发行说明，再怀疑硬件。</p>
+<hr>
+<h2 id="96-gb">9.6 成本模型：别只看每 GB 单价</h2>
+<p>服务器内存的 TCO 至少包含四项：</p>
+<table>
+<thead>
+<tr>
+<th>成本项</th>
+<th>说明</th>
+<th>如何量化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采购成本</td>
+<td>单条价格 ÷ 容量</td>
+<td>容量越大单 GB 常越贵，需按总容量算</td>
+</tr>
+<tr>
+<td>性能折算</td>
+<td>降频、通道不满带来的性能损失</td>
+<td>用 STREAM 与真实业务基线折算需要多少额外节点</td>
+</tr>
+<tr>
+<td>能耗与散热</td>
+<td>条数 × 单条功耗 + 风扇功耗 + 制冷分摊</td>
+<td>24 条 × 10 W ≈ 240 W，加上风扇与 PUE 放大</td>
+</tr>
+<tr>
+<td>可用性成本</td>
+<td>故障率、备件库存、停机代价</td>
+<td>单条年故障率 1% 量级 × 条数 × 停机损失</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一个算例</strong>：某 AI 推理节点有几条 MRDIMM 与 RDIMM 两种配置可选。MRDIMM 每 GB 贵约 30%~50%，但在带宽瓶颈场景带来 30% 以上吞吐提升。若节点总价中内存只占 15%~25%，那么用略高的内存成本换少买 1/4 的服务器，TCO 反而更低。反之，对几乎不碰内存的冷数据节点，多买大容量 RDIMM 堆容量更划算。</p>
+<p><strong>先确定瓶颈是容量还是带宽（第 10 章的方法），再谈选型</strong>，否则很容易花错钱。</p>
+<hr>
+<h2 id="97">9.7 采购与供应链：翻新条与颗粒来源</h2>
+<p>内存是二手与翻新流通量很大的部件，价格差异常常来自颗粒来源与渠道。采购时注意：</p>
+<ul>
+<li>核对原厂部件号、SPD 中的厂商与生产日期，与外观丝印是否一致；</li>
+<li>观察 PCB 助焊剂残留、金手指磨损不均、颗粒打磨或重新植球痕迹、标签重贴痕迹；</li>
+<li>上机后先核对 SPD 与 <code>dmidecode</code> 的字段一致性，再观察 24~72 小时 CE 计数与内存训练是否稳定，不要直接投入生产；</li>
+<li>关键业务尽量走原厂或授权渠道，并保留批次与序列号以便后续追溯与批量召回。</li>
+</ul>
+<p>对于大批量采购，还可以要求供应商提供批次测试报告与 QVL 符合性说明，并在合同中明确兼容性验收标准。</p>
+<hr>
+<h2 id="98">9.8 三种典型业务的选型决策树</h2>
+<p>把前面的原则落到具体动作，可以用一棵决策树串起来：</p>
+<div class="mermaid">flowchart TB
+    A["业务画像是什么？"] --> B["容量型<br/>数据集/缓冲池大"]
+    A --> C["带宽型<br/>流式读写/HPC"]
+    A --> D["延迟型<br/>随机点查/交易"]
+    B --> B1["先算 工作集 × 1.3<br/>再看 1DPC 能否满足"]
+    B1 --> B2["能 → 大容量 RDIMM / 3DS；不能 → 评估 CXL 分层"]
+    C --> C1["核对平台是否支持 MRDIMM Gen2<br/>小样本实测收益"]
+    C1 --> C2["收益 > 20% 且 TCO 下降 → 升级；否则插满通道即可"]
+    D --> D1["优先保证 NUMA 对称与本地性<br/>不必盲目追高频"]
+    D1 --> D2["用 MLC 测本地/远端延迟<br/>优化绑核绑内存"]
+</div>
+<p><strong>三个决策示例</strong>：</p>
+<ul>
+<li><strong>Redis 大数据集节点</strong>：容量型。先按数据集 × 1.3 算容量，若 1DPC 下单条容量够，就用大容量 RDIMM + 满通道；若不够，再考虑 3DS 或 CXL 分层，而不是先堆 2DPC；</li>
+<li><strong>气象模拟 HPC 节点</strong>：带宽型。先核 CPU 与 BIOS 是否支持 MRDIMM Gen2，用 2~4 台节点实测求解器收益；若提升不明显，说明瓶颈在计算或互联，把预算留给 CPU/GPU；</li>
+<li><strong>核心交易数据库</strong>：延迟型。第一优先级是 NUMA 对称、绑核绑内存、避免跨节点；频率提升带来的边际收益通常小于延迟稳定性。</li>
+</ul>
+<p><strong>共同的第一步都是画负载画像并用第 10 章的方法测出瓶颈</strong>，否则决策树会走错分支。</p>
+<hr>
+<h2 id="99">9.9 小结与思考题</h2>
+<p><strong>要点：</strong>
+1. 标签给出速率、容量、Rank、位宽、ECC 与模组类型；SPD 与 <code>dmidecode</code> 能验证标称速率与实际运行速率是否一致。
+2. 容量规划从业务工作集倒推，并留足峰值与故障切换余量。
+3. 通道全满且对称，往往比堆单条容量更重要；2DPC 的降频要算进带宽账。
+4. QVL 与固件版本是"标准兼容"之外必须核验的两道硬关。
+5. TCO 要同时算采购、性能、能耗、可用性四项，先判瓶颈再选型。</p>
+<p><strong>思考题：</strong>
+1. <code>dmidecode</code> 显示 <code>Speed: 6400 MT/s</code> 但 <code>Configured Clock Speed: 4800 MT/s</code>，可能有哪些原因？按可能性排序排查。
+2. 一台 8 通道服务器需要 512 GB，对比"8×64 GB 1DPC"与"16×32 GB 2DPC"，你会优先选哪个？为什么？
+3. 为什么生产环境不建议混插不同批次的内存条，即使它们标称规格完全一致？
+4. 某业务内存占用长期只有 40%，但延迟高、CPU Util 低，此时该加容量还是改插法/换带宽型模组？如何验证判断？</p>
+<hr>
+<h2 id="_1">本章主要参考资料</h2>
+<ul>
+<li>各服务器 OEM 内存配置指南与 QVL 实践</li>
+<li><code>dmidecode</code> / <code>decode-dimms</code> 工具文档</li>
+</ul><div class="pager">
+<a class="pager-link" href="ch08.html">← 第8章　CXL 与内存解耦</a>
+<a class="pager-link next" href="ch10.html">第10章　性能测试与基准 →</a>
+</div>
+</article>
+<footer class="footer">
+  <span>深入浅出服务器内存条 · 公众号「存储观察员」连载 · 以 CC BY-NC-SA 4.0 发布</span>
+  <a href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">仓库地址</a>
+</footer>
+</main>
+</div>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+if (window.mermaid) {
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true } });
+}
+</script>
+</body>
+</html>
