@@ -32,6 +32,12 @@ jobs:
       - name: Build HTML pages
         run: python build_site.py
 
+      - name: Install Chinese fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-cache -fv
+
       - name: Build full-book PDF
         run: |
           google-chrome --headless=new --no-sandbox --disable-gpu \
