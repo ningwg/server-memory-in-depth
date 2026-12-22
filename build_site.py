@@ -2,7 +2,8 @@
 """构建《深入浅出服务器内存条》GitHub Pages 静态网页版与打印版 HTML。
 
 用法：python build_site.py
-输出：docs/ 下的静态站点；打印版 docs/_print.html 供 Chrome 生成 PDF。
+输出：仓库根目录下的 index.html / chapters/ / assets/ / _print.html；
+      PDF 位于 pdf/server-memory-in-depth.pdf（由 Chrome 打印 _print.html 生成）。
 """
 import html
 import os
@@ -10,10 +11,12 @@ import re
 import markdown
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DOCS = os.path.join(ROOT, "docs")
-CHAP_DIR = os.path.join(DOCS, "chapters")
-ASSET_DIR = os.path.join(DOCS, "assets")
+DOCS = ROOT
+CHAP_DIR = os.path.join(ROOT, "chapters")
+ASSET_DIR = os.path.join(ROOT, "assets")
+PDF_DIR = os.path.join(ROOT, "pdf")
 PDF_NAME = "server-memory-in-depth.pdf"
+PDF_REL = "pdf/" + PDF_NAME
 
 GROUPS = [
     ("第一篇　产品与市场篇", [
@@ -87,7 +90,7 @@ def render_md(text, in_chapters=False):
 
 
 def sidebar(active_sid, root_prefix=""):
-    """root_prefix: 从当前页面到 docs/ 根目录的相对路径；chap_prefix: 到 chapters/ 的路径。"""
+    """root_prefix: 从当前页面到仓库根目录的相对路径；chap_prefix: 到 chapters/ 的路径。"""
     chap_prefix = "chapters/" if root_prefix == "" else ""
     root = lambda p: root_prefix + p
     chap = lambda p: chap_prefix + p
@@ -102,7 +105,7 @@ def sidebar(active_sid, root_prefix=""):
         for sid, title, _ in items:
             parts.append(f'<a class="side-item{" active" if sid == active_sid else ""}" href="{chap(sid + ".html")}">{html.escape(title)}</a>')
     parts.append("</div>")
-    parts.append(f'<a class="side-pdf" href="{root(PDF_NAME)}" download>下载全书 PDF</a>')
+    parts.append(f'<a class="side-pdf" href="{root(PDF_REL)}" download>下载全书 PDF</a>')
     parts.append("</nav>")
     return "\n".join(parts)
 
@@ -126,7 +129,7 @@ def page_html(title, body, active_sid, depth=1):
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="{prefix}{PDF_NAME}" download>下载 PDF</a>
+    <a class="btn-pdf" href="{prefix}{PDF_REL}" download>下载 PDF</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -169,6 +172,7 @@ def prev_next(sid):
 def build_site():
     os.makedirs(CHAP_DIR, exist_ok=True)
     os.makedirs(ASSET_DIR, exist_ok=True)
+    os.makedirs(PDF_DIR, exist_ok=True)
 
     # 首页：README 渲染 + 醒目的下载入口
     readme_body = render_md(read_md("README.md"))
@@ -178,7 +182,7 @@ def build_site():
   <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
   <div class="hero-actions">
     <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
-    <a class="hero-btn" href="{PDF_NAME}" download>一键下载全书 PDF</a>
+    <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF</a>
     <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
   </div>
   <div class="hero-meta">14 章 + 附录 A～E · 约 11.1 万字符 · 29 张原理图 · 可离线阅读</div>
@@ -248,6 +252,7 @@ mermaid.initialize({{ startOnLoad: true, theme: 'neutral', securityLevel: 'loose
 
 
 def build_css():
+    os.makedirs(ASSET_DIR, exist_ok=True)
     style = """/* 深入浅出服务器内存条 · 网页版样式 */
 :root {
   --bg: #ffffff; --surface: #f7f8fa; --ink: #1f2329; --muted: #646a73;
