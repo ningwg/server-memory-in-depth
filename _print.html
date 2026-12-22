@@ -11,7 +11,7 @@
   <h1>深入浅出服务器内存条</h1>
   <div class="cover-sub">从 DRAM 颗粒到数据中心：原理、架构、选型与实战</div>
   <div class="cover-line"></div>
-  <div class="cover-note">体例参考《深入浅出SSD：固态存储核心技术、原理与实战》</div>
+  <div class="cover-note">从颗粒到系统，从原理到实战</div>
   <div class="cover-meta">全书 14 章 + 附录 A～E<br>公众号「存储观察员」连载汇编<br>https://github.com/ningwg/server-memory-in-depth</div>
 </div>
 <div class="ptoc">
@@ -52,7 +52,7 @@
 <p>顺着硬件拓扑往下查，问题浮出水面：这台机器的 24 个内存插槽里，只插了 8 条 32 GB 的 DDR5-4800 RDIMM，而且集中插在少数几个通道上。两颗 CPU 各有 12 个内存通道，理论单路带宽是 460.8 GB/s，实际只启用了一部分通道，可用带宽打了折。192 个核心嗷嗷待哺，运料通道却只开了几条——CPU 不是不想算，是等不到数据。</p>
 <p>换个场景更直观。同样是这台机器，如果拿去做大模型推理，KV Cache 需要常驻内存，512 GB 可能连模型上下文都装不下，于是请求被迫换出到 SSD，延迟瞬间从微秒级跳到毫秒级。这时候瓶颈又从"带宽"变成了"容量"。</p>
 <p>这两个例子恰好说明服务器内存最容易让人误解的地方：<strong>它不是"买大点、买快点就行"的配件，而是一个同时受容量、带宽、延迟、可靠性、功耗和成本约束的子系统</strong>。桌面电脑上，内存更像一个背景板；在服务器里，内存往往是决定整机形态和性能上限的主角之一。</p>
-<p>《深入浅出SSD》是从"SSD 与 HDD 有什么区别"讲起的。我们这本书也从最基础的问题起步：服务器内存究竟是什么，它在整台机器里扮演什么角色？</p>
+<p>我们从最基础的问题起步：服务器内存究竟是什么，它在整台机器里扮演什么角色？</p>
 <hr>
 <h2 id="12-dramnand">1.2 内存与存储：DRAM、NAND、持久内存各自的层级与分工</h2>
 <p>先分清两个常被混用的词：<strong>内存（Memory）</strong>和<strong>存储（Storage）</strong>。</p>
@@ -390,7 +390,7 @@
 - JEDEC JESD79 系列 DDR SDRAM 标准及公开演进资料
 - AMD EPYC 9005 系列、Intel Xeon 6 平台官方内存规格
 - CXL 联盟 2.0 / 3.0 规范白皮书
-- 《深入浅出SSD：固态存储核心技术、原理与实战》第2版（写作体例参考）</p></section><section class="print-chapter" id="ch02"><h1 id="2">第2章　产品形态与分类</h1>
+- 《深入浅出SSD：固态存储核心技术、原理与实战》第2版，SSDFans 等著，机械工业出版社，2023</p></section><section class="print-chapter" id="ch02"><h1 id="2">第2章　产品形态与分类</h1>
 <blockquote>
 <p>本章目标：认识服务器内存家族里的各个成员，理解它们为什么长成这样、各自解决什么问题，以及如何在容量、带宽、延迟与成本之间做取舍。读完你应该能看懂一条模组标签上的每个字段，并解释 RDIMM、LRDIMM、MRDIMM 为什么各有各的用武之地。</p>
 </blockquote>
@@ -4430,8 +4430,6 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 - STREAM 基准测试：https://www.cs.virginia.edu/stream/
 - Intel Memory Latency Checker（MLC）
 - lmbench、numactl、perf、numastat 官方文档</p>
-<p><strong>体例参考</strong>
-- 《深入浅出SSD：固态存储核心技术、原理与实战》第2版，SSDFans 等著，机械工业出版社，2023</p>
 <hr>
 <h2 id="d">附录D　工具速查与实验环境搭建</h2>
 <table>

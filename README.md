@@ -1,7 +1,6 @@
 # 深入浅出服务器内存条
 
 > 从 DRAM 颗粒到数据中心：原理、架构、选型与实战
-> 体例参考《深入浅出SSD：固态存储核心技术、原理与实战》
 
 **在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（107 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 

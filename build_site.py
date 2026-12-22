@@ -217,7 +217,7 @@ def build_site():
   <h1>深入浅出服务器内存条</h1>
   <div class="cover-sub">从 DRAM 颗粒到数据中心：原理、架构、选型与实战</div>
   <div class="cover-line"></div>
-  <div class="cover-note">体例参考《深入浅出SSD：固态存储核心技术、原理与实战》</div>
+  <div class="cover-note">从颗粒到系统，从原理到实战</div>
   <div class="cover-meta">全书 14 章 + 附录 A～E<br>公众号「存储观察员」连载汇编<br>https://github.com/ningwg/server-memory-in-depth</div>
 </div>
 <div class="ptoc">
