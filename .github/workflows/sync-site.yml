@@ -1,0 +1,59 @@
+name: Sync Web & PDF
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependency
+        run: pip install --quiet markdown
+
+      - name: Build HTML pages
+        run: python build_site.py
+
+      - name: Build full-book PDF
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu \
+            --allow-file-access-from-files --no-pdf-header-footer \
+            --virtual-time-budget=30000 \
+            --print-to-pdf="$PWD/pdf/server-memory-in-depth.pdf" \
+            "file://$PWD/_print.html"
+
+      - name: Commit generated files if changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain -- index.html chapters assets _print.html pdf README.md SUMMARY.md)" ]; then
+            git add index.html chapters assets _print.html pdf README.md SUMMARY.md
+            git commit -m "chore: 自动同步网页版与全书 PDF [skip ci]"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push to main and gh-pages
+        run: |
+          git push origin HEAD:main
+          git push origin HEAD:gh-pages --force
