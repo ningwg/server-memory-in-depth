@@ -1,0 +1,4 @@
+.workbuddy/
+*.tmp
+*.bak
+.DS_Store
