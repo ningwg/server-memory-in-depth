@@ -36,13 +36,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（118 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（109 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（118 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（109 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -383,7 +383,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <hr>
 <h2 id="37-3d">3.7 制程微缩与 3D 堆叠</h2>
 <p>单颗 DRAM 容量能一路从 1 Gb 做到 16 Gb、24 Gb、32 Gb，靠的是制程微缩（业界习惯称 1a / 1b / 1c nm 这类 10 nm 级节点的迭代）与 3D 堆叠。</p>
-<p>微缩越往下越难：电容面积变小、可存储的电荷量减少、漏电与单元间耦合干扰加剧，对工艺精度与 On-Die ECC 的依赖越来越重。于是除了把平面做小，还要往竖直方向叠——3DS 把多颗 DRAM Die 用 TSV 垂直连起来（第 2 章），HBM 则把 8~16 层 Die 堆成高带宽立方体（第 7 章）。</p>
+<p>微缩越往下越难：电容面积变小、可存储的电荷量减少、漏电与单元间耦合干扰加剧，对工艺精度与 On-Die ECC 的依赖越来越重。于是除了把平面做小，还要往竖直方向叠——3DS 把多颗 DRAM Die 垂直连起来换取单条容量（第 2 章 2.6 节，含 TSV 与非 TSV 两条互连路线），HBM 则把 8~16 层 Die 堆成高带宽立方体（第 7 章）。</p>
 <p><strong>平面微缩解决密度，垂直堆叠解决容量与带宽</strong>，两者已经成了 DRAM 技术演进的双引擎。而制程节点与堆叠层数的组合，也直接决定了同一条 DIMM 的容量、功耗与成本曲线。以服务器模组为例，DDR5 通过 3DS 多晶粒堆叠已把单条 RDIMM 推到 256 GB；美光亦于 2026 年向生态伙伴送样基于 1-gamma 制程、速率最高 9200 MT/s 的 256 GB DDR5 RDIMM，对虚拟化、数据库与长上下文 AI 推理而言，单机可装下的工作集随之大幅扩张。</p>
 <hr>
 <h2 id="38-rowhammer">3.8 可靠性隐患：RowHammer、保持时间与软错误</h2>

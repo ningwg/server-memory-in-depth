@@ -2,11 +2,11 @@
 
 > 从 DRAM 颗粒到数据中心：原理、架构、选型与实战
 
-**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（118 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
+**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（109 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 
 一本面向服务器／数据中心工程师、运维与硬件爱好者的系统化读物。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
 
-**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.4 万字符、33 张 Mermaid 图，PDF电子书118页。
+**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.8 万字符、34 张 Mermaid 图，PDF电子书109页。
 
 ---
 
@@ -48,7 +48,7 @@
 | 章节 | 主要内容 |
 | --- | --- |
 | [第1章　服务器内存综述](第1章-服务器内存综述.md) | 存储层级、ECC/RDIMM 的由来、DDR1～DDR5 演进、DRAM 产业史与周期律、子系统全貌与六大指标 |
-| [第2章　产品形态与分类](第2章-产品形态与分类.md) | UDIMM/RDIMM/LRDIMM/MRDIMM、3DS 与 SOCAMM、外形规格、DDR5 新变化与市场格局 |
+| [第2章　产品形态与分类](第2章-产品形态与分类.md) | UDIMM/RDIMM/LRDIMM/MRDIMM、3DS 大容量堆叠（TSV 与非 TSV）、SOCAMM、外形规格与市场格局 |
 
 ### 第二篇　核心技术篇
 

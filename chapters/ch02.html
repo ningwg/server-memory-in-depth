@@ -36,20 +36,20 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（118 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（109 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（118 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（109 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 <article class="markdown-body">
 <h1 id="2">第2章　产品形态与分类</h1>
 <blockquote>
-<p>本章目标：认识服务器内存家族里的各个成员，理解它们为什么长成这样、各自解决什么问题，以及如何在容量、带宽、延迟与成本之间做取舍。读完你应该能看懂一条模组标签上的每个字段，并解释 RDIMM、LRDIMM、MRDIMM 为什么各有各的用武之地。</p>
+<p>本章目标：认识服务器内存家族里的各个成员，理解它们为什么长成这样、各自解决什么问题，以及如何在容量、带宽、延迟与成本之间做取舍。读完你应该能看懂一条模组标签上的每个字段，解释 RDIMM、LRDIMM、MRDIMM 为什么各有各的用武之地，并说清 3DS 大容量内存条是如何靠堆叠把单条容量推上去的。</p>
 </blockquote>
 <hr>
 <h2 id="21">2.1 引子：同一间机房里为什么有好几种内存条</h2>
@@ -202,7 +202,114 @@
 </ul>
 <p>所以"无需更改主板设计"准确的含义是<strong>硬件形态与插槽不变</strong>，而不是"任何一台 DDR5 服务器插上就能跑 12800 MT/s"。选型时必须核对 CPU 平台与 OEM 的 QVL（第 9 章）。</p>
 <hr>
-<h2 id="26">2.6 单条容量是怎么算出来的</h2>
+<h2 id="26-3ds">2.6 3DS 大容量服务器内存条：把容量叠起来</h2>
+<p>前面几节讨论的都是"模组层的形态"：要不要加 RCD、加不加 DB、要不要让两个阵列并发。但还有一条完全正交的扩容路线——<strong>不改模组电气结构，只在颗粒封装内部把多颗 DRAM Die 竖着叠起来</strong>。这就是 3DS（3-Dimensional Stacked，三维堆叠）大容量内存条，也是 DDR4/DDR5 时代单条 128 GB、256 GB 乃至更高容量的主要来源。</p>
+<h3 id="261-3ds">2.6.1 3DS 到底是什么：一个封装，一个电气负载</h3>
+<p>JEDEC 从 DDR3 的 JESD79-3-3（2013）到 DDR4 的 JESD79-4-1 / 4-1A（2017 / 2020）陆续定义了 3DS SDRAM，DDR5 时代继续沿用这一形态。它的核心约束只有一句话：<strong>无论封装里叠了 2 层、4 层还是 8 层 Die，对外都必须呈现为"单个电气负载"</strong>（single electrical load）。</p>
+<p>实现方式是把全部对外 I/O 缓冲放在最靠近封装基板的一颗 <strong>主芯片（Master Die / Master Logical Rank）</strong> 上：CPU 与 RCD 看到的只是这一层，其余各层通过封装内部的层间互连与它通信，并不直接挂到 DDR 总线上。于是"叠得更高"不会线性加重地址/数据总线负载，这正是 3DS 与"在 PCB 上平铺更多颗粒"的本质区别。</p>
+<div class="mermaid">flowchart TB
+    subgraph PKG["一颗 3DS 封装（对外仅 1 个电气负载）"]
+        D3["上层 DRAM Die<br/>Logical Rank 3"]
+        D2["中间 DRAM Die<br/>Logical Rank 2"]
+        D1["中间 DRAM Die<br/>Logical Rank 1"]
+        D0["主芯片 Master Die<br/>Logical Rank 0 + I/O 缓冲"]
+        D3 <-->|"层间互连<br/>TSV / 非 TSV"| D2
+        D2 <--> D1
+        D1 <--> D0
+    end
+    D0 <--> SUB["封装基板 + BGA 焊球"]
+    SUB <--> PCB["DIMM PCB<br/>RCD / PMIC / SPD Hub"]
+    PCB <--> BUS["CPU 内存控制器<br/>只看到 1 个负载"]
+</div>
+<p>几个术语在料号里经常出现，值得一并记住：</p>
+<ul>
+<li><strong>2H / 4H / 8H</strong>：H 表示堆叠层数，2H 即两层 Die 叠成一颗逻辑颗粒，4H 为四层，8H 为八层。</li>
+<li><strong>逻辑排（Logical Rank）与主逻辑排（Master Logical Rank）</strong>：堆叠内各层经片选 <code>CS_n</code> 与芯片 ID 总线 <code>C[2:0]</code> 选中，物理 Die 数与逻辑排数不一定一一对应；承担对外缓冲的主逻辑排通常位于最底层。</li>
+<li><strong>层间刷新错峰</strong>：各逻辑层可独立刷新，规范定义层间刷新间隔 <code>tRFC_dlr</code> 以避免多层同时刷新造成电流尖峰；每颗 3DS 封装通常只提供一个 ZQ 校准引脚，校准命令仅对主逻辑层生效，初始化时须逐层配置模式寄存器。</li>
+</ul>
+<h3 id="262">2.6.2 容量是怎么翻上去的</h3>
+<p>回到 2.7 节的容量公式：<strong>单颗密度 × 每 Rank 数据颗粒数 × Rank 数 × 堆叠层数</strong>。3DS 改变的是最后一个因子——它让"单颗逻辑颗粒"的等效密度翻倍，而不必等新一代制程成熟，也不必在有限的 PCB 面积上硬塞更多焊球。</p>
+<p>以书中沿用的算例：单 Die 为 32 Gb（4 GB）时，2H 堆叠等效单颗 64 Gb（8 GB）；x4 组织下每个 Rank 16 颗数据颗粒，单 Rank 即 128 GB，2 个物理 Rank 就是 <strong>256 GB</strong>。若改用 4H 堆叠或配合 LRDIMM 的数据缓冲，单条容量还可继续上探。DDR4 时代 3DS 已把单条推到 128 / 256 / 512 GB；DDR5 时代 256 GB 4Rx4 或 8Rx4 3DS RDIMM 成为大容量节点的常见档位。一台双路 16 条插槽的服务器插满 256 GB，单机即可获得 4 TB 主存；多路平台则能继续堆到更高上限。</p>
+<h3 id="263-tsv-tsv">2.6.3 TSV 与非 TSV：两条层间互连路线</h3>
+<p>"3DS"说的是<strong>堆叠形态</strong>，并不直接等于某种互连工艺。层与层之间怎么把信号连起来，才是 TSV 与非 TSV 的分界。</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>层间互连方式</th>
+<th>优势</th>
+<th>局限</th>
+<th>典型位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>TSV 3DS</strong></td>
+<td>硅通孔（Through Silicon Via）+ 微凸块，垂直穿透各层</td>
+<td>互连路径短、寄生小、引脚密度高，可支撑 DDR4/DDR5 高速率；封装尺寸紧凑</td>
+<td>需晶圆级刻蚀、减薄、微凸块与 KGD 筛选，设备与工艺门槛高，热应力集中</td>
+<td>JEDEC 标准服务器 3DS RDIMM / LRDIMM 的主流方案</td>
+</tr>
+<tr>
+<td><strong>非 TSV 3DS</strong></td>
+<td>引线键合（Wire Bond）、封装堆叠（PoP）、倒装 + 有机中介层 / 定制布线等</td>
+<td>绕开 TSV 的设备与工艺投入，成本与供应链门槛较低，工艺成熟度高</td>
+<td>引线寄生与长度较大、可用 I/O 数受限，高速信号完整性与堆叠层数受限</td>
+<td>消费级/嵌入式堆叠存储、特定定制大容量模组，以及前沿架构探索</td>
+</tr>
+</tbody>
+</table>
+<p>需要讲清楚两点，避免采购与技术沟通时混淆：</p>
+<p><strong>第一，主流标准服务器 3DS 仍以 TSV 为主。</strong> SK 海力士的封装技术资料明确指出，引线键合堆叠因速率局限难以满足服务器 DRAM 要求，服务器高端系统通常采用 TSV 芯片堆叠；引线键合的 I/O 能力约到 x32 量级，而 TSV 可支撑 HBM 的 x1024 宽接口。因此看到 "3DS RDIMM" 时，默认应按 TSV 方案理解，除非供应商明确给出非 TSV 的完整电气与热验证数据。</p>
+<p><strong>第二，非 TSV 不等于"不堆叠"，而是"换一种层间互连"。</strong> 它在成本、产能与散热路径上有现实吸引力，也确实出现在一些面向大容量服务器内存条的非 TSV 堆叠方案与国产替代探索中；学术界与产业界同时在处理类似命题，例如英特尔与 Saimemory 提出的 ZAM（对角 Z 型互连替代垂直 TSV）、东京大学 2026 年公布的 IntMOSAIC（直立芯片 + 有机中介层，无需 TSV）等。但这类方案与 JEDEC 标准 TSV 3DS 在时序、SPD 描述与平台验证上并不天然等价：<strong>导入前必须逐项核对 SPD 信息、目标 CPU/OEM 的 QVL、满配降速规则以及高低温满载稳定性</strong>，不能只看"同容量、同速率"就判定可互换。</p>
+<h3 id="264">2.6.4 工程代价与选型纪律</h3>
+<p>3DS 用堆叠换来容量密度，代价集中在四处：</p>
+<ul>
+<li><strong>热</strong>：多层垂直叠放使层间热阻上升，中间层热量最难导出；高密满配时风道与 TS 温度监控尤为关键，高温会触发更高刷新频率甚至降频（第 3、4 章）。</li>
+<li><strong>电流与刷新</strong>：各逻辑层刷新需要错峰，否则叠加的刷新电流会拉出尖峰；PMIC 的供电裕度与条内功耗随之成为约束。</li>
+<li><strong>良率与测试</strong>：堆叠前要做 Known Good Die 筛选，堆叠后若某层失效，整颗封装通常无法返修，测试成本必须前置，这也是 3DS 单价高于同等容量平铺方案的原因之一。</li>
+<li><strong>平台降速与混插</strong>：3DS 颗粒可以保持 RDIMM 的寄存结构，但高 Rank 数、2DPC 满插往往触发平台降速；3DS 与非 3DS、不同堆叠层数混插时，部分平台会点亮但以最保守参数运行，甚至训练失败。建议同型号、同容量、同批次整组配置，并以 QVL 为准。</li>
+</ul>
+<p>值得留意的是，3DS 与 LRDIMM、MRDIMM、CXL 并非同一条线上的竞争关系，而是不同维度：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>作用层次</th>
+<th>主要解决什么</th>
+<th>典型代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3DS 堆叠</td>
+<td>颗粒封装内</td>
+<td>提高单条容量，不增加总线电气负载</td>
+<td>热阻、良率与单位成本上升</td>
+</tr>
+<tr>
+<td>LRDIMM（DB 缓冲）</td>
+<td>模组数据通路</td>
+<td>隔离数据线负载，支撑多 Rank 大容量</td>
+<td>数据多一级缓冲，延迟略增</td>
+</tr>
+<tr>
+<td>MRDIMM（双阵列并发）</td>
+<td>模组与接口芯片</td>
+<td>主机侧带宽翻倍</td>
+<td>需平台支持，对带宽敏感负载才有收益</td>
+</tr>
+<tr>
+<td>CXL 内存扩展</td>
+<td>通道之外</td>
+<td>突破 DDR 通道与插槽的容量上限</td>
+<td>延迟高于本地 DDR，依赖软件栈</td>
+</tr>
+</tbody>
+</table>
+<p><strong>典型场景</strong>：内存数据库与实时数仓的全量常驻、高密度虚拟化宿主机、HPC 大内存节点、大模型推理中权重与 KV Cache 的主机侧驻留，以及所有"插槽已满、单条容量决定单机上限"的扩容场景。选型顺序仍是先算目标总容量与通道/插槽数，再确认该容量档位在目标速率下是否触发降速，最后核对功耗、风道与 QVL。</p>
+<hr>
+<h2 id="27">2.7 单条容量是怎么算出来的</h2>
 <p>看懂一条模组标签，需要把三个乘法因子拆开：<strong>单颗密度 × 每 Rank 数据颗粒数 × Rank 数 × 堆叠层数</strong>。</p>
 <p>以服务器常用的 x4 颗粒、72-bit 码字为例，一个 Rank 需要 18 颗 x4 颗粒：16 颗出 64 bit 数据，2 颗出 8 bit ECC（第 5 章会解释为什么是 x4 而不是 x8）。</p>
 <p><strong>算例一：32 GB 1Rx4 模组</strong>
@@ -219,13 +326,13 @@
 - 若沿用 32 Gb 单 Die，用 3DS 把 2 层 Die 垂直叠成一颗逻辑颗粒，等效单颗 64 Gb = 8 GB；
 - 单 Rank 16 × 8 = 128 GB，2 个 Rank 即 256 GB；
 - 或用更高密度颗粒配合 4 Rank 实现，具体取决于模组设计。</p>
-<p>这正是 3DS 的价值：<strong>平面能放的颗粒数有上限，就往竖直方向叠</strong>。代价是堆叠带来的散热压力、略微增加的延迟和更高的制造成本。</p>
+<p>这正是 3DS 的价值：<strong>平面能放的颗粒数有上限，就往竖直方向叠</strong>。代价是堆叠带来的散热压力、略微增加的延迟和更高的制造成本；3DS 的电气负载模型、TSV 与非 TSV 两条互连路线及选型纪律详见 2.6 节。</p>
 <p>顺便解释标签里的另一个常见写法 "2Rx8"：每颗颗粒 8 bit，8 颗出 64 bit 数据、1 颗出 8 bit 校验，一个 Rank 只有 9 颗颗粒。同容量下 x8 用的颗粒数更少、PCB 更简洁，但整颗失效会污染 8 bit，无法用 8 bit 校验实现 Chipkill（第 5 章），所以服务器主力仍是 x4。</p>
 <blockquote>
 <p>一个速记：标签上的 "2Rx4" 里，R 是 Rank 数，x4 是单颗颗粒的数据位宽。服务器偏爱 x4 不只是为了凑颗粒数，更是为了符号级纠错。</p>
 </blockquote>
 <hr>
-<h2 id="27-ddr5-pmicspd-hubts">2.7 DDR5 模组的"后勤系统"：PMIC、SPD Hub、TS</h2>
+<h2 id="28-ddr5-pmicspd-hubts">2.8 DDR5 模组的"后勤系统"：PMIC、SPD Hub、TS</h2>
 <p>把一条 DDR5 RDIMM 翻过来，除了 DRAM 颗粒和 RCD，还能找到几颗体积明显更小的芯片。DDR5 相比 DDR4 最大的结构变化，就是把一部分原本放在主板上的电源与配置逻辑搬到了内存条上。</p>
 <div class="mermaid">flowchart TB
     MB["主板 5V / 12V 供电"] -->|"经插槽送入"| PMIC["PMIC<br/>条内电源管理"]
@@ -275,7 +382,7 @@
 <p><strong>为什么把 PMIC 搬到条上？</strong> DDR4 时代，电压由主板稳压器统一供给，经过插槽与长走线再分给每条 DIMM，路径长、损耗大，所有条共用一套调节策略。DDR5 改成"分布式供电"：每条 DIMM 自己管自己的电压，能按颗粒实际状态做更细粒度的调压，对高密度、高功耗配置尤其关键。</p>
 <p><strong>SPD 是"身份证"而非"宣传单"。</strong> 它记录的信息比标签更权威，Linux 下 <code>dmidecode -t memory</code> 看到的大部分字段就来自 SPD。开机时 BIOS 第一步就是读 SPD，才知道插了什么条、能跑多高、该用什么训练参数。这也是为什么 SPD 信息损坏或被改写的模组会被主板拒绝识别（第 4、9 章）。</p>
 <hr>
-<h2 id="28-1u">2.8 外形规格：1U 机箱里的空间与风道政治</h2>
+<h2 id="29-1u">2.9 外形规格：1U 机箱里的空间与风道政治</h2>
 <p>同样是 DDR5 RDIMM，板型高度却不止一种：</p>
 <table>
 <thead>
@@ -316,14 +423,14 @@
 <p>在 1U 机箱里，CPU 散热器与内存插槽几乎贴着顶盖，标准高内存可能根本插不进去；而 2U 以上机箱若用 VLP 条，虽然能插，但单条容量与散热余量可能受限。此外，内存条还要顺着风道排列——内存是服务器里除 CPU 外的发热大户之一，挡风或间距过密都会导致局部积热、触发 TS 降频。</p>
 <p><strong>选型时，板型是比速率更早需要确认的硬约束。</strong></p>
 <hr>
-<h2 id="29-nvdimmsocamm">2.9 特殊形态：NVDIMM、SOCAMM 与内存下板</h2>
+<h2 id="210-nvdimmsocamm">2.10 特殊形态：NVDIMM、SOCAMM 与内存下板</h2>
 <ul>
 <li><strong>NVDIMM / 持久内存模组</strong>：断电后仍能保留数据。早期用电池 + 闪存兜底（NVDIMM-N/P），后来的 Intel Optane Persistent Memory 用 3D XPoint 介质，可作为内存或存储挂载。这条路线商业上已退潮，但留下的分层与池化思想被 CXL 继承（第 13 章）。</li>
 <li><strong>SOCAMM / CAMM 类模组</strong>：面向 AI 服务器的新形态，基于 LPDDR5/5x 低功耗颗粒与紧凑模块化设计。公开资料显示，SOCAMM2 采用 4-N-4 HDI 高密度互连，单条 64~256 GB、速率可达 8533 MT/s，功耗约为标准 DDR5 RDIMM 的三分之一，空间占用减少约 70%，可与 HBM 协同优化整机能效（第 7 章）。</li>
 <li><strong>Memory Down（内存下板）</strong>：不做成可插拔 DIMM，直接把 DRAM 颗粒焊在主板上。常见于振动、可靠性或空间有特殊要求的嵌入式/边缘设备，以及部分追求极致信号质量的加速卡。代价是无法现场扩容与更换。</li>
 </ul>
 <hr>
-<h2 id="210">2.10 速率与容量路线图及市场格局</h2>
+<h2 id="211">2.11 速率与容量路线图及市场格局</h2>
 <p>DDR5 的演进不是单条直线，而是"RDIMM 稳步提频 + MRDIMM 带宽跃升"双线并行：</p>
 <table>
 <thead>
@@ -367,25 +474,28 @@
 </tr>
 </tbody>
 </table>
-<p>容量侧，DDR5 RDIMM 常见 32~128 GB，3DS 可到 256 GB；MRDIMM 覆盖 64~256 GB。具体平台能跑多高、插多少，最终以 CPU 规格与 OEM 的 QVL 为准——例如同一颗 CPU，1DPC 常支持 6400 MT/s，2DPC 往往要降到 4800~5600 MT/s。</p>
+<p>容量侧，DDR5 RDIMM 常见 32~128 GB，叠加 3DS 堆叠可到 256 GB（原理与边界见 2.6 节）；MRDIMM 覆盖 64~256 GB。具体平台能跑多高、插多少，最终以 CPU 规格与 OEM 的 QVL 为准——例如同一颗 CPU，1DPC 常支持 6400 MT/s，2DPC 往往要降到 4800~5600 MT/s。</p>
 <p><strong>产业链格局</strong>：DRAM 原厂（三星、SK 海力士、美光及国内厂商）主导颗粒；澜起、瑞萨、Rambus 三家合计占据全球九成以上服务器接口芯片份额，其中 MRCD/MDB 套片全球仅少数几家能供（份额分布、认证壁垒与子代迭代逻辑详见第 4 章 4.6 节）；模组厂与服务器 OEM/ODM 完成组装、SPD 烧录与平台验证。驱动力也在变化：过去主要靠核数增长与虚拟化密度，2024 年之后，大模型推理中的权重驻留、KV Cache 与 RAG 检索成了容量与带宽新的增长引擎，这正是 MRDIMM 与 CXL 加速落地的根本原因。</p>
 <hr>
-<h2 id="211">2.11 小结与思考题</h2>
+<h2 id="212">2.12 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 按缓冲方式，模组分为 UDIMM / RDIMM / LRDIMM / MRDIMM，本质是围绕"主机侧总线负载"做不同取舍。
 2. RDIMM 只缓冲 CA/CLK，LRDIMM 加 DB 缓冲数据换最大容量，MRDIMM 用 MRCD+MDB 双阵列并发换翻倍带宽。
-3. 单条容量由颗粒密度、位宽、Rank 数与 3DS 堆叠层数共同决定；x4 是可靠性与容量的共同选择。
-4. DDR5 把 PMIC、SPD Hub、TS 搬到条上，形成分布式供电与本地感知体系。
-5. 板型（标准高 / VLP / TFF）是 1U/2U 选型的硬约束；MRDIMM 引脚兼容但需平台支持，SOCAMM 与 CXL 是新分支。</p>
+3. 3DS 在颗粒封装内把多层 Die 叠成一个"单电气负载"，靠堆叠层数换取单条容量；主流标准服务器 3DS 采用 TSV，非 TSV 方案需单独核对电气与平台验证。
+4. 单条容量由颗粒密度、位宽、Rank 数与 3DS 堆叠层数共同决定；x4 是可靠性与容量的共同选择。
+5. DDR5 把 PMIC、SPD Hub、TS 搬到条上，形成分布式供电与本地感知体系。
+6. 板型（标准高 / VLP / TFF）是 1U/2U 选型的硬约束；MRDIMM 引脚兼容但需平台支持，SOCAMM 与 CXL 是新分支。</p>
 <p><strong>思考题：</strong>
 1. 为什么 LRDIMM 和 MRDIMM 都用了 1 颗主控 + 10 颗数据芯片，效果却一个偏容量、一个偏带宽？
 2. 一条 "DDR5 6400 128GB 2Rx4" 模组，若单颗颗粒为 16 Gb，能否实现？若不能，需要什么密度或什么堆叠？
-3. 为什么 1U 服务器常常宁可牺牲单条容量也要选 VLP 板型？
-4. "MRDIMM 与 RDIMM 引脚兼容"这句话，在哪些场景下容易被误读？</p>
+3. 为什么 3DS 堆叠多层 Die 却没有像在 PCB 上平铺更多颗粒那样成倍加重总线负载？
+4. 为什么 1U 服务器常常宁可牺牲单条容量也要选 VLP 板型？
+5. "MRDIMM 与 RDIMM 引脚兼容"这句话，在哪些场景下容易被误读？</p>
 <hr>
 <h2 id="_3">本章主要参考资料</h2>
 <ul>
-<li>JEDEC DDR5 RDIMM / LRDIMM / MRDIMM 相关标准与公开资料</li>
+<li>JEDEC JESD79-3-3、JESD79-4-1 / 4-1A（3D Stacked SDRAM）与 DDR5 RDIMM / LRDIMM / MRDIMM 相关标准及公开资料</li>
+<li>SK 海力士《半导体后端工艺：了解不同类型的半导体封装》关于引线键合、TSV 与 3DS DRAM 的技术说明</li>
 <li>美光 DDR5 SDRAM 产品特性对比资料</li>
 <li>澜起科技、瑞萨电子关于 DDR5 RCD、DB、MRCD/MDB 芯片组的公开技术资料</li>
 <li>半导纵横《DDR5 MRDIMM：DDR5 内存模组的变革式演进》</li>
