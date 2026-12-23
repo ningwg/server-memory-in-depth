@@ -36,13 +36,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（115 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（109 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（115 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（109 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -184,13 +184,14 @@
 </tr>
 <tr>
 <td>第三子代（规划）</td>
-<td>16000 MT/s</td>
-<td>2.5 倍</td>
-<td>标准仍在推进中</td>
+<td>约 17600 MT/s（接口芯片路线已至 16000 MT/s 以上）</td>
+<td>约 2.75 倍</td>
+<td>标准开发中，产业预计 2030 年前后落地</td>
 </tr>
 </tbody>
 </table>
 <p>公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升；Intel 公布 Xeon 6 配合 MRDIMM 相较传统 RDIMM 系统性能最高提升约 33%。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）以容纳更多颗粒。</p>
+<p><strong>峰值不等于体验。</strong> 以 Phoronix 2025 年用 Xeon 6980P 做的第三方复测为例：12 条 DDR5-6400 64 GB 对比 12 条 MRDIMM-8800，在约 75 项混合基准中几何平均只快约 8%；但对内存敏感的 HPCG 约快 24%，多项生成式 AI 负载提升在 10% 以上。差异的根源在于 MRDIMM 只帮得上"确实被带宽卡住"的负载——若业务卡在容量、随机延迟或磁盘 I/O，为峰值数字付溢价很难换来对应收益。</p>
 <h3 id="_2">为什么"引脚兼容"却不是即插即用</h3>
 <p>尽管与 DDR5 RDIMM 插槽引脚兼容，MRDIMM 对平台仍有实打实的要求：</p>
 <ul>

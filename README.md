@@ -2,11 +2,11 @@
 
 > 从 DRAM 颗粒到数据中心：原理、架构、选型与实战
 
-**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（115 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
+**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（109 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 
 一本面向服务器／数据中心工程师、运维与硬件爱好者的系统化读物。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
 
-**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.1 万字符、33 张 Mermaid 图，PDF电子书115页。
+**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.4 万字符、33 张 Mermaid 图，PDF电子书109页。
 
 ---
 
@@ -70,7 +70,7 @@
 
 | 章节 | 主要内容 |
 | --- | --- |
-| [第9章　选型与配置](第9章-选型与配置.md) | 容量与带宽倒推、选型决策树、插槽填充规则、QVL 核对 |
+| [第9章　选型与配置](第9章-选型与配置.md) | 容量与带宽倒推、选型决策树、配置倾向与常见误区、QVL 核对 |
 | [第10章　性能测试与基准](第10章-性能测试与基准.md) | STREAM / MLC / perf、带宽与延迟测试、验收阈值 |
 | [第11章　故障诊断与运维](第11章-故障诊断与运维.md) | EDAC / BMC 告警、CE 与 UE 处置流程、健康度评分与备件策略 |
 | [第12章　动手实验](第12章-动手实验.md) | 6 组可复现实验（含首次触碰、NUMA、EDAC 观察）与基线档案模板 |
@@ -79,7 +79,7 @@
 
 | 章节 | 主要内容 |
 | --- | --- |
-| [第13章　持久化内存与新兴方向](第13章-持久化内存与新兴方向.md) | Optane 的兴衰与教训、PIM、新型介质、DDR6 / MRDIMM Gen3 / CXL 4.0 展望 |
+| [第13章　持久化内存与新兴方向](第13章-持久化内存与新兴方向.md) | Optane 的兴衰与教训、PIM、新型介质、DDR6 预览 / MRDIMM Gen3 / CXL 4.0 展望 |
 | [第14章　案例集](第14章-案例集.md) | 数据库 CXL 分层、AI KV Cache、RDIMM→MRDIMM 收益评估、UE 故障全流程、隐性降频验收 |
 
 ### 附录

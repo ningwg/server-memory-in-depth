@@ -36,13 +36,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（115 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（109 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（115 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（109 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -171,7 +171,8 @@
 </tbody>
 </table>
 <p>注意这里的"两倍"来自<strong>接口侧吞吐翻倍</strong>，单颗 DRAM 颗粒依然按 6400 MT/s 级别的成熟速率工作，因此不必冒颗粒超频的信号完整性风险。</p>
-<p>代际数据：第一子代 8800 MT/s（Intel Xeon 6 P-Core 等平台支持）；第二子代 12800 MT/s（2025 年规模试用，2026~2027 年更多平台铺开）；第三子代规划 16000 MT/s。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）。公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升。</p>
+<p>代际数据：第一子代 8800 MT/s（Intel Xeon 6 P-Core 等平台支持）；第二子代 12800 MT/s（2025 年规模试用，2026~2027 年更多平台铺开，JEDEC 已于 2026 年 4 月 30 日发布 DDR5 MDB 第二子代标准 JESD82-552，MRCD02 标准推进中）；第三子代路线目标约 17600 MT/s（配套接口芯片路线已发布至 16000 MT/s 以上，标准开发中，预计 2030 年前后落地）。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）。公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升；第三方复测的"峰值不等于体验"讨论见第 2 章。</p>
+<p>值得注意的是，MRDIMM 并不是"DDR6 之前的过渡品"：它用 DDR5 插槽逼近同期 DDR6 的带宽水平，同时省去换插槽与整套平台的成本，因此与 DDR6 更像是并行互补的两条路线（第 13 章）。</p>
 <h3 id="_3">为什么"引脚兼容"却不是即插即用</h3>
 <p>尽管与 DDR5 RDIMM 插槽引脚兼容，MRDIMM 对平台仍有实打实的要求：</p>
 <ul>
