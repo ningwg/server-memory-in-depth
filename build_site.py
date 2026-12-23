@@ -78,6 +78,42 @@ EXTRA_PAGES = [
 ]
 
 
+def book_stats():
+    """从书稿与 PDF 实时统计状态行所需数据，避免数字过期。"""
+    texts = [(sid, title, read_md(fname)) for sid, title, fname in FLAT]
+    chapters = sum(1 for _, _, t in texts if t.lstrip().startswith("# 第"))
+    chars = sum(len(t) for _, _, t in texts)
+    mermaid = sum(len(re.findall(r"^```mermaid", t, re.M)) for _, _, t in texts)
+    return {
+        "chapters": chapters,
+        "chars_wan": f"{chars / 10000:.1f}",
+        "mermaid": mermaid,
+        "pdf_pages": PDF_PAGES or 0,
+    }
+
+
+def sync_readme_stats(stats):
+    """同步 README 的当前状态行与 PDF 页数标注。"""
+    path = os.path.join(ROOT, "README.md")
+    s = open(path, encoding="utf-8").read()
+    status = (
+        f"**当前状态**：全书初版尚未完成，补充修订中。"
+        f"目前共{stats['chapters']} 章 + 附录 A～E，"
+        f"约 {stats['chars_wan']} 万字符、{stats['mermaid']} 张 Mermaid 图，"
+        f"PDF电子书{stats['pdf_pages']}页。"
+    )
+    s2 = re.sub(r"^\*\*当前状态\*\*：.*$", status, s, count=1, flags=re.M)
+    if stats["pdf_pages"]:
+        s2 = re.sub(
+            r"点击下载全书 PDF（\d+ 页）",
+            f"点击下载全书 PDF（{stats['pdf_pages']} 页）",
+            s2,
+        )
+    if s2 != s:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(s2)
+
+
 def read_md(name):
     with open(os.path.join(ROOT, name), encoding="utf-8") as f:
         return f.read()
@@ -190,6 +226,9 @@ def build_site():
     os.makedirs(ASSET_DIR, exist_ok=True)
     os.makedirs(PDF_DIR, exist_ok=True)
 
+    stats = book_stats()
+    sync_readme_stats(stats)
+
     # 首页：README 渲染 + 醒目的下载入口
     readme_body = render_md(read_md("README.md"))
     hero = f"""<div class="hero">
@@ -201,7 +240,7 @@ def build_site():
     <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF{PDF_PAGES_LABEL}</a>
     <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
   </div>
-  <div class="hero-meta">14 章 + 附录 A～E · 约 11.1 万字符 · 29 张原理图 · 可离线阅读</div>
+  <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约 {stats['chars_wan']} 万字符 · {stats['mermaid']} 张原理图 · PDF电子书{stats['pdf_pages']}页 · 可离线阅读</div>
 </div>
 """
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
