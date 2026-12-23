@@ -4,7 +4,7 @@
 
 **在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（122 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 
-一本面向服务器／数据中心工程师、运维与硬件爱好者的系统化读物。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
+本书为服务器内存条的入门读物，面向数据中心工程师，硬件工程师，服务器内存条贸易商等读者。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
 
 **当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.8 万字符、34 张 Mermaid 图，PDF电子书122页。
 
