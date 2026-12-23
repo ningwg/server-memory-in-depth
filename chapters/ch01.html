@@ -36,13 +36,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（130 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（131 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（130 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（131 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -514,6 +514,11 @@
 <p>规格标签上的 <code>2Rx4</code>、<code>4Rx4</code>，其中的 <code>R</code> 就是 Rank。它是最容易被望文生义的概念：有人把它当成「内存列」，有人按正反面芯片数量去数，也有人把它和 Bank 混为一谈。把 Rank 讲清楚，后面读容量公式、3DS 逻辑排、EDAC 日志和平台 QVL 都会顺很多。</p>
 <h3 id="rank">一个 Rank = 一组并肩工作、拼满位宽的颗粒</h3>
 <p>Rank 的英文本义是「一队并肩排开的士兵或警察」（a single line of soldiers or police officers drawn up abreast）。放到内存里，它指<strong>共享同一个片选信号（CS#）、在同一时刻被一起访问的一组 DRAM 芯片</strong>。这组芯片合起来，正好填满一次访问所需的数据位宽：普通 DIMM 是 64 bit，带 ECC 的服务器 DIMM 是 72 bit（DDR5 的两个 32-bit 子通道各带 8 bit ECC）。</p>
+<figure class="book-figure">
+  <img src="../assets/rank-soldiers.jpg" alt="Rank 词源示意：八名士兵并肩站成一排" width="900">
+  <figcaption>图 1-1　Rank 的词源：一队并肩排开的士兵（a single line of soldiers drawn up abreast）。图中 8 人排成一排，正好对应 x8 模组中一个 Rank 所需的 8 颗数据颗粒——同一道命令下达，齐步动作。本书原创示意图。</figcaption>
+</figure>
+
 <p>于是每颗颗粒的数据位宽直接决定了「一个 Rank 需要几颗」：</p>
 <table>
 <thead>
@@ -542,6 +547,12 @@
 </tr>
 </tbody>
 </table>
+<p>把「一排士兵」换到 DIMM 上，就是一排被同一条片选线拴在一起的颗粒：</p>
+<figure class="book-figure">
+  <img src="../assets/rank-dimm.jpg" alt="DIMM 上一排 DRAM 颗粒示意：八颗数据颗粒加一颗 ECC 颗粒" width="900">
+  <figcaption>图 1-2　DIMM 上的一排颗粒：以 x8 为例，8 颗数据颗粒加 1 颗 ECC 颗粒共 9 颗，共享同一条片选线 CS0#，在同一时刻一起读写，凑满 64-bit 数据 + 8-bit ECC，构成一个 Rank（1Rx8）。本书原创示意图，非特定型号实拍。</figcaption>
+</figure>
+
 <div class="mermaid">flowchart LR
     IMC["内存控制器<br/>共享地址/命令/数据总线"] --> CS0["CS0# 拉低"]
     IMC --> CS1["CS1# 拉低"]
