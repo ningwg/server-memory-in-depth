@@ -36,13 +36,13 @@
 <div class="side-group">附录</div>
 <a class="side-item active" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（127 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（130 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（127 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（130 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -110,8 +110,8 @@
 </tr>
 <tr>
 <td>Rank</td>
-<td>列 / 排</td>
-<td>共享同一片选、共同组成 64/72-bit 的一组颗粒</td>
+<td>通用英文，无约定俗成译名（有时译「排」）</td>
+<td>共享同一片选（CS#）、共同组成 64/72-bit 的一组颗粒；不要译作「内存列」或与 Bank 混淆</td>
 </tr>
 <tr>
 <td>Prefetch</td>
@@ -132,6 +132,11 @@
 <td>tCCD_S / tCCD_L</td>
 <td>不同 / 同一 Bank Group 的列命令间隔</td>
 <td>决定 Bank 级并行效率</td>
+</tr>
+<tr>
+<td>tRTW / tRTRS</td>
+<td>Read-to-Write / Rank-to-Rank Switching</td>
+<td>读写方向切换与不同 Rank 间片选切换的时序约束</td>
 </tr>
 <tr>
 <td>ODT</td>
