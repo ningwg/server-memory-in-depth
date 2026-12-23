@@ -8,6 +8,7 @@
 import html
 import os
 import re
+from datetime import datetime, timedelta, timezone
 import markdown
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +34,13 @@ def _pdf_pages():
 
 PDF_PAGES = _pdf_pages()
 PDF_PAGES_LABEL = f"（{PDF_PAGES} 页）" if PDF_PAGES else ""
+
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+def last_updated():
+    """最新更新时间：北京时间，年月日 + 24 小时制时分。"""
+    return datetime.now(BEIJING_TZ).strftime("%Y年%m月%d日 %H:%M")
 
 GROUPS = [
     ("第一篇　产品与市场篇", [
@@ -241,6 +249,7 @@ def build_site():
     <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
   </div>
   <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约 {stats['chars_wan']} 万字符 · {stats['mermaid']} 张原理图 · PDF电子书{stats['pdf_pages']}页 · 可离线阅读</div>
+  <div class="hero-updated">最新更新时间：{last_updated()}</div>
 </div>
 """
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
@@ -360,6 +369,7 @@ a:hover { text-decoration: underline; }
 .hero-btn.ghost { background: rgba(255,255,255,.1); }
 .hero-btn:hover { text-decoration: none; opacity: .92; }
 .hero-meta { margin-top: 18px; font-size: 12.5px; opacity: .8; }
+.hero-updated { margin-top: 6px; font-size: 12.5px; opacity: .75; }
 .markdown-body h1 { font-size: 26px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin: 32px 0 18px; line-height: 1.4; }
 .markdown-body h2 { font-size: 21px; margin: 34px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.4; }
 .markdown-body h3 { font-size: 17px; margin: 26px 0 10px; line-height: 1.45; }
