@@ -509,8 +509,8 @@
 <h3 id="rank">一个 Rank = 一组并肩工作、拼满位宽的颗粒</h3>
 <p>Rank 的英文本义是「一队并肩排开的士兵或警察」（a single line of soldiers or police officers drawn up abreast）。放到内存里，它指<strong>共享同一个片选信号（CS#）、在同一时刻被一起访问的一组 DRAM 芯片</strong>。这组芯片合起来，正好填满一次访问所需的数据位宽：普通 DIMM 是 64 bit，带 ECC 的服务器 DIMM 是 72 bit（DDR5 的两个 32-bit 子通道各带 8 bit ECC）。</p>
 <figure class="book-figure">
-  <img src="assets/rank-soldiers.jpg" alt="Rank 词源示意：八名士兵并肩站成一排" width="900">
-  <figcaption>图 1-1　Rank 的词源：一队并肩排开的士兵（a single line of soldiers drawn up abreast）。图中 8 人排成一排，正好对应 x8 模组中一个 Rank 所需的 8 颗数据颗粒——同一道命令下达，齐步动作。本书原创示意图。</figcaption>
+  <img src="assets/rank-soldiers.jpg" alt="Rank 词源：一队士兵并肩排成一排的历史照片" width="640">
+  <figcaption>图 1-1　Rank 的词源：一队并肩排开的士兵（a single line of soldiers or police officers drawn up abreast）。同一道命令下达，整排人齐步动作。图片来源：公众号「存储观察员」《内存条上的 Rank 是什么？》（存储技术员，2026-11-12）。</figcaption>
 </figure>
 
 <p>于是每颗颗粒的数据位宽直接决定了「一个 Rank 需要几颗」：</p>
@@ -543,8 +543,8 @@
 </table>
 <p>把「一排士兵」换到 DIMM 上，就是一排被同一条片选线拴在一起的颗粒：</p>
 <figure class="book-figure">
-  <img src="assets/rank-dimm.jpg" alt="DIMM 上一排 DRAM 颗粒示意：八颗数据颗粒加一颗 ECC 颗粒" width="900">
-  <figcaption>图 1-2　DIMM 上的一排颗粒：以 x8 为例，8 颗数据颗粒加 1 颗 ECC 颗粒共 9 颗，共享同一条片选线 CS0#，在同一时刻一起读写，凑满 64-bit 数据 + 8-bit ECC，构成一个 Rank（1Rx8）。本书原创示意图，非特定型号实拍。</figcaption>
+  <img src="assets/rank-dimm.png" alt="一条双面 DIMM 的 Rank 划分示意（以 x8 颗粒为例）" width="900">
+  <figcaption>图 1-2　一条双面 DIMM 的 Rank 划分（以 x8 颗粒为例）：上方 D0～D7 共 8 颗共享 CS0#，凑出 64-bit，构成 Rank 0；另一组 8 颗共享 CS1#，构成 Rank 1（可位于同一面或另一面）。内存控制器每次只激活一个 Rank，靠片选信号寻址。图片来源：公众号「存储观察员」《内存条上的 Rank 是什么？》（存储技术员，2026-11-12）。</figcaption>
 </figure>
 
 <div class="mermaid">flowchart LR
