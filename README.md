@@ -50,7 +50,7 @@
 
 | 章节 | 主要内容 |
 | --- | --- |
-| [第3章　DRAM 颗粒原理](第3章-DRAM颗粒原理.md) | 1T1C 与刷新、阵列层级、时序换算、DDR5 关键特性、制程微缩与 RowHammer |
+| [第3章　DRAM 颗粒原理](第3章-DRAM颗粒原理.md) | 1T1C 与刷新税（85℃ 阶跃、密度与带宽代价）、阵列层级、时序换算、DDR5 关键特性、制程微缩与 RowHammer |
 | [第4章　内存模组硬件解剖](第4章-内存模组硬件解剖.md) | RCD / DB / MRCD+MDB、PMIC 与 SPD、接口芯片三寡头格局、信号完整性与开机训练 |
 | [第5章　ECC 与 RAS 体系](第5章-ECC与RAS体系.md) | SECDED 数学推导、Chipkill、三层 ECC 关系、CE/UE 与 EDAC 日志解读 |
 

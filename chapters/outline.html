@@ -85,12 +85,16 @@
 <h2 id="_4">第二篇　核心技术篇</h2>
 <h3 id="3-dram">第3章　DRAM 颗粒原理</h3>
 <ul>
-<li>3.1 存储单元：1T1C、电容电荷与刷新的本质</li>
-<li>3.2 阵列组织：Row/Column、Bank、Bank Group、Rank、Chip、Die 的层级关系</li>
-<li>3.3 读写时序：tRCD、CL、tRP、tRAS、tREFI、Burst Length 怎么读</li>
-<li>3.4 DDR5 关键特性：BL16、Same-Bank Refresh、On-Die ECC、DFE</li>
-<li>3.5 制程微缩：1a/1b/1c nm 与 3D 堆叠、TSV 的极限</li>
-<li>3.6 可靠性隐患：RowHammer、数据保持（Retention）、软错误</li>
+<li>3.1 引子：一个电容如何记住一位数据</li>
+<li>3.2 1T1C 与灵敏放大器：一次读取到底发生了什么</li>
+<li>3.3 刷新：动态二字的来历（tREFI / tRFC、刷新税、85℃ 阶跃、密度与温度、FGR 与 REFsb）</li>
+<li>3.4 阵列层级：从单元到 Rank</li>
+<li>3.5 一次读写的完整时序：tRCD、CL、tRP、tRAS 与纳秒换算</li>
+<li>3.6 DDR5 靠什么提速：16n 预取、BL16、双 32-bit 子通道与信号均衡</li>
+<li>3.7 制程微缩与 3D 堆叠</li>
+<li>3.8 可靠性隐患：RowHammer、保持时间与软错误</li>
+<li>3.9 从时序表到实际延迟：读懂一颗颗粒的参数</li>
+<li>3.10 小结与思考题</li>
 </ul>
 <h3 id="4">第4章　内存模组硬件解剖</h3>
 <ul>
