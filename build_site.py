@@ -240,16 +240,22 @@ def build_site():
     # 首页：README 渲染 + 醒目的下载入口
     readme_body = render_md(read_md("README.md"))
     hero = f"""<div class="hero">
-  <div class="hero-tag">公众号「存储观察员」连载 · 开源电子书</div>
-  <h1>深入浅出服务器内存条</h1>
-  <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
-  <div class="hero-actions">
-    <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
-    <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF{PDF_PAGES_LABEL}</a>
-    <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+  <div class="hero-main">
+    <div class="hero-tag">公众号「存储观察员」连载 · 开源电子书</div>
+    <h1>深入浅出服务器内存条</h1>
+    <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
+    <div class="hero-actions">
+      <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
+      <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF{PDF_PAGES_LABEL}</a>
+      <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+    </div>
+    <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约 {stats['chars_wan']} 万字符 · {stats['mermaid']} 张原理图 · PDF电子书{stats['pdf_pages']}页 · 可离线阅读</div>
+    <div class="hero-updated">最新更新时间：{last_updated()}</div>
   </div>
-  <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约 {stats['chars_wan']} 万字符 · {stats['mermaid']} 张原理图 · PDF电子书{stats['pdf_pages']}页 · 可离线阅读</div>
-  <div class="hero-updated">最新更新时间：{last_updated()}</div>
+  <div class="hero-qr">
+    <img src="assets/wechat-qrcode.jpg" alt="公众号二维码">
+    <div>微信公众号：存储观察员</div>
+  </div>
 </div>
 """
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
@@ -358,7 +364,12 @@ a:hover { text-decoration: underline; }
   flex: 1; width: 100%; }
 .markdown-body > :first-child { margin-top: 0; }
 .hero { background: linear-gradient(135deg, #0d3b8e, #1f6feb); color: #fff; border-radius: 14px;
-  padding: 34px 36px; margin-bottom: 30px; }
+  padding: 34px 36px; margin-bottom: 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.hero-main { flex: 1; min-width: 0; }
+.hero-qr { flex: 0 0 auto; width: 146px; background: #fff; border-radius: 10px; padding: 8px 8px 7px;
+  text-align: center; color: #33435c; box-shadow: 0 4px 14px rgba(0, 0, 0, .14); }
+.hero-qr img { display: block; width: 118px; height: 118px; object-fit: contain; margin: 0 auto; }
+.hero-qr div { font-size: 10.5px; line-height: 1.35; margin-top: 5px; white-space: nowrap; }
 .hero-tag { font-size: 12px; opacity: .85; letter-spacing: .06em; }
 .hero h1 { color: #fff; font-size: 30px; margin: 10px 0 6px; border: 0; padding: 0; }
 .hero p { opacity: .92; margin: 0 0 20px; font-size: 15px; }
@@ -404,6 +415,10 @@ a:hover { text-decoration: underline; }
   .side-links { max-height: 220px; overflow-y: auto; }
   .markdown-body { padding: 24px 20px; }
   .topbar { padding: 10px 18px; }
+}
+@media (max-width: 720px) {
+  .hero { flex-direction: column; align-items: flex-start; }
+  .hero-qr { align-self: flex-end; }
 }
 """
     with open(os.path.join(ASSET_DIR, "style.css"), "w", encoding="utf-8") as f:
