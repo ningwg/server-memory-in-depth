@@ -2,11 +2,11 @@
 
 > 从 DRAM 颗粒到数据中心：原理、架构、选型与实战
 
-**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（115 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
+**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（109 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 
 一本面向服务器／数据中心工程师、运维与硬件爱好者的系统化读物。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
 
-**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.0 万字符、33 张 Mermaid 图，PDF电子书115页。
+**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约 12.1 万字符、33 张 Mermaid 图，PDF电子书109页。
 
 ---
 
@@ -112,4 +112,4 @@
 
 ## 许可与免责声明
 
-拟采用 **CC BY-NC-SA 4.0**（署名－非商业性使用－相同方式共享 4.0）开放协议，正式发布前以仓库 LICENSE 文件为准。文中参数与案例均来自公开资料，不构成具体采购或架构决策依据；实际选型请以上游官方文档与目标平台 QVL 验证结果为准。
+拟采用 **CC BY-NC-SA 4.0**（署名－非商业性使用－相同方式共享 4.0）开放协议，正式发布前以仓库 LICENSE 文件为准。文中引用的第三方照片按各自原始许可单独授权，署名与许可见对应图注，不纳入全书开放协议范围。文中参数与案例均来自公开资料，不构成具体采购或架构决策依据；实际选型请以上游官方文档与目标平台 QVL 验证结果为准。

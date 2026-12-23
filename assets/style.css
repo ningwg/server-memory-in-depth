@@ -78,6 +78,10 @@ a:hover { text-decoration: underline; }
 .mermaid { margin: 20px 0; text-align: center; background: var(--bg); border: 1px solid var(--line);
   border-radius: 8px; padding: 14px; overflow-x: auto; }
 .mermaid svg { max-width: 100%; height: auto; }
+.book-figure { margin: 20px 0; text-align: center; }
+.book-figure img { max-width: 100%; height: auto; border: 1px solid var(--line);
+  border-radius: 8px; display: block; margin: 0 auto; }
+.book-figure figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px;
   padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .pager-link { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }

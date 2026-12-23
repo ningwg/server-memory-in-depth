@@ -40,3 +40,7 @@ th { background: #f2f4f7; font-weight: 600; }
 hr { border: 0; border-top: 1px solid #e5e6eb; margin: 18px 0; }
 .mermaid { margin: 12px 0; text-align: center; page-break-inside: avoid; }
 .mermaid svg { max-width: 100%; height: auto; }
+.book-figure { margin: 14px 0; text-align: center; page-break-inside: avoid; }
+.book-figure img { max-width: 82%; height: auto; border: 1px solid #d9dce1;
+  border-radius: 4px; display: block; margin: 0 auto; }
+.book-figure figcaption { margin-top: 6px; font-size: 8.5pt; color: #646a73; line-height: 1.5; }

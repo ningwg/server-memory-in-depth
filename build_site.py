@@ -127,7 +127,7 @@ def read_md(name):
         return f.read()
 
 
-def render_md(text, in_chapters=False):
+def render_md(text, in_chapters=False, asset_prefix=""):
     def repl(m):
         target = MD_TO_HTML.get(m.group(1), m.group(1) + ".html")
         if in_chapters and target.startswith("chapters/"):
@@ -135,6 +135,9 @@ def render_md(text, in_chapters=False):
         return "](" + target + ")"
 
     text = re.sub(r"\]\(([^)]+)\.md\)", repl, text)
+    if asset_prefix:
+        text = re.sub(r"(!\[[^\]]*\]\()assets/", r"\1" + asset_prefix + "assets/", text)
+        text = re.sub(r"(<img\b[^>]*\bsrc=\")assets/", r"\1" + asset_prefix + "assets/", text)
     body = markdown.markdown(
         text,
         extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
@@ -263,17 +266,18 @@ def build_site():
 
     # 目录页与节级大纲
     for sid, title, fname in EXTRA_PAGES:
-        body = render_md(read_md(fname), in_chapters=True)
+        body = render_md(read_md(fname), in_chapters=True, asset_prefix="../")
         with open(os.path.join(CHAP_DIR, f"{sid}.html"), "w", encoding="utf-8") as f:
             f.write(page_html(title, body, sid))
 
     # 全部章节
     print_html_parts = []
     for sid, title, fname in FLAT:
-        body = render_md(read_md(fname))
+        raw = read_md(fname)
+        body = render_md(raw, asset_prefix="../")
         with open(os.path.join(CHAP_DIR, f"{sid}.html"), "w", encoding="utf-8") as f:
             f.write(page_html(title, body + prev_next(sid), sid))
-        print_html_parts.append(f'<section class="print-chapter" id="{sid}">{body}</section>')
+        print_html_parts.append(f'<section class="print-chapter" id="{sid}">{render_md(raw)}</section>')
 
     # 打印版：封面 + 目录 + 全部章节
     toc_items = []
@@ -403,6 +407,10 @@ a:hover { text-decoration: underline; }
 .mermaid { margin: 20px 0; text-align: center; background: var(--bg); border: 1px solid var(--line);
   border-radius: 8px; padding: 14px; overflow-x: auto; }
 .mermaid svg { max-width: 100%; height: auto; }
+.book-figure { margin: 20px 0; text-align: center; }
+.book-figure img { max-width: 100%; height: auto; border: 1px solid var(--line);
+  border-radius: 8px; display: block; margin: 0 auto; }
+.book-figure figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px;
   padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .pager-link { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
@@ -466,6 +474,10 @@ th { background: #f2f4f7; font-weight: 600; }
 hr { border: 0; border-top: 1px solid #e5e6eb; margin: 18px 0; }
 .mermaid { margin: 12px 0; text-align: center; page-break-inside: avoid; }
 .mermaid svg { max-width: 100%; height: auto; }
+.book-figure { margin: 14px 0; text-align: center; page-break-inside: avoid; }
+.book-figure img { max-width: 82%; height: auto; border: 1px solid #d9dce1;
+  border-radius: 4px; display: block; margin: 0 auto; }
+.book-figure figcaption { margin-top: 6px; font-size: 8.5pt; color: #646a73; line-height: 1.5; }
 """
     with open(os.path.join(ASSET_DIR, "print.css"), "w", encoding="utf-8") as f:
         f.write(printer)
