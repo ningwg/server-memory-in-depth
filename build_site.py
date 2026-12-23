@@ -18,6 +18,22 @@ PDF_DIR = os.path.join(ROOT, "pdf")
 PDF_NAME = "server-memory-in-depth.pdf"
 PDF_REL = "pdf/" + PDF_NAME
 
+
+def _pdf_pages():
+    """读取现有全书 PDF 页数，用于下载按钮标注；不可用时不显示页数。"""
+    path = os.path.join(ROOT, PDF_REL)
+    if not os.path.exists(path):
+        return None
+    try:
+        from pypdf import PdfReader
+        return len(PdfReader(path).pages)
+    except Exception:
+        return None
+
+
+PDF_PAGES = _pdf_pages()
+PDF_PAGES_LABEL = f"（{PDF_PAGES} 页）" if PDF_PAGES else ""
+
 GROUPS = [
     ("第一篇　产品与市场篇", [
         ("ch01", "第1章　服务器内存综述", "第1章-服务器内存综述.md"),
@@ -105,7 +121,7 @@ def sidebar(active_sid, root_prefix=""):
         for sid, title, _ in items:
             parts.append(f'<a class="side-item{" active" if sid == active_sid else ""}" href="{chap(sid + ".html")}">{html.escape(title)}</a>')
     parts.append("</div>")
-    parts.append(f'<a class="side-pdf" href="{root(PDF_REL)}" download>下载全书 PDF</a>')
+    parts.append(f'<a class="side-pdf" href="{root(PDF_REL)}" download>下载全书 PDF{PDF_PAGES_LABEL}</a>')
     parts.append("</nav>")
     return "\n".join(parts)
 
@@ -129,7 +145,7 @@ def page_html(title, body, active_sid, depth=1):
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="{prefix}{PDF_REL}" download>下载 PDF</a>
+    <a class="btn-pdf" href="{prefix}{PDF_REL}" download>下载 PDF{PDF_PAGES_LABEL}</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -182,7 +198,7 @@ def build_site():
   <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
   <div class="hero-actions">
     <a class="hero-btn primary" href="chapters/ch01.html">开始阅读</a>
-    <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF</a>
+    <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF{PDF_PAGES_LABEL}</a>
     <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
   </div>
   <div class="hero-meta">14 章 + 附录 A～E · 约 11.1 万字符 · 29 张原理图 · 可离线阅读</div>

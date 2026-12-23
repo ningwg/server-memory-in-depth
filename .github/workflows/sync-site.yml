@@ -26,17 +26,17 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install dependency
-        run: pip install --quiet markdown
-
-      - name: Build HTML pages
-        run: python build_site.py
+      - name: Install dependencies
+        run: pip install --quiet markdown pypdf
 
       - name: Install Chinese fonts
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
           fc-cache -fv
+
+      - name: Build HTML pages (prepare print view)
+        run: python build_site.py
 
       - name: Build full-book PDF
         run: |
@@ -45,6 +45,20 @@ jobs:
             --virtual-time-budget=30000 \
             --print-to-pdf="$PWD/pdf/server-memory-in-depth.pdf" \
             "file://$PWD/_print.html"
+
+      - name: Rebuild HTML pages with PDF page count
+        run: python build_site.py
+
+      - name: Sync page count in README
+        run: |
+          python -c "
+          import re, build_site
+          if build_site.PDF_PAGES:
+              p = 'README.md'
+              s = open(p, encoding='utf-8').read()
+              s2 = re.sub(r'点击下载全书 PDF（\d+ 页）', f'点击下载全书 PDF（{build_site.PDF_PAGES} 页）', s)
+              if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
+          "
 
       - name: Commit generated files if changed
         id: commit
