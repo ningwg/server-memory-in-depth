@@ -244,7 +244,7 @@ def build_site():
     readme_body = render_md(read_md("README.md"))
     hero = f"""<div class="hero">
   <div class="hero-main">
-    <div class="hero-tag">公众号「存储观察员」连载 · 开源电子书</div>
+    <div class="hero-tag">公众号「存储观察员」连载 · 书稿修订中</div>
     <h1>深入浅出服务器内存条</h1>
     <p>从 DRAM 颗粒到数据中心：原理、架构、选型与实战</p>
     <div class="hero-actions">
