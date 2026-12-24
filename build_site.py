@@ -186,6 +186,12 @@ def page_html(title, body, active_sid, depth=1):
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
 <body>
+<div class="mobile-bar">
+  <button class="nav-toggle" type="button" aria-label="打开章节目录" aria-expanded="false"><span aria-hidden="true">☰</span> 目录</button>
+  <a class="mobile-brand" href="{prefix}index.html">深入浅出服务器内存条</a>
+  <a class="mobile-pdf" href="{prefix}{PDF_REL}" download>PDF</a>
+</div>
+<div class="nav-mask" aria-hidden="true"></div>
 <div class="layout">
 {nav}
 <main class="content">
@@ -211,6 +217,23 @@ if (window.mermaid) {{
   mermaid.initialize({{ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
     flowchart: {{ htmlLabels: true, useMaxWidth: true }} }});
 }}
+(function () {{
+  var btn = document.querySelector('.nav-toggle');
+  var mask = document.querySelector('.nav-mask');
+  function closeNav() {{
+    document.body.classList.remove('nav-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }}
+  if (btn) {{
+    btn.addEventListener('click', function () {{
+      var open = document.body.classList.toggle('nav-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }});
+  }}
+  if (mask) mask.addEventListener('click', closeNav);
+  document.querySelectorAll('.side a').forEach(function (a) {{ a.addEventListener('click', closeNav); }});
+  document.addEventListener('keydown', function (e) {{ if (e.key === 'Escape') closeNav(); }});
+}})();
 </script>
 </body>
 </html>
@@ -417,16 +440,60 @@ a:hover { text-decoration: underline; }
 .pager-link.next { background: var(--brand-soft); border-color: #cfe0ff; }
 .footer { border-top: 1px solid var(--line); padding: 18px 36px; font-size: 12px; color: var(--muted);
   display: flex; justify-content: space-between; gap: 12px; background: var(--bg); }
+.mobile-bar, .nav-mask { display: none; }
 @media (max-width: 960px) {
+  .mobile-bar { display: flex; position: sticky; top: 0; z-index: 30; align-items: center; gap: 10px;
+    height: 50px; padding: 0 12px; background: var(--brand); color: #fff; }
+  .nav-toggle { appearance: none; border: 0; background: rgba(255,255,255,.18); color: #fff;
+    border-radius: 7px; padding: 7px 11px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .nav-toggle:active { background: rgba(255,255,255,.3); }
+  .mobile-brand { flex: 1; min-width: 0; color: #fff; font-size: 14px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-brand:hover { text-decoration: none; }
+  .mobile-pdf { flex: 0 0 auto; color: #fff; font-size: 12.5px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.55); border-radius: 7px; padding: 5px 9px; }
+  .mobile-pdf:hover { text-decoration: none; }
+  .nav-mask { display: none; position: fixed; inset: 0; z-index: 38; background: rgba(15, 23, 42, .45); }
+  body.nav-open .nav-mask { display: block; }
   .layout { flex-direction: column; }
-  .side { position: static; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .side-links { max-height: 220px; overflow-y: auto; }
-  .markdown-body { padding: 24px 20px; }
-  .topbar { padding: 10px 18px; }
+  .side { position: fixed; z-index: 40; top: 0; left: 0; bottom: 0; width: min(84vw, 300px);
+    height: 100vh; border-right: 1px solid var(--line); border-bottom: 0;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-102%); transition: transform .22s ease; box-shadow: 4px 0 24px rgba(0, 0, 0, .12); }
+  body.nav-open .side { transform: translateX(0); }
+  .side-links { max-height: none; overflow-y: auto; padding-bottom: 10px; }
+  .side-pdf { margin-top: 10px; }
+  .topbar { display: none; }
+  .markdown-body { padding: 20px 16px 32px; }
+  .footer { padding: 16px; flex-direction: column; gap: 6px; }
 }
 @media (max-width: 720px) {
-  .hero { flex-direction: column; align-items: flex-start; }
-  .hero-qr { align-self: flex-end; }
+  .hero { flex-direction: column; align-items: stretch; padding: 22px 18px; margin-bottom: 22px;
+    gap: 18px; border-radius: 12px; }
+  .hero-tag { font-size: 11px; }
+  .hero h1 { font-size: 23px; line-height: 1.35; margin: 8px 0 6px; }
+  .hero p { font-size: 13.5px; margin-bottom: 16px; }
+  .hero-actions { flex-direction: column; gap: 8px; }
+  .hero-btn { display: block; text-align: center; padding: 10px 14px; font-size: 14px; }
+  .hero-meta { margin-top: 14px; font-size: 12px; line-height: 1.65; }
+  .hero-updated { margin-top: 4px; font-size: 12px; }
+  .hero-qr { align-self: flex-end; width: 130px; padding: 7px 7px 6px; }
+  .hero-qr img { width: 104px; height: 104px; }
+  .hero-qr div { font-size: 10px; white-space: normal; }
+  .markdown-body h1 { font-size: 22px; margin: 26px 0 14px; }
+  .markdown-body h2 { font-size: 18px; margin: 26px 0 12px; }
+  .markdown-body h3 { font-size: 16px; }
+  .markdown-body p, .markdown-body li { overflow-wrap: anywhere; }
+  .markdown-body p img { max-width: 180px; height: auto; }
+  .markdown-body table { -webkit-overflow-scrolling: touch; font-size: 12.5px; }
+  .markdown-body th, .markdown-body td { padding: 6px 10px; min-width: 88px; }
+  .mermaid { padding: 10px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mermaid svg { min-width: 460px; max-width: none; }
+  .mermaid::after { content: "左右滑动查看完整图"; display: block; font-size: 11px;
+    color: var(--muted); text-align: center; margin-top: 4px; }
+  .book-figure figcaption { font-size: 12px; }
+  .pager { flex-direction: column; gap: 10px; }
+  .pager-link { text-align: center; }
 }
 """
     with open(os.path.join(ASSET_DIR, "style.css"), "w", encoding="utf-8") as f:
