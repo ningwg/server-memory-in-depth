@@ -477,7 +477,7 @@ a:hover { text-decoration: underline; }
   .hero-btn { display: block; text-align: center; padding: 10px 14px; font-size: 14px; }
   .hero-meta { margin-top: 14px; font-size: 12px; line-height: 1.65; }
   .hero-updated { margin-top: 4px; font-size: 12px; }
-  .hero-qr { align-self: flex-end; width: 130px; padding: 7px 7px 6px; }
+  .hero-qr { align-self: center; margin: 0 auto; width: 130px; padding: 7px 7px 6px; }
   .hero-qr img { width: 104px; height: 104px; }
   .hero-qr div { font-size: 10px; white-space: normal; }
   .markdown-body h1 { font-size: 22px; margin: 26px 0 14px; }
