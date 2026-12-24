@@ -358,7 +358,7 @@ def build_css():
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 15px; line-height: 1.8; }
+  font-size: 16px; line-height: 1.75; }
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .layout { display: flex; min-height: 100vh; }
@@ -387,7 +387,7 @@ a:hover { text-decoration: underline; }
 .btn-pdf { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 .btn-gh { background: var(--bg); color: var(--ink); }
 .btn-pdf:hover, .btn-gh:hover { text-decoration: none; opacity: .9; }
-.markdown-body { max-width: 900px; margin: 0 auto; padding: 36px 44px 48px; background: var(--bg);
+.markdown-body { max-width: 760px; margin: 0 auto; padding: 36px 44px 48px; background: var(--bg);
   flex: 1; width: 100%; }
 .markdown-body > :first-child { margin-top: 0; }
 .hero { background: linear-gradient(135deg, #0d3b8e, #1f6feb); color: #fff; border-radius: 14px;
@@ -408,34 +408,34 @@ a:hover { text-decoration: underline; }
 .hero-btn:hover { text-decoration: none; opacity: .92; }
 .hero-meta { margin-top: 18px; font-size: 12.5px; opacity: .8; }
 .hero-updated { margin-top: 6px; font-size: 12.5px; opacity: .75; }
-.markdown-body h1 { font-size: 26px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin: 32px 0 18px; line-height: 1.4; }
-.markdown-body h2 { font-size: 21px; margin: 34px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.4; }
-.markdown-body h3 { font-size: 17px; margin: 26px 0 10px; line-height: 1.45; }
-.markdown-body h4 { font-size: 15px; margin: 20px 0 8px; }
-.markdown-body p { margin: 0 0 14px; }
-.markdown-body ul, .markdown-body ol { padding-left: 24px; margin: 0 0 16px; }
-.markdown-body li { margin: 4px 0; }
-.markdown-body blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--brand);
+.markdown-body h1 { font-size: 28px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin: 34px 0 20px; line-height: 1.4; }
+.markdown-body h2 { font-size: 23px; margin: 36px 0 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.markdown-body h3 { font-size: 19px; margin: 28px 0 12px; line-height: 1.45; }
+.markdown-body h4 { font-size: 16.5px; margin: 22px 0 8px; }
+.markdown-body p { margin: 0 0 16px; }
+.markdown-body ul, .markdown-body ol { padding-left: 26px; margin: 0 0 18px; }
+.markdown-body li { margin: 5px 0; }
+.markdown-body blockquote { margin: 18px 0; padding: 10px 18px; border-left: 3px solid var(--brand);
   background: var(--brand-soft); color: #33435c; border-radius: 0 6px 6px 0; }
 .markdown-body blockquote p:last-child { margin-bottom: 0; }
 .markdown-body code { background: var(--code-bg); padding: 2px 5px; border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; }
 .markdown-body pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
-  padding: 14px 16px; overflow-x: auto; line-height: 1.6; }
-.markdown-body pre code { background: none; padding: 0; font-size: 12.5px; }
-.markdown-body table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: 13.5px; display: block; overflow-x: auto; }
-.markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  padding: 14px 16px; overflow-x: auto; line-height: 1.65; }
+.markdown-body pre code { background: none; padding: 0; font-size: 13.5px; }
+.markdown-body table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14.5px; display: block; overflow-x: auto; }
+.markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 9px 13px; text-align: left; }
 .markdown-body th { background: var(--surface); font-weight: 600; }
-.markdown-body hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
-.mermaid { margin: 20px 0; text-align: center; background: var(--bg); border: 1px solid var(--line);
+.markdown-body hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0; }
+.mermaid { margin: 22px 0; text-align: center; background: var(--bg); border: 1px solid var(--line);
   border-radius: 8px; padding: 14px; overflow-x: auto; }
 .mermaid svg { max-width: 100%; height: auto; }
-.book-figure { margin: 20px 0; text-align: center; }
+.book-figure { margin: 22px 0; text-align: center; }
 .book-figure img { max-width: 100%; height: auto; border: 1px solid var(--line);
   border-radius: 8px; display: block; margin: 0 auto; }
-.book-figure figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.book-figure figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px;
-  padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  padding-top: 18px; border-top: 1px solid var(--line); font-size: 14.5px; }
 .pager-link { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .pager-link.next { background: var(--brand-soft); border-color: #cfe0ff; }
 .footer { border-top: 1px solid var(--line); padding: 18px 36px; font-size: 12px; color: var(--muted);
@@ -480,18 +480,19 @@ a:hover { text-decoration: underline; }
   .hero-qr { align-self: center; margin: 0 auto; width: 130px; padding: 7px 7px 6px; }
   .hero-qr img { width: 104px; height: 104px; }
   .hero-qr div { font-size: 10px; white-space: normal; }
-  .markdown-body h1 { font-size: 22px; margin: 26px 0 14px; }
-  .markdown-body h2 { font-size: 18px; margin: 26px 0 12px; }
-  .markdown-body h3 { font-size: 16px; }
+  .markdown-body h1 { font-size: 23px; margin: 26px 0 14px; }
+  .markdown-body h2 { font-size: 19px; margin: 26px 0 12px; }
+  .markdown-body h3 { font-size: 17px; }
+  .markdown-body h4 { font-size: 16px; }
   .markdown-body p, .markdown-body li { overflow-wrap: anywhere; }
   .markdown-body p img { max-width: 180px; height: auto; }
-  .markdown-body table { -webkit-overflow-scrolling: touch; font-size: 12.5px; }
-  .markdown-body th, .markdown-body td { padding: 6px 10px; min-width: 88px; }
+  .markdown-body table { -webkit-overflow-scrolling: touch; font-size: 13.5px; }
+  .markdown-body th, .markdown-body td { padding: 7px 10px; min-width: 88px; }
   .mermaid { padding: 10px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .mermaid svg { min-width: 460px; max-width: none; }
   .mermaid::after { content: "左右滑动查看完整图"; display: block; font-size: 11px;
     color: var(--muted); text-align: center; margin-top: 4px; }
-  .book-figure figcaption { font-size: 12px; }
+  .book-figure figcaption { font-size: 13px; }
   .pager { flex-direction: column; gap: 10px; }
   .pager-link { text-align: center; }
 }
@@ -499,52 +500,52 @@ a:hover { text-decoration: underline; }
     with open(os.path.join(ASSET_DIR, "style.css"), "w", encoding="utf-8") as f:
         f.write(style)
 
-    printer = """/* 全书 PDF 打印样式 */
-@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+    printer = """/* 全书 PDF 打印样式 · 正文小四 12pt / 1.7 倍行距，版心 166mm（每行约 38 字） */
+@page { size: A4; margin: 20mm 22mm 22mm 22mm; }
 * { box-sizing: border-box; }
-body { margin: 0; color: #1f2329; font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
-  font-size: 10.5pt; line-height: 1.75; }
+body { margin: 0; color: #1f2329; font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 12pt; line-height: 1.7; }
 a { color: #1f6feb; text-decoration: none; }
 .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; page-break-after: always; }
-.cover-kicker { font-size: 11pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 26px; }
-.cover h1 { font-size: 32pt; margin: 0 0 16px; font-weight: 600; }
-.cover-sub { font-size: 14pt; color: #4b5563; margin-bottom: 30px; }
+.cover-kicker { font-size: 12pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 26px; }
+.cover h1 { font-size: 34pt; margin: 0 0 16px; font-weight: 600; }
+.cover-sub { font-size: 15.5pt; color: #4b5563; margin-bottom: 30px; }
 .cover-line { width: 70mm; height: 3px; background: #1f6feb; margin-bottom: 26px; }
-.cover-note { font-size: 10.5pt; color: #646a73; margin-bottom: 60px; }
-.cover-meta { font-size: 10pt; color: #646a73; line-height: 2; }
+.cover-note { font-size: 11.5pt; color: #646a73; margin-bottom: 60px; }
+.cover-meta { font-size: 11pt; color: #646a73; line-height: 2; }
 .ptoc { page-break-after: always; }
-.ptoc h2 { font-size: 18pt; text-align: center; border: 0; margin: 0 0 18px; }
-.ptoc-intro { font-size: 9.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 14px; margin-bottom: 18px; }
-.ptoc-group { font-size: 11pt; font-weight: 600; color: #1f6feb; margin: 16px 0 6px; }
-.ptoc-item { display: flex; align-items: baseline; font-size: 10pt; padding: 3px 0; }
+.ptoc h2 { font-size: 20pt; text-align: center; border: 0; margin: 0 0 20px; }
+.ptoc-intro { font-size: 10.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 14px; margin-bottom: 18px; }
+.ptoc-group { font-size: 12.5pt; font-weight: 600; color: #1f6feb; margin: 16px 0 6px; }
+.ptoc-item { display: flex; align-items: baseline; font-size: 11pt; padding: 4px 0; }
 .ptoc-item .dots { flex: 1; border-bottom: 1px dotted #c9cdd4; margin: 0 8px; }
 .print-chapter { page-break-before: always; }
-h1 { font-size: 19pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 18px; line-height: 1.4; }
-h2 { font-size: 14pt; border-bottom: 1px solid #e5e6eb; padding-bottom: 5px; margin: 22px 0 10px;
+h1 { font-size: 22pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
+h2 { font-size: 16pt; border-bottom: 1px solid #e5e6eb; padding-bottom: 6px; margin: 24px 0 12px;
   page-break-after: avoid; }
-h3 { font-size: 12pt; margin: 16px 0 8px; page-break-after: avoid; }
-h4 { font-size: 11pt; margin: 12px 0 6px; page-break-after: avoid; }
-p { margin: 0 0 9px; }
-ul, ol { padding-left: 20px; margin: 0 0 10px; }
-li { margin: 3px 0; }
-blockquote { margin: 12px 0; padding: 6px 12px; border-left: 3px solid #1f6feb;
+h3 { font-size: 13.5pt; margin: 18px 0 8px; page-break-after: avoid; }
+h4 { font-size: 12pt; font-weight: 600; margin: 14px 0 6px; page-break-after: avoid; }
+p { margin: 0 0 10px; }
+ul, ol { padding-left: 22px; margin: 0 0 12px; }
+li { margin: 4px 0; }
+blockquote { margin: 14px 0; padding: 8px 14px; border-left: 3px solid #1f6feb;
   background: #f2f6fd; color: #33435c; }
 blockquote p:last-child { margin-bottom: 0; }
-code { background: #f5f6f8; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
-pre { background: #f5f6f8; border: 1px solid #e5e6eb; border-radius: 6px; padding: 10px 12px;
+code { background: #f5f6f8; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 10pt; }
+pre { background: #f5f6f8; border: 1px solid #e5e6eb; border-radius: 6px; padding: 12px 14px;
   overflow-x: auto; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
-pre code { background: none; padding: 0; font-size: 8.5pt; }
-table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 9pt; page-break-inside: avoid; }
-th, td { border: 1px solid #d9dce1; padding: 5px 8px; text-align: left; }
+pre code { background: none; padding: 0; font-size: 9.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 10pt; page-break-inside: avoid; }
+th, td { border: 1px solid #d9dce1; padding: 6px 9px; text-align: left; }
 th { background: #f2f4f7; font-weight: 600; }
-hr { border: 0; border-top: 1px solid #e5e6eb; margin: 18px 0; }
-.mermaid { margin: 12px 0; text-align: center; page-break-inside: avoid; }
+hr { border: 0; border-top: 1px solid #e5e6eb; margin: 20px 0; }
+.mermaid { margin: 14px 0; text-align: center; page-break-inside: avoid; }
 .mermaid svg { max-width: 100%; height: auto; }
-.book-figure { margin: 14px 0; text-align: center; page-break-inside: avoid; }
-.book-figure img { max-width: 82%; height: auto; border: 1px solid #d9dce1;
+.book-figure { margin: 16px 0; text-align: center; page-break-inside: avoid; }
+.book-figure img { max-width: 86%; height: auto; border: 1px solid #d9dce1;
   border-radius: 4px; display: block; margin: 0 auto; }
-.book-figure figcaption { margin-top: 6px; font-size: 8.5pt; color: #646a73; line-height: 1.5; }
+.book-figure figcaption { margin-top: 7px; font-size: 9.5pt; color: #646a73; line-height: 1.55; }
 """
     with open(os.path.join(ASSET_DIR, "print.css"), "w", encoding="utf-8") as f:
         f.write(printer)
