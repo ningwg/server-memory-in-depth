@@ -1,10 +1,14 @@
 /* 全书 PDF 打印样式 · 正文小四 12pt / 1.7 倍行距，版心 166mm（每行约 38 字） */
-@page { size: A4; margin: 20mm 22mm 22mm 22mm; }
+@page { size: A4; margin: 20mm 22mm 22mm 22mm;
+  @bottom-center { content: counter(page); font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 9.5pt; color: #646a73; }
+}
+@page cover { @bottom-center { content: none; } }
 * { box-sizing: border-box; }
 body { margin: 0; color: #1f2329; font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
   font-size: 12pt; line-height: 1.7; }
 a { color: #1f6feb; text-decoration: none; }
-.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center;
+.cover { page: cover; height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; page-break-after: always; }
 .cover-kicker { font-size: 12pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 26px; }
 .cover h1 { font-size: 34pt; margin: 0 0 16px; font-weight: 600; }
