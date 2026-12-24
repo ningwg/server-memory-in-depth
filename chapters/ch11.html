@@ -7,6 +7,12 @@
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<div class="mobile-bar">
+  <button class="nav-toggle" type="button" aria-label="打开章节目录" aria-expanded="false"><span aria-hidden="true">☰</span> 目录</button>
+  <a class="mobile-brand" href="../index.html">深入浅出服务器内存条</a>
+  <a class="mobile-pdf" href="../pdf/server-memory-in-depth.pdf" download>PDF</a>
+</div>
+<div class="nav-mask" aria-hidden="true"></div>
 <div class="layout">
 <nav class="side" aria-label="章节导航">
 <a class="side-brand" href="../index.html"><span class="brand-mark">记</span><span>深入浅出服务器内存条</span></a>
@@ -343,6 +349,23 @@ if (window.mermaid) {
   mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
     flowchart: { htmlLabels: true, useMaxWidth: true } });
 }
+(function () {
+  var btn = document.querySelector('.nav-toggle');
+  var mask = document.querySelector('.nav-mask');
+  function closeNav() {
+    document.body.classList.remove('nav-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var open = document.body.classList.toggle('nav-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  if (mask) mask.addEventListener('click', closeNav);
+  document.querySelectorAll('.side a').forEach(function (a) { a.addEventListener('click', closeNav); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
+})();
 </script>
 </body>
 </html>
