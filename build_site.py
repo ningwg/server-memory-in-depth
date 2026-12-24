@@ -127,6 +127,16 @@ def read_md(name):
         return f.read()
 
 
+def readme_section(title):
+    """从 README.md 提取指定二级标题下的正文，供 PDF 前言复用，避免两处维护。"""
+    text = read_md("README.md")
+    m = re.search(
+        r"^## " + re.escape(title) + r"\s*\n(.*?)(?=^---\s*$|^## |\Z)",
+        text, re.M | re.S,
+    )
+    return m.group(1).strip() if m else ""
+
+
 def render_md(text, in_chapters=False, asset_prefix=""):
     def repl(m):
         target = MD_TO_HTML.get(m.group(1), m.group(1) + ".html")
@@ -302,15 +312,25 @@ def build_site():
             f.write(page_html(title, body + prev_next(sid), sid))
         print_html_parts.append(f'<section class="print-chapter" id="{sid}">{render_md(raw)}</section>')
 
-    # 打印版：封面 + 目录 + 全部章节
-    toc_items = []
+    # 打印版：封面 + 目录 + 前言（与 README 同步）+ 全部章节
+    toc_items = [
+        '<div class="ptoc-group">前言</div>',
+        '<div class="ptoc-item"><span>为什么写这本书</span><span class="dots"></span><span>序</span></div>',
+        '<div class="ptoc-item"><span>如何支持作者</span><span class="dots"></span><span>序</span></div>',
+    ]
     for gname, items in GROUPS:
         toc_items.append(f'<div class="ptoc-group">{html.escape(gname)}</div>')
         for sid, title, _ in items:
             toc_items.append(f'<div class="ptoc-item"><span>{html.escape(title)}</span><span class="dots"></span><span>{sid.upper()}</span></div>')
 
+    preface = "".join(
+        f'<section class="print-preface-block"><h1>{html.escape(t)}</h1>'
+        f'{render_md(readme_section(t))}</section>'
+        for t in ("为什么写这本书", "如何支持作者")
+    )
+
     cover = """<div class="cover">
-  <div class="cover-kicker">公众号「存储观察员」连载 · 开源技术书</div>
+  <div class="cover-kicker">公众号「存储观察员」连载 · 书稿修订中</div>
   <h1>深入浅出服务器内存条</h1>
   <div class="cover-sub">从 DRAM 颗粒到数据中心：原理、架构、选型与实战</div>
   <div class="cover-line"></div>
@@ -321,6 +341,9 @@ def build_site():
   <h2>目　录</h2>
   <div class="ptoc-intro">本书在公众号「存储观察员」以连载形式发表，现汇编为 PDF 便于离线阅读与打印。图表使用 Mermaid 绘制，GitHub 仓库中可查看可编辑源文件。</div>
   """ + "\n".join(toc_items) + """
+</div>
+<div class="print-preface">
+  """ + preface + """
 </div>
 """
     print_doc = f"""<!DOCTYPE html>
@@ -515,10 +538,10 @@ a { color: #1f6feb; text-decoration: none; }
 .cover-note { font-size: 11.5pt; color: #646a73; margin-bottom: 60px; }
 .cover-meta { font-size: 11pt; color: #646a73; line-height: 2; }
 .ptoc { page-break-after: always; }
-.ptoc h2 { font-size: 20pt; text-align: center; border: 0; margin: 0 0 20px; }
-.ptoc-intro { font-size: 10.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 14px; margin-bottom: 18px; }
-.ptoc-group { font-size: 12.5pt; font-weight: 600; color: #1f6feb; margin: 16px 0 6px; }
-.ptoc-item { display: flex; align-items: baseline; font-size: 11pt; padding: 4px 0; }
+.ptoc h2 { font-size: 20pt; text-align: center; border: 0; margin: 0 0 14px; }
+.ptoc-intro { font-size: 10.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 10px; margin-bottom: 12px; }
+.ptoc-group { font-size: 12pt; font-weight: 600; color: #1f6feb; margin: 11px 0 4px; }
+.ptoc-item { display: flex; align-items: baseline; font-size: 10.5pt; padding: 2.5px 0; }
 .ptoc-item .dots { flex: 1; border-bottom: 1px dotted #c9cdd4; margin: 0 8px; }
 .print-chapter { page-break-before: always; }
 h1 { font-size: 22pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
@@ -546,6 +569,15 @@ hr { border: 0; border-top: 1px solid #e5e6eb; margin: 20px 0; }
 .book-figure img { max-width: 86%; height: auto; border: 1px solid #d9dce1;
   border-radius: 4px; display: block; margin: 0 auto; }
 .book-figure figcaption { margin-top: 7px; font-size: 9.5pt; color: #646a73; line-height: 1.55; }
+.print-preface { page-break-before: always; }
+.print-preface-block { page-break-inside: avoid; }
+.print-preface-block + .print-preface-block { margin-top: 14px; }
+.print-preface h1 { font-size: 18pt; margin: 0 0 10px; }
+.print-preface p { margin: 0 0 8px; }
+.print-preface th, .print-preface td { padding: 4px 8px; }
+.print-preface p img { display: block; max-width: 28mm; height: auto; margin: 8px auto 4px;
+  border: 1px solid #d9dce1; border-radius: 4px; }
+.print-preface p:has(img) + p { text-align: center; font-size: 10.5pt; color: #646a73; margin-top: 0; }
 """
     with open(os.path.join(ASSET_DIR, "print.css"), "w", encoding="utf-8") as f:
         f.write(printer)
