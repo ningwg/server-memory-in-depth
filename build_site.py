@@ -94,7 +94,7 @@ def book_stats():
     mermaid = sum(len(re.findall(r"^```mermaid", t, re.M)) for _, _, t in texts)
     return {
         "chapters": chapters,
-        "chars_wan": f"{chars / 10000:.1f}",
+        "chars_wan": f"{round(chars / 10000)}",
         "mermaid": mermaid,
         "pdf_pages": PDF_PAGES or 0,
     }
@@ -107,8 +107,8 @@ def sync_readme_stats(stats):
     status = (
         f"**当前状态**：全书初版尚未完成，补充修订中。"
         f"目前共{stats['chapters']} 章 + 附录 A～E，"
-        f"约 {stats['chars_wan']} 万字符、{stats['mermaid']} 张 Mermaid 图，"
-        f"PDF电子书{stats['pdf_pages']}页。"
+        f"约{stats['chars_wan']}万字符、{stats['mermaid']} 张 Mermaid 图，"
+        f"PDF{stats['pdf_pages']}页。"
     )
     s2 = re.sub(r"^\*\*当前状态\*\*：.*$", status, s, count=1, flags=re.M)
     if stats["pdf_pages"]:
@@ -183,10 +183,11 @@ def sidebar(active_sid, root_prefix=""):
     return "\n".join(parts)
 
 
-def page_html(title, body, active_sid, depth=1):
+def page_html(title, body, active_sid, depth=1, hero_html=""):
     root_prefix = "../" if depth == 1 else ""
     nav = sidebar(active_sid, root_prefix)
     prefix = root_prefix
+    hero_block = f'<div class="hero-shell">\n{hero_html}\n</div>\n' if hero_html else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -212,7 +213,7 @@ def page_html(title, body, active_sid, depth=1):
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
-<article class="markdown-body">
+{hero_block}<article class="markdown-body">
 {body}
 </article>
 <footer class="footer">
@@ -285,7 +286,7 @@ def build_site():
       <a class="hero-btn" href="{PDF_REL}" download>一键下载全书 PDF{PDF_PAGES_LABEL}</a>
       <a class="hero-btn ghost" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">查看 GitHub 仓库</a>
     </div>
-    <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约 {stats['chars_wan']} 万字符 · {stats['mermaid']} 张原理图 · PDF电子书{stats['pdf_pages']}页 · 可离线阅读</div>
+    <div class="hero-meta">{stats['chapters']} 章 + 附录 A～E · 约{stats['chars_wan']}万字符 · {stats['mermaid']} 张原理图 · PDF{stats['pdf_pages']}页 · 可离线阅读</div>
     <div class="hero-updated">最新更新时间：{last_updated()}</div>
   </div>
   <div class="hero-qr">
@@ -295,7 +296,7 @@ def build_site():
 </div>
 """
     with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page_html("深入浅出服务器内存条", hero + readme_body, "index", depth=0))
+        f.write(page_html("深入浅出服务器内存条", readme_body, "index", depth=0, hero_html=hero))
 
     # 目录页与节级大纲
     for sid, title, fname in EXTRA_PAGES:
@@ -413,8 +414,10 @@ a:hover { text-decoration: underline; }
 .markdown-body { max-width: 760px; margin: 0 auto; padding: 36px 44px 48px; background: var(--bg);
   flex: 1; width: 100%; }
 .markdown-body > :first-child { margin-top: 0; }
+.hero-shell { max-width: 1020px; margin: 0 auto; padding: 30px 44px 0; }
+.hero-shell + .markdown-body { padding-top: 24px; }
 .hero { background: linear-gradient(135deg, #0d3b8e, #1f6feb); color: #fff; border-radius: 14px;
-  padding: 34px 36px; margin-bottom: 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  padding: 34px 36px; margin-bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .hero-main { flex: 1; min-width: 0; }
 .hero-qr { flex: 0 0 auto; width: 146px; background: #fff; border-radius: 10px; padding: 8px 8px 7px;
   text-align: center; color: #33435c; box-shadow: 0 4px 14px rgba(0, 0, 0, .14); }
@@ -423,9 +426,9 @@ a:hover { text-decoration: underline; }
 .hero-tag { font-size: 12px; opacity: .85; letter-spacing: .06em; }
 .hero h1 { color: #fff; font-size: 30px; margin: 10px 0 6px; border: 0; padding: 0; }
 .hero p { opacity: .92; margin: 0 0 20px; font-size: 15px; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.hero-btn { padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.45);
-  color: #fff; font-size: 14px; font-weight: 500; }
+.hero-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+.hero-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.45);
+  color: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .hero-btn.primary { background: #fff; color: #0d3b8e; border-color: #fff; font-weight: 600; }
 .hero-btn.ghost { background: rgba(255,255,255,.1); }
 .hero-btn:hover { text-decoration: none; opacity: .92; }
@@ -464,7 +467,22 @@ a:hover { text-decoration: underline; }
 .footer { border-top: 1px solid var(--line); padding: 18px 36px; font-size: 12px; color: var(--muted);
   display: flex; justify-content: space-between; gap: 12px; background: var(--bg); }
 .mobile-bar, .nav-mask { display: none; }
+@media (min-width: 961px) and (max-width: 1240px) {
+  .hero-shell { padding: 26px 24px 0; }
+  .hero { padding: 26px 24px; gap: 16px; }
+  .hero-qr { width: 128px; padding: 6px; }
+  .hero-qr img { width: 102px; height: 102px; }
+  .hero-actions { gap: 6px; }
+  .hero-btn { padding: 8px 10px; font-size: 12.5px; }
+}
 @media (max-width: 960px) {
+  .hero-shell { padding: 20px 16px 0; }
+  .hero-shell + .markdown-body { padding-top: 18px; }
+  .hero { padding: 24px 22px; gap: 16px; }
+  .hero-qr { width: 128px; padding: 6px; }
+  .hero-qr img { width: 102px; height: 102px; }
+  .hero-actions { gap: 6px; }
+  .hero-btn { padding: 7px 9px; font-size: 12px; }
   .mobile-bar { display: flex; position: sticky; top: 0; z-index: 30; align-items: center; gap: 10px;
     height: 50px; padding: 0 12px; background: var(--brand); color: #fff; }
   .nav-toggle { appearance: none; border: 0; background: rgba(255,255,255,.18); color: #fff;
@@ -491,7 +509,7 @@ a:hover { text-decoration: underline; }
   .footer { padding: 16px; flex-direction: column; gap: 6px; }
 }
 @media (max-width: 720px) {
-  .hero { flex-direction: column; align-items: stretch; padding: 22px 18px; margin-bottom: 22px;
+  .hero { flex-direction: column; align-items: stretch; padding: 22px 18px; margin-bottom: 0;
     gap: 18px; border-radius: 12px; }
   .hero-tag { font-size: 11px; }
   .hero h1 { font-size: 23px; line-height: 1.35; margin: 8px 0 6px; }
