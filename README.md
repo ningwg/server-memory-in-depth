@@ -2,11 +2,11 @@
 
 > 从 DRAM 颗粒到数据中心：原理、架构、选型与实战
 
-**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（158 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
+**在线阅读**：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　**一键下载 PDF**：[点击下载全书 PDF（160 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)（[仓库内文件](pdf/server-memory-in-depth.pdf)）
 
 本书为服务器内存条的入门读物，面向数据中心工程师，硬件工程师，服务器内存条贸易商等读者。以"引子 → 原理 → 案例 → 小结"的节奏，把一条 DIMM 背后的颗粒、接口芯片、信号完整性、ECC/RAS、NUMA、HBM 与 CXL 讲清楚，并落到选型、测试、排障与真实工程案例上。
 
-**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约14万字符、37 张 Mermaid 图，PDF158页。
+**当前状态**：全书初版尚未完成，补充修订中。目前共14 章 + 附录 A～E，约14万字符、37 张 Mermaid 图，PDF160页。
 
 ---
 
@@ -14,7 +14,7 @@
 
 本人在了解服务器内存条的过程中，查找搜集资料，会发布于公众号存储观察员。这些公众号资料发布没有特定的计划，选题相对独立，每篇往往只讲一个小的主题，相对零散。发布的内容多了之后，我希望把这些资料整理成内容相对完备的资料，作为了解服务器内存条的入门资料。
 
-"买条内存插上"是桌面电脑的经验，到了服务器却完全不够用：同样是 DDR5，为什么要分 UDIMM / RDIMM / LRDIMM / MRDIMM？为什么 On-Die ECC 不能替代系统级 ECC？为什么 12 通道插满 6 TB 内存，CPU 仍可能等数据？大模型推理里 KV Cache 装不下时，内存、HBM 与 CXL 又该如何分工？
+服务器就是大尺寸的桌面电脑吗？同样是 DDR5，为什么要分 UDIMM / RDIMM / LRDIMM / MRDIMM？为什么 On-Die ECC 不能替代系统级 ECC？为什么 12 通道插满 6 TB 内存，CPU 仍可能等数据？大模型推理里 KV Cache 装不下时，内存、HBM 与 CXL 又该如何分工？
 
 这些问题散落在 JEDEC 规范、芯片手册、厂商白皮书和运维手册里。本书试图把它们串成一条从底层物理到上层架构的完整线索，既讲清"为什么这样设计"，也给出"现场怎么选、怎么测、怎么修"。
 
