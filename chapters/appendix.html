@@ -364,9 +364,24 @@
 <td>周期性读校验并回写纠正单比特错</td>
 </tr>
 <tr>
-<td>Page Retire</td>
-<td>页面隔离</td>
-<td>内核停用反复出错的物理页</td>
+<td>Page Retire / Page Offline</td>
+<td>页面隔离 / 页面离线</td>
+<td>内核停用反复出错的物理页；预测性多页离线会一并隔离共享故障电路的页</td>
+</tr>
+<tr>
+<td>PFA</td>
+<td>Predictive Failure Analysis</td>
+<td>预测性故障分析，按错误趋势与物理位置提前预警</td>
+</tr>
+<tr>
+<td>MRT</td>
+<td>Memory Resilience Technology</td>
+<td>英特尔内存韧性技术，用细粒度遥测与健康评分预测内存故障</td>
+</tr>
+<tr>
+<td>带内 / 带外</td>
+<td>In-band / Out-of-band</td>
+<td>带内经 OS（EDAC/rasdaemon）上报；带外经 BIOS/BMC SEL 上报，不依赖 OS 存活</td>
 </tr>
 <tr>
 <td>RAS</td>
@@ -631,7 +646,8 @@
 <p><strong>现场研究与市场资料</strong>
 - B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009）
 - TrendForce 集邦咨询 / DRAMeXchange、CFM 闪存市场：合约价、现货价与季度营收份额
-- 公众号「存储观察员」《现货跌破合约价：服务器 DRAM 的"两张价格表"是怎么各走各的》《国产 DRAM 颗粒进服务器：从"造得出"到"验得过"，卡在哪一步》</p>
+- Intel &amp; Samsung, "Improving Memory Reliability at Data Centers"（联合白皮书：行故障跨页、多页离线与 UE 拦截估算）
+- 公众号「存储观察员」《现货跌破合约价：服务器 DRAM 的"两张价格表"是怎么各走各的》《国产 DRAM 颗粒进服务器：从"造得出"到"验得过"，卡在哪一步》《纠错之后还有一步：服务器内存怎么把一条 CE 变成"提前换页、提前换条"》</p>
 <p><strong>开源工具与文档</strong>
 - Linux 内核 EDAC 框架文档：https://www.kernel.org/doc/html/latest/driver-api/edac.html
 - rasdaemon、edac-util、mcelog 项目文档

@@ -454,25 +454,93 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 </table>
 <p><strong>为什么不等到 UE 再修？</strong> 同一 Rank 的 CE 短期快速增加，意味着第一个比特已经坏了、第二个比特正在路上。经验口径：偶发一两次可观察；24 小时内增至数十次或连续数日增长列入更换计划；出现 UE 则按事故立即隔离定位。</p>
 <hr>
-<h2 id="510">5.10 小结与思考题</h2>
+<h2 id="510-ce">5.10 从一条 CE 到提前换页、提前换条：页离线、带内/带外与预测性维护</h2>
+<p>ECC 把单比特错误纠回来，并不等于事件结束。在数据中心里，真正决定停机风险的，是这条错误之后有没有被记下来、定位到故障电路，并在它升级成 UE 之前把高风险页面或整条内存挪开。Intel 与三星联合白皮书提到，在某全球云服务商的统计中，约一半由硬件触发的服务器停机与内存故障有关；这是单一运营商场景下的口径，不宜直接外推到所有机房，但足以说明"纠错之后还有一步"的价值。</p>
+<h3 id="_5">为什么按页隔离会漏：行故障会跨页</h3>
+<p>传统页面离线（Page Offline / Page Retire）按"某一页在 24 小时内报了多少次 CE"触发（见 5.6 节）。问题在于，<strong>故障电路和操作系统页面并不是一一对应</strong>：OS 看到的是常见 4 KB 粒度的物理页，DRAM 内部则是行、列、存储体的地址结构。一次行故障（Row Fault）会影响共享同一行的许多页；只把报错次数最多的那一页隔离掉，同一个故障会从别的页继续冒出来，UE 风险并没有真正移走。列故障、Bank 故障同理。</p>
+<p>因此，有效的隔离需要把 OS 物理地址映射到 DRAM 的实际位置，结合故障位置与平台 ECC 实现，把共享同一故障电路的多个页一起离线。按 Intel &amp; Samsung 白皮书在特定 32 GB DIMM、4 KB 页配置下的估算，隔离一行故障涉及的容量通常只是数十到数百 KB 量级，随颗粒型号与配置变化——用极小的容量代价换回业务不中断，是这笔账成立的前提。</p>
+<p>三种离线策略在该配置下的估算对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>离线策略</th>
+<th>判定依据</th>
+<th>估计 UE 拦截</th>
+<th>每拦截 1 次 UE 的容量代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传统 OS 阈值</td>
+<td>单页 10 次 CE / 24 小时</td>
+<td>3%（精确 2.44%）</td>
+<td>70 MB</td>
+</tr>
+<tr>
+<td>降低阈值</td>
+<td>单页 2 次 CE / 24 小时</td>
+<td>19%（精确 18.70%）</td>
+<td>85 MB（精确 84 MB）</td>
+</tr>
+<tr>
+<td>预测性多页离线</td>
+<td>故障位置 + 健康评分</td>
+<td>49%（精确 48.78%）</td>
+<td>60 MB（精确 56 MB）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>口径提醒：白皮书正文图表给出取整值，结论页给出两位小数的精确估算，表中一并保留；两组数字来自同一测试配置，并非互相矛盾的两套结论。这些数值用于说明机制差异，不是通用基准，实际阈值与策略以所用平台固件、内核版本及厂商文档为准。另外，页面离线后 Patrol Scrub 仍可能在已离线位置上报 UE，这类 UE 已不会对系统造成实际危害。</p>
+</blockquote>
+<h3 id="ce">同一条 CE，带内与带外两条路径</h3>
+<p><strong>同一条 CE，操作系统和 BMC 看到的可能是两套账。</strong> 理解这一点，才能解释"OS 有报错但 BMC 没有"这类常见争议。</p>
+<div class="mermaid">flowchart TB
+    A["内存控制器检测到 CE"] --> B["带内：EDAC / rasdaemon"]
+    A --> C["带外：BIOS / BMC"]
+    B --> B1["记录事件与计数<br/>阈值触发 Page Offline<br/>UE 走 memory-failure 标毒"]
+    C --> C1["阈值与漏斗过滤<br/>SMI 收集 DIMM 位置<br/>写入 SEL 与运维告警"]
+    B1 --> D["预测性多页离线 / 计划换条"]
+    C1 --> D
+</div>
+<ul>
+<li><strong>带内路径走 OS</strong>：内存控制器把可纠正错误上报给内核，Linux 的 EDAC 驱动与 <code>rasdaemon</code> 记录事件与计数；达到阈值后把未使用的页在线隔离，正在使用的页等释放后再隔离。遇到不可纠正错误，内核的 <code>memory-failure</code> 流程先处理受影响进程，再把该页标记为 poisoned，避免继续分配。</li>
+<li><strong>带外路径走 BIOS/BMC</strong>：固件对 CE 做阈值与漏斗过滤，计数到线后触发 SMI，由 BIOS 收集出错的 DIMM 位置与错误类型写入 BMC 事件日志，并生成可追溯的运维告警。带外不依赖操作系统是否在运行，也是宕机复盘的第一手材料（见 11.3 节）。</li>
+</ul>
+<p>部分平台的状态寄存器被读取一次后即清空，OS 与 BMC 谁先读会影响另一侧日志的完整性；具体以所用平台的固件文档为准。</p>
+<h3 id="_6">从阈值到预测：三层处置的账</h3>
+<p>阈值法回答"已经错了多少次"，预测法回答"这条内存接下来有多可能坏"。以英特尔 Memory Resilience Technology（MRT，内存韧性技术）一类方案为例，它用细粒度遥测与多维模型给内存健康度打分，在故障真正升级前给出页面离线或 DIMM 更换建议；openEuler 等系统的 RAS 能力也覆盖了按页 CE 统计在线隔离、UE 后处理以及 <code>rasdaemon</code> 的故障预测与隔离，BMC 侧则承担带外的错误预测与修复。</p>
+<ul>
+<li>第一层：把反复报错的高风险页挪走，代价是少量可用容量，换回业务不中断。</li>
+<li>第二层：把健康评分下滑、CE 持续集中的 DIMM 列入计划性更换，而不是等宕机后抢修。</li>
+<li>第三层：把错误日志对应到槽位、批次与运行时长，用于判断是单条个体差异还是同批次问题。</li>
+</ul>
+<p><strong>ECC 是第一道防线，不是最后一道。</strong> 从一条 CE 被计数，到页面被隔离、整条内存被提前更换，才是服务器内存把"纠错能力"变成"可用性"的完整链路。这也与 5.2 节的现场数据互为补充：CE 对 UE 有强预警作用，但绝对概率仍低，预测性维护的目标是在"少误换"与"少宕机"之间找到平台与业务各自可接受的平衡点（第 11 章 11.8 节给出健康度评分的落地框架）。</p>
+<hr>
+<h2 id="511">5.11 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 软错误与硬错误都可能发生；CE 可纠但代表退化趋势，UE 是事故，必须定位处理。
 2. SECDED 用 8 bit 校验实现 64 bit 数据的"纠 1 检 2"，码距 4 决定它无法可靠处理 3 位及以上错误。
 3. 位切片 + 符号级纠错 + x4 颗粒，让整颗颗粒失效恰好落在一个可恢复的 4-bit 符号内，这就是 Chipkill / SDDC。
 4. On-Die ECC 与 Side-band ECC 分层叠加，前者解决颗粒内部良率与可靠性，不能替代后者。
 5. Patrol Scrub、Page Retire、Online Sparing / Mirroring 与 EDAC/rasdaemon，构成从纠错到预警的完整 RAS 闭环。
-6. 大规模现场数据显示约三分之一机器、8.2% DIMM 每年至少一次 CE，错误以硬错误为主且高度聚集；CE 是 UE 的强预警，但绝对概率仍低，换条策略要结合业务停机成本。</p>
+6. 大规模现场数据显示约三分之一机器、8.2% DIMM 每年至少一次 CE，错误以硬错误为主且高度聚集；CE 是 UE 的强预警，但绝对概率仍低，换条策略要结合业务停机成本。
+7. 行故障会跨 OS 物理页，按页阈值离线会漏检；结合 DRAM 故障位置、物理地址映射与健康评分做预测性多页离线，配合带内 EDAC 与带外 BMC 两条路径，才能把 CE 变成提前换页、提前换条。</p>
 <p><strong>思考题：</strong>
 1. 为什么 8 bit 校验刚好能纠一颗 x4 颗粒的失效，却救不了一颗 x8 颗粒？
 2. CE 计数长期稳定为 0，是否说明内存一定健康？巡检擦洗在这里扮演什么角色？
 3. 日志里 <code>rank/bg/ba/row/col</code> 集中在同一位置，与分散在多个 Bank，分别提示什么类型的故障？
 4. 为什么 7 bit 校验虽然"能纠 1 位"，却仍然必须再加 1 位总奇偶？
-5. 某条 DIMM 出现 CE 后，同月再出现 CE 的概率会提高上百倍，但下月出现 UE 的绝对概率只有约 1%。你会在什么条件下安排预防性换条？</p>
+5. 某条 DIMM 出现 CE 后，同月再出现 CE 的概率会提高上百倍，但下月出现 UE 的绝对概率只有约 1%。你会在什么条件下安排预防性换条？
+6. 为什么"单页 10 次 CE / 24 小时"的传统离线策略在白皮书估算中只拦截约 3% 的 UE，而预测性多页离线可达约 49%？容量代价反而更低说明了什么？</p>
 <hr>
-<h2 id="_5">本章主要参考资料</h2>
+<h2 id="_7">本章主要参考资料</h2>
 <ul>
 <li>JEDEC DDR5 ECC 与 On-Die ECC 相关规范</li>
 <li>Intel SDDC / ADDDC、AMD Chipkill 公开技术资料</li>
+<li>Intel &amp; Samsung, "Improving Memory Reliability at Data Centers"（联合白皮书：行故障跨页、多页离线策略与 UE 拦截估算）</li>
+<li>英特尔 Memory Resilience Technology 中文页：https://www.intel.cn/content/www/cn/zh/software/intel-memory-failure-prediction.html</li>
+<li>openEuler WayCa-Kunpeng《故障处理 - RAS 特性介绍》</li>
 <li>Linux 内核 EDAC 框架、rasdaemon、mcelog 文档与生产实践资料</li>
 <li>B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009，Google 服务器集群 2006—2008 年现场纠错日志分析）</li>
 </ul><div class="pager">
