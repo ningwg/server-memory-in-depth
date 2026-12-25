@@ -334,6 +334,7 @@ def build_site():
   <div class="cover-kicker">公众号「存储观察员」连载 · 书稿修订中</div>
   <h1>深入浅出服务器内存条</h1>
   <div class="cover-sub">从 DRAM 颗粒到数据中心：原理、架构、选型与实战</div>
+  <img class="cover-image" src="assets/ebook-cover.jpg" alt="手持服务器内存条">
   <div class="cover-line"></div>
   <div class="cover-note">从颗粒到系统，从原理到实战</div>
   <div class="cover-meta">全书 14 章 + 附录 A～E<br>公众号「存储观察员」连载汇编<br>https://github.com/ningwg/server-memory-in-depth</div>
@@ -553,10 +554,12 @@ body { margin: 0; color: #1f2329; font-family: "Noto Sans CJK SC", "Microsoft Ya
 a { color: #1f6feb; text-decoration: none; }
 .cover { page: cover; height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; page-break-after: always; }
-.cover-kicker { font-size: 12pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 26px; }
-.cover h1 { font-size: 34pt; margin: 0 0 16px; font-weight: 600; }
-.cover-sub { font-size: 15.5pt; color: #4b5563; margin-bottom: 30px; }
-.cover-line { width: 70mm; height: 3px; background: #1f6feb; margin-bottom: 26px; }
+.cover-kicker { font-size: 12pt; color: #1f6feb; letter-spacing: .12em; margin-bottom: 24px; }
+.cover h1 { font-size: 34pt; margin: 0 0 14px; font-weight: 600; }
+.cover-sub { font-size: 15.5pt; color: #4b5563; margin-bottom: 24px; }
+.cover-image { display: block; width: 146mm; height: 66mm; object-fit: cover; object-position: center;
+  border-radius: 5mm; margin: 0 auto 24px; box-shadow: 0 3mm 8mm rgba(31, 41, 55, .16); }
+.cover-line { width: 70mm; height: 3px; background: #1f6feb; margin-bottom: 22px; }
 .cover-note { font-size: 11.5pt; color: #646a73; margin-bottom: 60px; }
 .cover-meta { font-size: 11pt; color: #646a73; line-height: 2; }
 .ptoc { page-break-after: always; }
