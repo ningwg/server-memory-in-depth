@@ -42,13 +42,13 @@
 <div class="side-group">附录</div>
 <a class="side-item active" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（158 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（163 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（158 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（163 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -430,6 +430,53 @@
 </tr>
 </tbody>
 </table>
+<h3 id="_5">市场与采购</h3>
+<table>
+<thead>
+<tr>
+<th>缩写 / 术语</th>
+<th>全称</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现货价</td>
+<td>Spot Price</td>
+<td>未锁定边际供给的即时报价，日度/周度更新，反应最快</td>
+</tr>
+<tr>
+<td>合约价</td>
+<td>Contract Price</td>
+<td>原厂与大客户按季度或更长期谈定、对应确定分配量的采购价</td>
+</tr>
+<tr>
+<td>LTA</td>
+<td>Long-Term Agreement</td>
+<td>长期供货协议，通常锁量 + 固定价/封顶价/调价区间</td>
+</tr>
+<tr>
+<td>渠道价</td>
+<td>Channel Price</td>
+<td>分销与现货批发口径，对库存最敏感</td>
+</tr>
+<tr>
+<td>ASP</td>
+<td>Average Selling Price</td>
+<td>平均销售单价；与位元出货量配合判断量价关系</td>
+</tr>
+<tr>
+<td>FIT</td>
+<td>Failures In Time</td>
+<td>每十亿器件小时的失效数，现场错误率常用口径</td>
+</tr>
+<tr>
+<td>QVL</td>
+<td>Qualified Vendor List</td>
+<td>整机厂验证通过的部件清单</td>
+</tr>
+</tbody>
+</table>
 <hr>
 <h2 id="b-ddr5">附录B　主流 DDR5 产品与带宽速查表</h2>
 <blockquote>
@@ -581,6 +628,10 @@
 - 三星 DDR5 / HBM 公开技术资料
 - 澜起科技、瑞萨电子、Rambus 关于 RCD / DB / MRCD / MDB / PMIC 的技术资料
 - AMD EPYC 9004/9005、Intel Xeon Scalable / Xeon 6 平台内存规格与配置指南</p>
+<p><strong>现场研究与市场资料</strong>
+- B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009）
+- TrendForce 集邦咨询 / DRAMeXchange、CFM 闪存市场：合约价、现货价与季度营收份额
+- 公众号「存储观察员」《现货跌破合约价：服务器 DRAM 的"两张价格表"是怎么各走各的》《国产 DRAM 颗粒进服务器：从"造得出"到"验得过"，卡在哪一步》</p>
 <p><strong>开源工具与文档</strong>
 - Linux 内核 EDAC 框架文档：https://www.kernel.org/doc/html/latest/driver-api/edac.html
 - rasdaemon、edac-util、mcelog 项目文档

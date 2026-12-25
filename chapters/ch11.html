@@ -42,13 +42,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（158 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（163 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（158 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（163 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -313,6 +313,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </table>
 <p>分数低于阈值时自动生成工单，而不是等 UE 宕机。注意这只是一个框架，具体阈值要结合平台、业务与厂商建议调整。</p>
 <p><strong>备件策略</strong>：内存是故障率最高的部件之一，关键业务应保证同型号、同批次、同固件兼容性的热备条库存；备件上机前先做 SPD 与训练验证，避免"备件本身有问题"的二次事故。对于已经进入 EOL 的老型号，提前锁定备件来源比临时找货更可靠。</p>
+<p>一个边界要记住：Google 的大规模现场研究（见 5.2 节）发现 70%～80% 的 UE 在当月或上月出现过 CE，但 CE 之后一个月内真出现 UE 的绝对概率仍只有 0.1%～2.3%。所以<strong>健康度评分用来排优先级，而不是"见到 CE 就换条"</strong>；只有停机成本极高的业务，才值得用较高的误报率换取提前更换。</p>
 <hr>
 <h2 id="119">11.9 小结与思考题</h2>
 <p><strong>要点：</strong>
@@ -332,6 +333,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 <li>Linux 内核 EDAC 框架、<code>rasdaemon</code>、<code>mcelog</code> 文档</li>
 <li>IPMI / BMC 系统事件日志运维实践</li>
 <li>MemTest86、memtester 工具文档</li>
+<li>B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009）：CE / UE 相关性与预防性更换的误报率口径</li>
 </ul><div class="pager">
 <a class="pager-link" href="ch10.html">← 第10章　性能测试与基准</a>
 <a class="pager-link next" href="ch12.html">第12章　动手实验 →</a>

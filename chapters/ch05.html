@@ -42,13 +42,13 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（158 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（163 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（158 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（163 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
@@ -96,6 +96,43 @@
 <li><strong>UE（Uncorrectable Error，不可纠正错误）</strong>：数据已损坏且无法恢复，通过 MCE（Machine Check Exception）上报，相关进程可能收到 SIGBUS，严重时内核 panic。出现 UE 应按事故处理，不能重启了事。</li>
 </ul>
 <p>一个悲伤但真实的事实：最危险的不是 UE，而是<strong>被误纠的静默数据损坏</strong>——硬件以为自己修好了，其实把好数据改坏了，日志里连一条告警都没有。这也是为什么纠错码的码距与边界必须讲清楚。</p>
+<h3 id="_3">现场数据：真实机房里错误有多常见</h3>
+<p>实验室里的加速测试（高温、辐照）之外，最有参考价值的是大规模现场统计。Schroeder、Pinheiro 与 Weber 在《DRAM Errors in the Wild: A Large-Scale Field Study》里分析了 Google 服务器集群 2006—2008 年近 2.5 年、数百万 DIMM·天的纠错日志，覆盖多家厂商、DDR1/DDR2/FBDIMM 与 1/2/4 GB 三种容量。几个结论至今仍是理解 RAS 的锚点：</p>
+<table>
+<thead>
+<tr>
+<th>观测</th>
+<th>现场数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每年至少出现一次 CE 的机器 / DIMM</td>
+<td>约三分之一的机器、8.2% 的 DIMM</td>
+</tr>
+<tr>
+<td>单条 DIMM 年均 CE 次数</td>
+<td>约 3,751 次（各平台 3,351～4,530）</td>
+</tr>
+<tr>
+<td>UE 年发生率</td>
+<td>1.3% / 机器、0.22% / DIMM</td>
+</tr>
+<tr>
+<td>折算 FIT</td>
+<td>25,000～75,000 FIT/Mbit，比此前实验室报告的 200～5,000 高一到两个数量级</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>错误是常态，ECC 不是可选项</strong>：约三分之一机器每年都会遇到 CE，纠错过后业务无感；采用更强 Chipkill / SDDC 的平台，UE 率比只用 SECDED 的低 4～10 倍，正好印证 5.4 节「把纠错单位从 bit 换成符号」的价值。</li>
+<li><strong>硬错误比想象中更重要</strong>：CE 率与系统利用率强相关，同一条 DIMM 内的错误高度相关（出现一次 CE 后同月再见 CE 的概率提高 13～228 倍），这些都不符合「宇宙射线随机翻转」的软错误画像，说明相当一部分错误来自物理缺陷或数据通路。</li>
+<li><strong>CE 是预警，但不是换条的唯一依据</strong>：70%～80% 的 UE 在当月或上月出现过 CE，CE 能把 UE 概率抬高 9～400 倍；但 CE 之后一个月内真出现 UE 的绝对概率仍只有 0.1%～2.3%，单凭 CE 批量换条会带来大量误报，只有在停机成本极高的环境才划算。第 11 章的健康度评分与备件策略正是为此设计。</li>
+<li><strong>年龄、利用率与温度</strong>：CE 率在上线 10～18 个月后开始明显上升；控制其他因素后，机房自然温差范围内温度影响很小，而利用率（CPU 与已分配内存）与错误率显著相关；也没有证据表明新一代 DIMM 更容易出错。</li>
+</ul>
+<blockquote>
+<p>口径提醒：这份研究采自 2006—2008 年的 DDR1 / DDR2 / FBDIMM，容量仅 1～4 GB，绝对数值不能直接外推到今天的 DDR5 大容量 3DS RDIMM。可以外推的是结构性结论——错误是常态、错误高度聚集、CE 趋势必须看、强纠错码与巡检隔离不能省。</p>
+</blockquote>
 <hr>
 <h2 id="53-parity-secded72-bit">5.3 从 Parity 到 SECDED：72-bit 码字的数学</h2>
 <p>最朴素的校验是 <strong>Parity（奇偶校验）</strong>：每 8 bit 数据加 1 bit 校验，让整组 1 的个数为奇或偶。它能<strong>检</strong>出 1 位错，不能纠，且错两位时奇偶不变，直接漏检。</p>
@@ -121,7 +158,7 @@
 <li><strong>s = 8</strong>：再加 1 位总奇偶。校验子非零且奇偶翻转 = 单错，放心纠；非零但奇偶未翻 = 双错，只报不纠。7 + 1 = 8，达成"纠 1 检 2"。</li>
 </ul>
 <p>72 bit 由此定格，并锁死了整个生态：模组金手指、RCD、内存控制器、主板走线，几十年都按 72 根线设计。想改成 80 位等于推倒供应链，所以后来的 Chipkill 选择了更聪明的路——<strong>不动模组规格，只改编码与排布方式</strong>。</p>
-<h3 id="_3">两个常见疑问</h3>
+<h3 id="_4">两个常见疑问</h3>
 <p><strong>校验位占多少开销？</strong> 位宽上 8/72 ≈ 11%，颗粒上 x8 为 9/8、x4 为 18/16，均约 12.5%。但<strong>这部分开销不减少用户可用容量</strong>：标称 32 GB 的 ECC 模组，可用容量就是 32 GB，多出来的颗粒专门存校验位。</p>
 <p><strong>码距 4 的边界在哪？</strong> 1 位错可纠，2 位错可检，3 位及以上可能误判。这不是实现缺陷，是信息论决定的上限。理解这一点，就能明白为什么仅仅"插上 ECC 条"并不等于绝对安全，还需要后面的巡检与页面隔离机制。</p>
 <hr>
@@ -417,24 +454,27 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 </table>
 <p><strong>为什么不等到 UE 再修？</strong> 同一 Rank 的 CE 短期快速增加，意味着第一个比特已经坏了、第二个比特正在路上。经验口径：偶发一两次可观察；24 小时内增至数十次或连续数日增长列入更换计划；出现 UE 则按事故立即隔离定位。</p>
 <hr>
-<h2 id="59">5.9 小结与思考题</h2>
+<h2 id="510">5.10 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 软错误与硬错误都可能发生；CE 可纠但代表退化趋势，UE 是事故，必须定位处理。
 2. SECDED 用 8 bit 校验实现 64 bit 数据的"纠 1 检 2"，码距 4 决定它无法可靠处理 3 位及以上错误。
 3. 位切片 + 符号级纠错 + x4 颗粒，让整颗颗粒失效恰好落在一个可恢复的 4-bit 符号内，这就是 Chipkill / SDDC。
 4. On-Die ECC 与 Side-band ECC 分层叠加，前者解决颗粒内部良率与可靠性，不能替代后者。
-5. Patrol Scrub、Page Retire、Online Sparing / Mirroring 与 EDAC/rasdaemon，构成从纠错到预警的完整 RAS 闭环。</p>
+5. Patrol Scrub、Page Retire、Online Sparing / Mirroring 与 EDAC/rasdaemon，构成从纠错到预警的完整 RAS 闭环。
+6. 大规模现场数据显示约三分之一机器、8.2% DIMM 每年至少一次 CE，错误以硬错误为主且高度聚集；CE 是 UE 的强预警，但绝对概率仍低，换条策略要结合业务停机成本。</p>
 <p><strong>思考题：</strong>
 1. 为什么 8 bit 校验刚好能纠一颗 x4 颗粒的失效，却救不了一颗 x8 颗粒？
 2. CE 计数长期稳定为 0，是否说明内存一定健康？巡检擦洗在这里扮演什么角色？
 3. 日志里 <code>rank/bg/ba/row/col</code> 集中在同一位置，与分散在多个 Bank，分别提示什么类型的故障？
-4. 为什么 7 bit 校验虽然"能纠 1 位"，却仍然必须再加 1 位总奇偶？</p>
+4. 为什么 7 bit 校验虽然"能纠 1 位"，却仍然必须再加 1 位总奇偶？
+5. 某条 DIMM 出现 CE 后，同月再出现 CE 的概率会提高上百倍，但下月出现 UE 的绝对概率只有约 1%。你会在什么条件下安排预防性换条？</p>
 <hr>
-<h2 id="_4">本章主要参考资料</h2>
+<h2 id="_5">本章主要参考资料</h2>
 <ul>
 <li>JEDEC DDR5 ECC 与 On-Die ECC 相关规范</li>
 <li>Intel SDDC / ADDDC、AMD Chipkill 公开技术资料</li>
 <li>Linux 内核 EDAC 框架、rasdaemon、mcelog 文档与生产实践资料</li>
+<li>B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009，Google 服务器集群 2006—2008 年现场纠错日志分析）</li>
 </ul><div class="pager">
 <a class="pager-link" href="ch04.html">← 第4章　内存模组硬件解剖</a>
 <a class="pager-link next" href="ch06.html">第6章　服务器内存子系统架构 →</a>
