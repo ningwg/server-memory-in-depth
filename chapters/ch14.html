@@ -42,23 +42,23 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（168 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（173 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（168 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（173 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 <article class="markdown-body">
-<h1 id="14">第14章　案例集</h1>
+<h1 id="第14章-案例集">第14章　案例集</h1>
 <blockquote>
 <p>本章目标：把前十三章的知识放到五个完整的工程场景里跑一遍，展示"定位瓶颈 → 选择方案 → 验证收益 → 复盘改进"的完整思路。案例为基于公开实践与典型场景的综合性示例，数字用于建立量级直觉，具体项目需以实测为准。</p>
 </blockquote>
 <hr>
-<h2 id="141-cxl">14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</h2>
+<h2 id="141-案例一数据库服务器内存扩容与-cxl-分层改造">14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</h2>
 <p><strong>背景</strong>：某电商公司的 Redis 集群承载全量商品数据，约 12 TB，内存成本占了数据库总预算的大头。同时，报表库常因 <code>shared_buffers</code> 设不大而频繁读盘，峰值查询超时。业务团队的第一反应是"再买一批机器加内存"，但预算已经见底。</p>
 <p><strong>诊断</strong>：</p>
 <ul>
@@ -102,7 +102,7 @@
 <p><strong>容易踩的坑</strong>：如果 BIOS 没有正确配置 HMAT（第 8 章），操作系统可能把 CXL 节点当成普通 NUMA 节点，热数据被错误分配过去，结果延迟全面恶化，反而得出"CXL 不好用"的结论。</p>
 <p><strong>对应章节</strong>：第 2、6、8、9、10 章。</p>
 <hr>
-<h2 id="142-ai-kv-cache">14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</h2>
+<h2 id="142-案例二ai-推理集群的-kv-cache-与内存带宽优化">14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</h2>
 <p><strong>背景</strong>：某大模型推理服务在并发上升时，吞吐不再随 GPU 数量线性增长，GPU 利用率波动大，长上下文请求的尾延迟明显偏高。</p>
 <p><strong>诊断</strong>：</p>
 <ul>
@@ -121,7 +121,7 @@
 <p><strong>前提提醒</strong>：此方案成立的条件是业务确实受带宽 / 容量约束。若瓶颈在计算、NVLink 互联或调度策略，换内存不会有收益——先用第 10 章的方法定位瓶颈。</p>
 <p><strong>对应章节</strong>：第 1、4、7、8、10 章。</p>
 <hr>
-<h2 id="143-rdimm-mrdimm-tco">14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</h2>
+<h2 id="143-案例三从-rdimm-升级到-mrdimm-的收益与-tco-评估">14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</h2>
 <p><strong>背景</strong>：某 HPC 与科学计算集群，双路服务器配 12 通道 DDR5-6400 RDIMM，运行 HPCG、AMG 等求解器，CPU 核心利用率长期不高，用户怀疑内存带宽受限，想评估升级到 MRDIMM 是否划算。</p>
 <p><strong>评估步骤</strong>：</p>
 <ol>
@@ -170,7 +170,7 @@
 <p><strong>结论逻辑</strong>：第二子代 MRDIMM 主机侧速率 12800 MT/s，是 6400 MT/s RDIMM 的两倍；在带宽受限的求解器上，应用性能提升通常明显，若折算后每单位算力成本下降，则升级成立。若业务本身是延迟敏感或容量受限，则收益有限，应把预算投向更大容量 RDIMM 或 CXL。</p>
 <p><strong>对应章节</strong>：第 2、4、6、9、10 章。</p>
 <hr>
-<h2 id="144-ue">14.4 案例四：一次内存 UE 故障从告警到更换的全流程</h2>
+<h2 id="144-案例四一次内存-ue-故障从告警到更换的全流程">14.4 案例四：一次内存 UE 故障从告警到更换的全流程</h2>
 <p><strong>背景</strong>：某虚拟化宿主机白天突然宕机，上面数十台虚拟机同时中断。BMC SEL 与内核日志均已记录事件。</p>
 <p><strong>处置时间线</strong>：</p>
 <table>
@@ -224,7 +224,7 @@
 <p><strong>核心结论</strong>：UE 处置的重点不是"换条"，而是<strong>先恢复业务、保留证据、精准定位、闭环验证、并补上监控缺口</strong>。把一次事故变成一次体系改进，才算真正处理完毕。</p>
 <p><strong>对应章节</strong>：第 5、11 章。</p>
 <hr>
-<h2 id="145">14.5 案例五：新机上架验收发现"隐性降频"</h2>
+<h2 id="145-案例五新机上架验收发现隐性降频">14.5 案例五：新机上架验收发现"隐性降频"</h2>
 <p><strong>背景</strong>：某单位采购一批 2U 服务器，CPU 支持 DDR5-6400、12 通道，采购清单写着 24 × 64 GB DDR5-6400 RDIMM。上架后业务反馈性能不及预期。</p>
 <p><strong>排查</strong>：</p>
 <ol>
@@ -237,7 +237,7 @@
 <p><strong>教训</strong>：<strong>"买够容量"和"买对插法"是两件事</strong>。采购时若只按每 GB 单价比较 64 GB 与 128 GB 单条，忽略了 2DPC 的降频代价，就会花同样的钱买到更低的带宽。第 6、9 章的插法推演在这里变成了真金白银。</p>
 <p><strong>对应章节</strong>：第 6、9、10 章。</p>
 <hr>
-<h2 id="146">14.6 五类案例的共同方法论</h2>
+<h2 id="146-五类案例的共同方法论">14.6 五类案例的共同方法论</h2>
 <p>把五个案例抽象一层，会发现它们遵循同一个循环：</p>
 <div class="mermaid">flowchart LR
     A["画负载画像"] --> B["用数据确认瓶颈"]
@@ -296,7 +296,7 @@
 </table>
 <p><strong>共同教训</strong>：先测量再动手，先小样本再规模推广，先留基线再谈优化，先补监控再宣布闭环。这四条看似朴素，却能把绝大多数"凭直觉换硬件"的浪费省下来。</p>
 <hr>
-<h2 id="147">14.7 案例使用建议</h2>
+<h2 id="147-案例使用建议">14.7 案例使用建议</h2>
 <p>这五个案例覆盖了服务器内存工程里最常见的五类决策：<strong>容量与分层、AI 带宽分层、平台升级评估、故障处置、上架验收</strong>。把第 9、10、11 章的方法套进去，可以形成团队自己的选型与运维 checklist：</p>
 <ol>
 <li>先画负载画像（容量型 / 带宽型 / 延迟型 / 混合型）；</li>
@@ -306,7 +306,7 @@
 <li>把监控与告警建在故障之前，把基线档案建在上线之前。</li>
 </ol>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>CXL 池化、MRDIMM 性能评估与 AI 推理内存优化相关公开产业资料</li>
 <li>Linux EDAC / rasdaemon 生产故障处置实践</li>

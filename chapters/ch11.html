@@ -42,23 +42,23 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（168 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（173 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（168 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（173 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 <article class="markdown-body">
-<h1 id="11">第11章　故障诊断与运维</h1>
+<h1 id="第11章-故障诊断与运维">第11章　故障诊断与运维</h1>
 <blockquote>
 <p>本章目标：建立一套从现象到定位、从日志到换件的内存故障排查流程，并给出日常预防性运维清单。读完你应该能在凌晨三点接到告警时，知道先抓什么证据、再拔哪一条内存。</p>
 </blockquote>
 <hr>
-<h2 id="111">11.1 引子：凌晨三点的主备切换</h2>
+<h2 id="111-引子凌晨三点的主备切换">11.1 引子：凌晨三点的主备切换</h2>
 <p>某晚，Redis 发生了一次主备切换，联机交易短时超时。应用日志无异常，Sentinel 日志显示是探活失败后的预期切换。继续查操作系统日志，发现：</p>
 <pre><code class="language-text">EDAC MC0: 1 CE memory read error on CPU_SrcID#0_MC#0_Chan#1_DIMM#0
 mce: [Hardware Error]: Machine check events logged
@@ -66,7 +66,7 @@ mce: [Hardware Error]: Machine check events logged
 <p>真正的起点是一条内存坏位：Redis 访问到该物理页时触发了内存错误，进程异常退出。这类故障的麻烦之处在于，硬件层面早已记下证据，却被埋在内核日志里，只有顺着 EDAC/MCE 才能找到根因。</p>
 <p>内存故障还有一个特点：它经常<strong>伪装成软件问题</strong>。进程莫名崩溃、虚拟机漂移、数据库偶发超时、机器隔几周重启一次——单看应用层都像玄学，但把 BMC SEL、EDAC 计数和地址分布摆在一条时间线上，往往立刻明朗。这一章把诊断路径标准化。</p>
 <hr>
-<h2 id="112">11.2 常见故障现象与首要怀疑对象</h2>
+<h2 id="112-常见故障现象与首要怀疑对象">11.2 常见故障现象与首要怀疑对象</h2>
 <table>
 <thead>
 <tr>
@@ -115,14 +115,14 @@ mce: [Hardware Error]: Machine check events logged
 </table>
 <p><strong>"随条走还是随槽留"是最朴素也最有效的判别法</strong>：把可疑条换到另一个已知良好的槽位，观察故障是否跟着内存条移动。跟着走 → 条的问题；留在原槽 → 查主板插槽、供电或 CPU 内存控制器。</p>
 <hr>
-<h2 id="113">11.3 工具箱：从固件到操作系统</h2>
-<h3 id="bmc-ipmi">BMC / IPMI 层（最底层、最可靠）</h3>
+<h2 id="113-工具箱从固件到操作系统">11.3 工具箱：从固件到操作系统</h2>
+<h3 id="bmc--ipmi-层最底层最可靠">BMC / IPMI 层（最底层、最可靠）</h3>
 <pre><code class="language-bash">ipmitool sel elist | tail -50                 # 系统事件日志，含硬件错误与温度事件
 ipmitool sensor list | grep -i &quot;temp\|dimm&quot;   # 温度与电压传感器
 ipmitool fru print                            # 查物理槽位与部件序列号
 </code></pre>
 <p>BMC 独立供电与运行，记录不受操作系统是否存活影响，是宕机后复盘的<strong>第一手材料</strong>。尤其是 UE 导致机器直接宕机、内核日志来不及落盘时，BMC SEL 往往是唯一证据。</p>
-<h3 id="linux-edac">Linux EDAC 层</h3>
+<h3 id="linux-edac-层">Linux EDAC 层</h3>
 <pre><code class="language-bash"># 确认 EDAC 驱动已加载
 lsmod | grep edac
 
@@ -137,18 +137,18 @@ systemctl status rasdaemon
 </code></pre>
 <p>EDAC 计数<strong>重启归零</strong>，所以生产环境必须部署 <code>rasdaemon</code> 之类的守护进程把错误事件持久化，否则一次重启就丢了全部趋势证据。理解了这一点，就能明白第 5 章为什么强调"CE 趋势"必须靠长期采集。</p>
 <p>排障时还要分清<strong>带内与带外两条路径</strong>（详见 5.10 节）：EDAC / <code>rasdaemon</code> 是带内视角，负责按页统计、在线隔离与 UE 后的 <code>memory-failure</code> 处理；BIOS / BMC 是带外视角，经阈值与漏斗过滤后触发 SMI，把出错 DIMM 位置与错误类型写入 SEL 并生成告警，不依赖操作系统是否活着。部分平台的状态寄存器读一次即清空，OS 与 BMC 谁先读会影响另一侧日志的完整性——因此遇到"OS 有报错但 BMC 没有"时，不要先怀疑传感器坏了，先核对平台的读取竞争与固件文档；宕机复盘则应以 BMC SEL 为第一手材料。</p>
-<h3 id="_1">硬件信息与日志</h3>
+<h3 id="硬件信息与日志">硬件信息与日志</h3>
 <pre><code class="language-bash">dmidecode -t memory | grep -E &quot;Locator|Size|Type|Speed|Configured|Manufacturer|Part Number&quot;
 journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days ago&quot;
 </code></pre>
 <p><code>journalctl -k</code> 比 <code>dmesg -T</code> 可靠：<code>dmesg</code> 的时间戳在长时间运行后可能与系统时钟有偏差，而 journald 的日志带有可靠时间线，便于与 BMC SEL 对齐。</p>
-<h3 id="_2">离线压力测试</h3>
+<h3 id="离线压力测试">离线压力测试</h3>
 <pre><code class="language-bash">memtester 16G 2        # 用户态简单测试，不覆盖全部内存
 # 或启动 MemTest86 / UEFI 诊断，做全地址覆盖测试
 </code></pre>
 <p>注意：在线业务机器上不要跑高强度全内存压测，可能诱发错误甚至影响服务；压测应安排在下线或维护窗口。而且 <code>memtester</code> 只覆盖它申请到的那部分内存，不是全量验证——真正要验全地址，得用 MemTest86 之类的启动盘工具。</p>
 <hr>
-<h2 id="114">11.4 定位方法论：四步收敛</h2>
+<h2 id="114-定位方法论四步收敛">11.4 定位方法论：四步收敛</h2>
 <div class="mermaid">flowchart LR
     A["1. 确认现象<br/>CE/UE? 不开机? 降频?"] --> B["2. 收集证据<br/>BMC SEL / EDAC / dmidecode / 内核日志"]
     B --> C["3. 对齐槽位<br/>EDAC 编号 → Locator → 主板丝印"]
@@ -163,7 +163,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </ul>
 <p><strong>最小配置法（针对不开机）</strong>：只留 CPU、单条已知良好的内存、必要外设，按手册指定主槽启动；成功后再逐条、逐槽加回，直到复现故障。这一步虽然慢，却能把"内存条故障 / 插槽故障 / 平台兼容问题"干净地分开。</p>
 <hr>
-<h2 id="115-ce">11.5 案例复盘：一次 CE 增长到换条的全过程</h2>
+<h2 id="115-案例复盘一次-ce-增长到换条的全过程">11.5 案例复盘：一次 CE 增长到换条的全过程</h2>
 <p><strong>背景</strong>：一台 2U 双路服务器，24 条 64 GB DDR5 RDIMM，运行虚拟化平台。</p>
 <p><strong>告警</strong>：监控发现 <code>mc1</code> 下某通道 <code>ce_count</code> 从 0 增至 300+，耗时约 18 小时，无 UE，业务无感。</p>
 <table>
@@ -209,7 +209,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </table>
 <p><strong>教训</strong>：如果只盯"业务没报错"而忽略 CE 趋势，几周后很可能演变成 UE 导致宿主机宕机、上面所有虚拟机一起中断。</p>
 <hr>
-<h2 id="116-ue">11.6 UE 应急处置：别急着重启</h2>
+<h2 id="116-ue-应急处置别急着重启">11.6 UE 应急处置：别急着重启</h2>
 <p>出现 UE 时，最本能的反应是"重启一下看看能不能恢复"，但这往往是<strong>最危险的操作</strong>：</p>
 <ol>
 <li>重启会清空 EDAC 计数与部分易失日志，破坏定位证据；</li>
@@ -218,7 +218,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </ol>
 <p>推荐顺序：<strong>先隔离（迁移流量/摘除节点）→ 保留原始证据（BMC SEL、内核日志、EDAC、MCE 寄存器）→ 定位槽位 → 更换 → 闭环验证</strong>。</p>
 <hr>
-<h2 id="117">11.7 预防性运维清单</h2>
+<h2 id="117-预防性运维清单">11.7 预防性运维清单</h2>
 <table>
 <thead>
 <tr>
@@ -262,7 +262,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </table>
 <p>BIOS 中建议确认开启：<strong>ECC、Patrol Scrub、Demand Scrub</strong>，以及平台支持的页面隔离/故障 Rank 切换能力（具体名称随厂商而异）。同时把第 10 章的 STREAM / MLC 基线存档：硬件退化有时先表现为达成率下降，而不是直接报错。</p>
 <hr>
-<h2 id="118">11.8 内存健康度评分与备件策略</h2>
+<h2 id="118-内存健康度评分与备件策略">11.8 内存健康度评分与备件策略</h2>
 <p>把分散的观测信号汇总成一个可跟踪的健康度，能让运维从"救火"转向"预防"。一个简单的评分框架：</p>
 <table>
 <thead>
@@ -317,7 +317,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 <p>一个边界要记住：Google 的大规模现场研究（见 5.2 节）发现 70%～80% 的 UE 在当月或上月出现过 CE，但 CE 之后一个月内真出现 UE 的绝对概率仍只有 0.1%～2.3%。所以<strong>健康度评分用来排优先级，而不是"见到 CE 就换条"</strong>；只有停机成本极高的业务，才值得用较高的误报率换取提前更换。</p>
 <p>若平台支持预测性多页离线（见 5.10 节），处置可以按三层推进：先把共享同一故障电路的高风险页一起离线，再把健康评分持续下滑的 DIMM 列入计划更换，最后把错误日志对应到槽位、批次与运行时长，判断是单条个体差异还是同批次问题。Intel &amp; Samsung 联合白皮书在其测试配置下估算，这种策略可拦截约 49% 的 UE（精确值 48.78%），每拦截 1 次 UE 的容量代价约 60 MB（精确值 56 MB），优于单纯降低单页 CE 阈值；具体阈值仍以所用平台固件与厂商文档为准。</p>
 <hr>
-<h2 id="119">11.9 小结与思考题</h2>
+<h2 id="119-小结与思考题">11.9 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 内存故障分"点不亮/降频"与"运行中 CE/UE/崩溃"两大类，排查起点不同。
 2. BMC SEL 是固件层第一手证据，EDAC 是操作系统层纠错计数入口，<code>rasdaemon</code> 解决计数重启归零的问题；带内与带外可能因读取竞争出现日志不一致。
@@ -332,7 +332,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 4. 某台机器每月偶发一次假死，应用与网络日志都无异常，你会按什么顺序排查到内存子系统？
 5. 某台机器出现"OS 日志有 CE、BMC SEL 却没有对应告警"的情况，可能是什么原因？应该先查哪一侧？</p>
 <hr>
-<h2 id="_3">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>Linux 内核 EDAC 框架、<code>rasdaemon</code>、<code>mcelog</code> 文档</li>
 <li>IPMI / BMC 系统事件日志运维实践</li>

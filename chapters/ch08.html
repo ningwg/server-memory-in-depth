@@ -42,28 +42,28 @@
 <div class="side-group">附录</div>
 <a class="side-item" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（168 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（173 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（168 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（173 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 <article class="markdown-body">
-<h1 id="8-cxl">第8章　CXL 与内存解耦</h1>
+<h1 id="第8章-cxl-与内存解耦">第8章　CXL 与内存解耦</h1>
 <blockquote>
 <p>本章目标：讲清 CXL 到底是什么、四个易混概念（扩展/分层/池化/共享）的区别、延迟处在什么位置，以及它为什么被认为是数据中心解决"闲置内存"的关键拼图。读完你应该能判断一个具体方案到底属于扩展、分层、池化还是共享。</p>
 </blockquote>
 <hr>
-<h2 id="81-1-tb-oom">8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</h2>
+<h2 id="81-引子隔壁机器空着-1-tb我却-oom-了">8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</h2>
 <p>云运维里有个反复出现的尴尬：为保证业务峰值不崩，每台服务器都按"最坏情况"配内存。某台机器按峰值配了 2 TB，平时只用 500 GB，剩下 1.5 TB 既耗电又占预算，却无法借给隔壁内存已经打满的机器。微软曾估算，Azure 云上任意时刻有高达约 25% 的内存处于闲置状态。</p>
 <p>问题不在内存不够，而在<strong>内存被静态绑死在 CPU 插槽上</strong>。DDR 通道受 CPU 内存控制器、电气负载和主板机构的限制，天然是"一台机器一份"的固定资产。集群整体内存利用率低，却必须按峰值采购，形成所谓的 <strong>Stranded Memory（搁浅内存）</strong>。</p>
 <p>CXL（Compute Express Link）想改变的，正是这件事：让内存可以像网络资源一样，被扩展、调度、按需分配。</p>
 <hr>
-<h2 id="82-cxl-pcie">8.2 CXL 是什么：跑在 PCIe 上的三套协议</h2>
+<h2 id="82-cxl-是什么跑在-pcie-上的三套协议">8.2 CXL 是什么：跑在 PCIe 上的三套协议</h2>
 <p>CXL 建立在 PCIe 的物理层之上，但在其上定义了三套协议，按需组合：</p>
 <table>
 <thead>
@@ -131,7 +131,7 @@
 </div>
 <p>为什么选择跑在 PCIe 上？因为 PCIe 已有成熟的物理层、线缆、连接器、交换芯片和软件生态，不必重新发明一套互连；CXL 只是在其上加了内存一致性与内存语义。这也是 CXL 能相对快速被平台采纳的重要原因。</p>
 <hr>
-<h2 id="83">8.3 四个必须分清的概念</h2>
+<h2 id="83-四个必须分清的概念">8.3 四个必须分清的概念</h2>
 <p>这是 CXL 相关内容里最容易被混用的地方，用一张表定死：</p>
 <table>
 <thead>
@@ -172,7 +172,7 @@
 <p><strong>池化 ≠ 共享</strong>：池化是"分时复用、可改派"，主机 A 用完还给池子，再分给主机 B；共享是"多主机同时读写同一块"，需要一致性协议与软件同步语义配合，复杂度高得多。把"单机插了张 CXL 内存卡"说成"建成了共享内存网络"，是常见的表述错误。</p>
 <p><strong>扩展 ≠ 分层</strong>：插一张 CXL 内存卡、把整个 NUMA 节点暴露给操作系统，属于扩展；只有配合策略把热页留本地、冷页下沉到 CXL，才叫分层。硬件相同，软件策略不同，效果可以差很远。</p>
 <hr>
-<h2 id="84-11-20-30-40">8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</h2>
+<h2 id="84-版本演进11--20--30--40">8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</h2>
 <table>
 <thead>
 <tr>
@@ -216,7 +216,7 @@
 </ul>
 <p>平台支持也在逐步成熟：Intel Sapphire Rapids / Emerald Rapids 与 AMD Genoa 支持 CXL 1.1，Xeon 6 与 AMD Turin 支持 CXL 2.0，更新一代平台开始引入 CXL 3.0。需要说明的是，规范发布与大规模商用之间通常有 1~2 年以上的生态爬坡期，具体能力以平台与 BIOS 实际支持为准。</p>
 <hr>
-<h2 id="85-cxl">8.5 延迟位置：CXL 夹在哪一层</h2>
+<h2 id="85-延迟位置cxl-夹在哪一层">8.5 延迟位置：CXL 夹在哪一层</h2>
 <p>把几种介质的延迟放在同一把尺子上，CXL 的定位就清楚了：</p>
 <div class="mermaid">flowchart LR
     L["本地 DDR5<br/>~80~100 ns"] --> C["CXL 连接内存<br/>约多出 150~300 ns<br/>（含 PCIe 与交换）"]
@@ -230,13 +230,13 @@
 </ul>
 <p>软件栈方面，Linux 内核较新版本已支持 CXL 设备驱动（<code>cxl</code> 子系统）与内存分层（如 <code>kmem</code> devdax 模式、demotion 机制），配合 <code>numactl</code>、<code>memkind</code>、DPDK 或应用自定义分配策略，可以把冷页下沉到 CXL 节点。不过操作系统与虚拟化层面对于多层异质内存的<strong>透明</strong>管理仍在持续完善：如果应用毫无感知地把热数据放到了 CXL，反而会变慢。这是当前落地的现实约束之一。</p>
 <hr>
-<h2 id="86">8.6 应用场景：省下来的都是真金白银</h2>
+<h2 id="86-应用场景省下来的都是真金白银">8.6 应用场景：省下来的都是真金白银</h2>
 <p><strong>场景一：单机内存扩展。</strong> 一台服务器 DDR 插槽已满，但业务还需要更多内存，插一张 CXL 内存卡（如 E3.S / CMM 形态）即可继续扩容，不必换平台。公开产品已做到单卡 192 GB 量级、延迟约 240 ns、兼容 CXL 1.1/2.0。</p>
 <p><strong>场景二：数据分层。</strong> 本地 DDR 放热数据、CXL 放冷数据，在不改应用代码或只做少量改造的前提下，把"每 GB 成本"降下来。数据库缓冲池是最典型的切入点。</p>
 <p><strong>场景三：机柜级池化。</strong> 用 CXL Switch 把多台服务器的内存组成资源池，由 <strong>Fabric Manager</strong> 按作业需求动态分配与回收。某台机器任务结束后归还内存，另一台突发任务再申请。业界估算，解耦式内存可降低整体内存采购量约 7%~10%，降低服务器综合成本约 4%~5%；对超大规模数据中心，这对应每年数亿美元量级的节省。</p>
 <p><strong>场景四：AI 推理的 KV Cache 与多节点共享。</strong> CXL 3.0 的 Sharing 与 Peer-to-Peer 能力，让加速器之间可以绕过主机 CPU 直接访问共享内存池中的数据，对长上下文推理、多副本共享前缀缓存有吸引力——不过大规模训练中 GPU 间通信目前仍以 NVLink 为主，CXL 更多承担容量层角色。</p>
 <hr>
-<h2 id="87">8.7 现实挑战：别把白皮书当现状</h2>
+<h2 id="87-现实挑战别把白皮书当现状">8.7 现实挑战：别把白皮书当现状</h2>
 <p>CXL 的前景明确，但落地仍有几道硬坎：</p>
 <ol>
 <li><strong>延迟与带宽折衷</strong>：跨 PCIe 与交换机的额外延迟，需要软件分层策略配合，否则会把热数据放错层，反而变慢；</li>
@@ -247,7 +247,7 @@
 </ol>
 <p>一个务实的判断标准：<strong>如果你的瓶颈是"DDR 插槽插满但业务还想加内存"，CXL 扩展现在就能解决问题；如果你想靠池化省整体采购成本，那要先确认机柜规模、平台支持、软件栈和运维体系是否都到位。</strong></p>
 <hr>
-<h2 id="88-cxl">8.8 CXL 内存长什么样：设备形态与软件视图</h2>
+<h2 id="88-cxl-内存长什么样设备形态与软件视图">8.8 CXL 内存长什么样：设备形态与软件视图</h2>
 <p>在硬件形态上，CXL Type 3 内存设备常见的有两类：</p>
 <ul>
 <li><strong>E3.S / U.2 形态的 CXL 内存卡</strong>：像一块企业 SSD 插进存储槽，通过 PCIe/CXL 连到主机，容量常见 128~512 GB，部署最方便，适合单机扩展；</li>
@@ -282,7 +282,7 @@
 </table>
 <p>HMAT（Heterogeneous Memory Attribute Table）是其中很关键的一环：固件通过它向操作系统报告不同内存节点的延迟与带宽属性，内核才能据此做智能分配。如果 BIOS 没有正确配置 HMAT，操作系统可能把 CXL 节点当成普通 NUMA 节点，导致热数据被错误地放上去。这也是 CXL 部署中"硬件通了但性能不达预期"的常见原因之一。</p>
 <hr>
-<h2 id="89">8.9 小结与思考题</h2>
+<h2 id="89-小结与思考题">8.9 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. CXL 建立在 PCIe 物理层上，通过 CXL.io / CXL.cache / CXL.mem 三类协议实现设备发现、一致性缓存与内存语义访问；Type 3 是纯内存设备。
 2. 扩展、分层、池化、共享是四个递进但不同的概念，池化是分时改派，共享是并发一致访问。
@@ -295,7 +295,7 @@
 3. CXL 3.0 的"内存共享"相比"内存池化"，对软件提出了哪些额外要求？
 4. 结合第 7 章，说明 MRDIMM 与 CXL 在 AI 推理节点里为什么是互补关系而非竞争关系。</p>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>CXL 联盟 2.0 / 3.0 / 4.0 规范与白皮书</li>
 <li>CXL 驱动数据中心内存架构变革相关产业分析（2025～2026）</li>

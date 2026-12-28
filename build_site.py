@@ -127,6 +127,58 @@ def read_md(name):
         return f.read()
 
 
+def chapter_sections(fname):
+    """提取章内二级标题（即目录第三级：节）。"""
+    return re.findall(r"^## (.+)$", read_md(fname), re.M)
+
+
+def gh_anchor(text, sep="-"):
+    """生成 GitHub Markdown 标题锚点，用于 SUMMARY.md 与网页目录的节级跳转。"""
+    s = text.strip().lower()
+    s = re.sub(r"[^\w\u4e00-\u9fff\- ]", "", s, flags=re.UNICODE)
+    return s.replace(" ", sep)
+
+
+def section_label(text):
+    """从节标题提取右侧编号（如 1.1 / 附录A），无编号时留空。"""
+    m = re.match(r"^(\d+(?:\.\d+)*|附录[A-Z])\b", text)
+    return m.group(1) if m else ""
+
+
+def sync_summary():
+    """从书稿自动生成三级目录 SUMMARY.md，保证网页、GitHub 与 PDF 目录层级一致。"""
+    lines = [
+        "# 深入浅出服务器内存条",
+        "",
+        "> 从 DRAM 颗粒到数据中心：原理、架构、选型与实战",
+        "",
+        "## 前言",
+        "",
+        "- [全书目录与主要内容](深入浅出服务器内存-目录与主要内容.md)",
+        "",
+    ]
+    for gname, items in GROUPS:
+        lines += [f"## {gname}", ""]
+        for _, title, fname in items:
+            lines.append(f"- [{title}]({fname})")
+            for sec in chapter_sections(fname):
+                lines.append(f"  - [{sec}]({fname}#{gh_anchor(sec)})")
+            lines.append("")
+    lines += [
+        "---",
+        "",
+        f"> 在线阅读：[网页版全书](https://ningwg.github.io/server-memory-in-depth/)　｜　一键下载：[全书 PDF（{PDF_PAGES} 页）](https://ningwg.github.io/server-memory-in-depth/pdf/server-memory-in-depth.pdf)",
+        "> 本文图表使用 Mermaid 编写，GitHub / GitBook 可直接渲染；发布公众号时导出为静态图片。",
+        "> 文中数据均来自公开标准、厂商资料与公开技术文献，具体产品规格以官方最新文档与平台 QVL 为准。",
+        "",
+    ]
+    path = os.path.join(ROOT, "SUMMARY.md")
+    content = "\n".join(lines)
+    if read_md("SUMMARY.md") != content:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(content)
+
+
 def readme_section(title):
     """从 README.md 提取指定二级标题下的正文，供 PDF 前言复用，避免两处维护。"""
     text = read_md("README.md")
@@ -142,15 +194,16 @@ def render_md(text, in_chapters=False, asset_prefix=""):
         target = MD_TO_HTML.get(m.group(1), m.group(1) + ".html")
         if in_chapters and target.startswith("chapters/"):
             target = target[len("chapters/"):]
-        return "](" + target + ")"
+        return "](" + target + (m.group(2) or "") + ")"
 
-    text = re.sub(r"\]\(([^)]+)\.md\)", repl, text)
+    text = re.sub(r"\]\(([^)]+)\.md(#[^)]*)?\)", repl, text)
     if asset_prefix:
         text = re.sub(r"(!\[[^\]]*\]\()assets/", r"\1" + asset_prefix + "assets/", text)
         text = re.sub(r"(<img\b[^>]*\bsrc=\")assets/", r"\1" + asset_prefix + "assets/", text)
     body = markdown.markdown(
         text,
         extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
+        extension_configs={"toc": {"slugify": gh_anchor}},
         output_format="html5",
     )
     body = re.sub(
@@ -273,6 +326,7 @@ def build_site():
 
     stats = book_stats()
     sync_readme_stats(stats)
+    sync_summary()
 
     # 首页：README 渲染 + 醒目的下载入口
     readme_body = render_md(read_md("README.md"))
@@ -321,8 +375,14 @@ def build_site():
     ]
     for gname, items in GROUPS:
         toc_items.append(f'<div class="ptoc-group">{html.escape(gname)}</div>')
-        for sid, title, _ in items:
+        for sid, title, fname in items:
             toc_items.append(f'<div class="ptoc-item"><span>{html.escape(title)}</span><span class="dots"></span><span>{sid.upper()}</span></div>')
+            for sec in chapter_sections(fname):
+                label = section_label(sec)
+                toc_items.append(
+                    f'<div class="ptoc-sub"><span>{html.escape(sec)}</span>'
+                    f'<span class="dots"></span><span>{html.escape(label)}</span></div>'
+                )
 
     preface = "".join(
         f'<section class="print-preface-block"><h1>{html.escape(t)}</h1>'
@@ -442,6 +502,8 @@ a:hover { text-decoration: underline; }
 .markdown-body p { margin: 0 0 16px; }
 .markdown-body ul, .markdown-body ol { padding-left: 26px; margin: 0 0 18px; }
 .markdown-body li { margin: 5px 0; }
+.markdown-body ul ul { padding-left: 22px; margin: 4px 0 10px; font-size: 13.5px; }
+.markdown-body ul ul li { margin: 2px 0; }
 .markdown-body blockquote { margin: 18px 0; padding: 10px 18px; border-left: 3px solid var(--brand);
   background: var(--brand-soft); color: #33435c; border-radius: 0 6px 6px 0; }
 .markdown-body blockquote p:last-child { margin-bottom: 0; }
@@ -566,8 +628,13 @@ a { color: #1f6feb; text-decoration: none; }
 .ptoc h2 { font-size: 20pt; text-align: center; border: 0; margin: 0 0 14px; }
 .ptoc-intro { font-size: 10.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 10px; margin-bottom: 12px; }
 .ptoc-group { font-size: 12pt; font-weight: 600; color: #1f6feb; margin: 11px 0 4px; }
-.ptoc-item { display: flex; align-items: baseline; font-size: 10.5pt; padding: 2.5px 0; }
+.ptoc-item { display: flex; align-items: baseline; font-size: 10.5pt; padding: 2.5px 0;
+  page-break-inside: avoid; }
 .ptoc-item .dots { flex: 1; border-bottom: 1px dotted #c9cdd4; margin: 0 8px; }
+.ptoc-sub { display: flex; align-items: baseline; font-size: 9.2pt; color: #4b5563;
+  padding: 1px 0 1px 7mm; line-height: 1.35; page-break-inside: avoid; }
+.ptoc-sub .dots { flex: 1; min-width: 8mm; border-bottom: 1px dotted #dcdfe4; margin: 0 8px; }
+.ptoc-sub span:last-child { font-size: 8.8pt; color: #8a9099; min-width: 7mm; text-align: right; }
 .print-chapter { page-break-before: always; }
 h1 { font-size: 22pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
 h2 { font-size: 16pt; border-bottom: 1px solid #e5e6eb; padding-bottom: 6px; margin: 24px 0 12px;

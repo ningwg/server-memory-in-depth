@@ -23,25 +23,179 @@
 <div class="ptoc-item"><span>如何支持作者</span><span class="dots"></span><span>序</span></div>
 <div class="ptoc-group">第一篇　产品与市场篇</div>
 <div class="ptoc-item"><span>第1章　服务器内存综述</span><span class="dots"></span><span>CH01</span></div>
+<div class="ptoc-sub"><span>1.1 引子：一条内存条如何决定一台服务器的性能上限</span><span class="dots"></span><span>1.1</span></div>
+<div class="ptoc-sub"><span>1.2 内存与存储：DRAM、NAND、持久内存各自的层级与分工</span><span class="dots"></span><span>1.2</span></div>
+<div class="ptoc-sub"><span>1.3 服务器内存 vs 桌面内存：为什么要 ECC、为什么有 RDIMM</span><span class="dots"></span><span>1.3</span></div>
+<div class="ptoc-sub"><span>1.4 从 DDR1 到 DDR5：JEDEC 标准演进简史</span><span class="dots"></span><span>1.4</span></div>
+<div class="ptoc-sub"><span>1.5 产业发展史：从 Intel 1103 到「3+1」格局</span><span class="dots"></span><span>1.5</span></div>
+<div class="ptoc-sub"><span>1.6 周期律：为什么 DRAM 总在暴涨与崩盘之间循环</span><span class="dots"></span><span>1.6</span></div>
+<div class="ptoc-sub"><span>1.7 从 CPU 看内存：内存墙、缓存层级与一次访存的代价</span><span class="dots"></span><span>1.7</span></div>
+<div class="ptoc-sub"><span>1.8 服务器内存子系统全貌：CPU → 内存控制器 → 通道 → DIMM → Rank → Bank</span><span class="dots"></span><span>1.8</span></div>
+<div class="ptoc-sub"><span>1.9 Rank 到底是什么：片选、位宽与常见误区</span><span class="dots"></span><span>1.9</span></div>
+<div class="ptoc-sub"><span>1.10 核心指标解剖：容量、速率、带宽、时序、功耗、RAS</span><span class="dots"></span><span>1.10</span></div>
+<div class="ptoc-sub"><span>1.11 产业链地图：谁在造一条服务器内存条</span><span class="dots"></span><span>1.11</span></div>
+<div class="ptoc-sub"><span>1.12 市场信息：盘子有多大、链条怎么分、去哪里盯行情</span><span class="dots"></span><span>1.12</span></div>
+<div class="ptoc-sub"><span>1.13 两种价格：现货价、合约价与 LTA 为什么各走各的</span><span class="dots"></span><span>1.13</span></div>
+<div class="ptoc-sub"><span>1.14 小结与思考题</span><span class="dots"></span><span>1.14</span></div>
 <div class="ptoc-item"><span>第2章　产品形态与分类</span><span class="dots"></span><span>CH02</span></div>
+<div class="ptoc-sub"><span>2.1 引子：同一间机房里为什么有好几种内存条</span><span class="dots"></span><span>2.1</span></div>
+<div class="ptoc-sub"><span>2.2 分类的第一条主线：信号负载与缓冲方式</span><span class="dots"></span><span>2.2</span></div>
+<div class="ptoc-sub"><span>2.3 RDIMM：服务器内存的绝对主力</span><span class="dots"></span><span>2.3</span></div>
+<div class="ptoc-sub"><span>2.4 LRDIMM：为最大容量而生</span><span class="dots"></span><span>2.4</span></div>
+<div class="ptoc-sub"><span>2.5 MRDIMM：让两个阵列同时干活</span><span class="dots"></span><span>2.5</span></div>
+<div class="ptoc-sub"><span>2.6 3DS 大容量服务器内存条：把容量叠起来</span><span class="dots"></span><span>2.6</span></div>
+<div class="ptoc-sub"><span>2.7 单条容量是怎么算出来的</span><span class="dots"></span><span>2.7</span></div>
+<div class="ptoc-sub"><span>2.8 DDR5 模组的&quot;后勤系统&quot;：PMIC、SPD Hub、TS</span><span class="dots"></span><span>2.8</span></div>
+<div class="ptoc-sub"><span>2.9 外形规格：1U 机箱里的空间与风道政治</span><span class="dots"></span><span>2.9</span></div>
+<div class="ptoc-sub"><span>2.10 特殊形态：NVDIMM、SOCAMM 与内存下板</span><span class="dots"></span><span>2.10</span></div>
+<div class="ptoc-sub"><span>2.11 速率与容量路线图及市场格局</span><span class="dots"></span><span>2.11</span></div>
+<div class="ptoc-sub"><span>2.12 小结与思考题</span><span class="dots"></span><span>2.12</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-group">第二篇　核心技术篇</div>
 <div class="ptoc-item"><span>第3章　DRAM 颗粒原理</span><span class="dots"></span><span>CH03</span></div>
+<div class="ptoc-sub"><span>3.1 引子：一个电容如何记住一位数据</span><span class="dots"></span><span>3.1</span></div>
+<div class="ptoc-sub"><span>3.2 1T1C 与灵敏放大器：一次读取到底发生了什么</span><span class="dots"></span><span>3.2</span></div>
+<div class="ptoc-sub"><span>3.3 刷新：动态二字的来历</span><span class="dots"></span><span>3.3</span></div>
+<div class="ptoc-sub"><span>3.4 阵列层级：从单元到 Rank</span><span class="dots"></span><span>3.4</span></div>
+<div class="ptoc-sub"><span>3.5 一次读写的完整时序</span><span class="dots"></span><span>3.5</span></div>
+<div class="ptoc-sub"><span>3.6 DDR5 靠什么提速：内核没变快，接口变快了</span><span class="dots"></span><span>3.6</span></div>
+<div class="ptoc-sub"><span>3.7 制程微缩与 3D 堆叠</span><span class="dots"></span><span>3.7</span></div>
+<div class="ptoc-sub"><span>3.8 可靠性隐患：RowHammer、保持时间与软错误</span><span class="dots"></span><span>3.8</span></div>
+<div class="ptoc-sub"><span>3.9 从时序表到实际延迟：读懂一颗颗粒的参数</span><span class="dots"></span><span>3.9</span></div>
+<div class="ptoc-sub"><span>3.10 小结与思考题</span><span class="dots"></span><span>3.10</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第4章　内存模组硬件解剖</span><span class="dots"></span><span>CH04</span></div>
+<div class="ptoc-sub"><span>4.1 引子：拆开一条 RDIMM</span><span class="dots"></span><span>4.1</span></div>
+<div class="ptoc-sub"><span>4.2 RCD：为什么加一级寄存器就能插更多条</span><span class="dots"></span><span>4.2</span></div>
+<div class="ptoc-sub"><span>4.3 LRDIMM 的 DB：把数据总线也扛下来</span><span class="dots"></span><span>4.3</span></div>
+<div class="ptoc-sub"><span>4.4 MRDIMM：MRCD + MDB 如何让带宽翻倍</span><span class="dots"></span><span>4.4</span></div>
+<div class="ptoc-sub"><span>4.5 PMIC、SPD Hub 与 TS：条上的&quot;后勤系统&quot;</span><span class="dots"></span><span>4.5</span></div>
+<div class="ptoc-sub"><span>4.6 接口芯片的产业格局：三寡头、认证壁垒与子代迭代</span><span class="dots"></span><span>4.6</span></div>
+<div class="ptoc-sub"><span>4.7 信号完整性：为什么高速内存需要&quot;校准&quot;</span><span class="dots"></span><span>4.7</span></div>
+<div class="ptoc-sub"><span>4.8 开机训练：内存条插上后发生了什么</span><span class="dots"></span><span>4.8</span></div>
+<div class="ptoc-sub"><span>4.9 电源完整性与 SPD 里到底存了什么</span><span class="dots"></span><span>4.9</span></div>
+<div class="ptoc-sub"><span>4.10 小结与思考题</span><span class="dots"></span><span>4.10</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第5章　ECC 与 RAS 体系</span><span class="dots"></span><span>CH05</span></div>
+<div class="ptoc-sub"><span>5.1 引子：一颗颗粒烧掉，业务为什么毫无感觉</span><span class="dots"></span><span>5.1</span></div>
+<div class="ptoc-sub"><span>5.2 错误从哪来：软错误、硬错误、CE 与 UE</span><span class="dots"></span><span>5.2</span></div>
+<div class="ptoc-sub"><span>5.3 从 Parity 到 SECDED：72-bit 码字的数学</span><span class="dots"></span><span>5.3</span></div>
+<div class="ptoc-sub"><span>5.4 x4 颗粒与 Chipkill：整颗失效也能救回来</span><span class="dots"></span><span>5.4</span></div>
+<div class="ptoc-sub"><span>5.5 三层 ECC：On-Die、Side-band、Link 各管一段</span><span class="dots"></span><span>5.5</span></div>
+<div class="ptoc-sub"><span>5.6 巡检与隔离：让潜伏错误无处藏身</span><span class="dots"></span><span>5.6</span></div>
+<div class="ptoc-sub"><span>5.7 RAS 落地：读懂一条 EDAC 日志</span><span class="dots"></span><span>5.7</span></div>
+<div class="ptoc-sub"><span>5.8 从硬件错误到运维告警：完整上报链路</span><span class="dots"></span><span>5.8</span></div>
+<div class="ptoc-sub"><span>5.9 案例：CE 计数缓慢爬升之后</span><span class="dots"></span><span>5.9</span></div>
+<div class="ptoc-sub"><span>5.10 从一条 CE 到提前换页、提前换条：页离线、带内/带外与预测性维护</span><span class="dots"></span><span>5.10</span></div>
+<div class="ptoc-sub"><span>5.11 小结与思考题</span><span class="dots"></span><span>5.11</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-group">第三篇　系统与架构篇</div>
 <div class="ptoc-item"><span>第6章　服务器内存子系统架构</span><span class="dots"></span><span>CH06</span></div>
+<div class="ptoc-sub"><span>6.1 引子：为什么插满 24 条反而不如插 12 条快</span><span class="dots"></span><span>6.1</span></div>
+<div class="ptoc-sub"><span>6.2 NUMA：两颗 CPU 各有各的院子</span><span class="dots"></span><span>6.2</span></div>
+<div class="ptoc-sub"><span>6.3 通道与子通道：并行公路有几条</span><span class="dots"></span><span>6.3</span></div>
+<div class="ptoc-sub"><span>6.4 地址交织：把请求摊到所有通道上</span><span class="dots"></span><span>6.4</span></div>
+<div class="ptoc-sub"><span>6.5 从物理地址到 DIMM：一条完整的定位链路</span><span class="dots"></span><span>6.5</span></div>
+<div class="ptoc-sub"><span>6.6 Gear 模式与频率协同</span><span class="dots"></span><span>6.6</span></div>
+<div class="ptoc-sub"><span>6.7 多通道与多核的带宽匹配：一个粗略估算</span><span class="dots"></span><span>6.7</span></div>
+<div class="ptoc-sub"><span>6.8 一个完整配置推演：12 通道平台的三种插法</span><span class="dots"></span><span>6.8</span></div>
+<div class="ptoc-sub"><span>6.9 小结与思考题</span><span class="dots"></span><span>6.9</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第7章　HBM 与 AI 服务器内存</span><span class="dots"></span><span>CH07</span></div>
+<div class="ptoc-sub"><span>7.1 引子：GPU 算得再快，也要先喂得上数据</span><span class="dots"></span><span>7.1</span></div>
+<div class="ptoc-sub"><span>7.2 HBM 原理：竖起来叠，横向并排</span><span class="dots"></span><span>7.2</span></div>
+<div class="ptoc-sub"><span>7.3 代际演进：HBM3E 与 HBM4</span><span class="dots"></span><span>7.3</span></div>
+<div class="ptoc-sub"><span>7.4 散热：堆叠越高越难冷</span><span class="dots"></span><span>7.4</span></div>
+<div class="ptoc-sub"><span>7.5 AI 服务器里的内存分工：一张层级图</span><span class="dots"></span><span>7.5</span></div>
+<div class="ptoc-sub"><span>7.6 SOCAMM / LPDDR：给 AI 服务器换一种主存</span><span class="dots"></span><span>7.6</span></div>
+<div class="ptoc-sub"><span>7.7 为什么 HBM 的产能与良率如此关键</span><span class="dots"></span><span>7.7</span></div>
+<div class="ptoc-sub"><span>7.8 小结与思考题</span><span class="dots"></span><span>7.8</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第8章　CXL 与内存解耦</span><span class="dots"></span><span>CH08</span></div>
+<div class="ptoc-sub"><span>8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</span><span class="dots"></span><span>8.1</span></div>
+<div class="ptoc-sub"><span>8.2 CXL 是什么：跑在 PCIe 上的三套协议</span><span class="dots"></span><span>8.2</span></div>
+<div class="ptoc-sub"><span>8.3 四个必须分清的概念</span><span class="dots"></span><span>8.3</span></div>
+<div class="ptoc-sub"><span>8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</span><span class="dots"></span><span>8.4</span></div>
+<div class="ptoc-sub"><span>8.5 延迟位置：CXL 夹在哪一层</span><span class="dots"></span><span>8.5</span></div>
+<div class="ptoc-sub"><span>8.6 应用场景：省下来的都是真金白银</span><span class="dots"></span><span>8.6</span></div>
+<div class="ptoc-sub"><span>8.7 现实挑战：别把白皮书当现状</span><span class="dots"></span><span>8.7</span></div>
+<div class="ptoc-sub"><span>8.8 CXL 内存长什么样：设备形态与软件视图</span><span class="dots"></span><span>8.8</span></div>
+<div class="ptoc-sub"><span>8.9 小结与思考题</span><span class="dots"></span><span>8.9</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-group">第四篇　测试与实践篇</div>
 <div class="ptoc-item"><span>第9章　选型与配置</span><span class="dots"></span><span>CH09</span></div>
+<div class="ptoc-sub"><span>9.1 引子：一条&quot;看起来都对&quot;的内存为什么点不亮</span><span class="dots"></span><span>9.1</span></div>
+<div class="ptoc-sub"><span>9.2 读懂标签与 SPD</span><span class="dots"></span><span>9.2</span></div>
+<div class="ptoc-sub"><span>9.3 容量规划：从业务模型倒推</span><span class="dots"></span><span>9.3</span></div>
+<div class="ptoc-sub"><span>9.4 插槽填充规则：主板手册比经验可靠</span><span class="dots"></span><span>9.4</span></div>
+<div class="ptoc-sub"><span>9.5 兼容性：QVL 与固件是两道硬关</span><span class="dots"></span><span>9.5</span></div>
+<div class="ptoc-sub"><span>9.6 成本模型：别只看每 GB 单价</span><span class="dots"></span><span>9.6</span></div>
+<div class="ptoc-sub"><span>9.7 采购与供应链：翻新条与颗粒来源</span><span class="dots"></span><span>9.7</span></div>
+<div class="ptoc-sub"><span>9.8 国产颗粒进服务器：造得出、验得过、供得上</span><span class="dots"></span><span>9.8</span></div>
+<div class="ptoc-sub"><span>9.9 三种典型业务的选型决策树</span><span class="dots"></span><span>9.9</span></div>
+<div class="ptoc-sub"><span>9.10 典型负载的配置倾向与五个常见误区</span><span class="dots"></span><span>9.10</span></div>
+<div class="ptoc-sub"><span>9.11 小结与思考题</span><span class="dots"></span><span>9.11</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第10章　性能测试与基准</span><span class="dots"></span><span>CH10</span></div>
+<div class="ptoc-sub"><span>10.1 引子：为什么 STREAM 跑得很高，业务却还是很慢</span><span class="dots"></span><span>10.1</span></div>
+<div class="ptoc-sub"><span>10.2 四个核心指标与它们之间的关系</span><span class="dots"></span><span>10.2</span></div>
+<div class="ptoc-sub"><span>10.3 STREAM：测顺序峰值带宽</span><span class="dots"></span><span>10.3</span></div>
+<div class="ptoc-sub"><span>10.4 MLC 与 lmbench：延迟、NUMA 矩阵与负载曲线</span><span class="dots"></span><span>10.4</span></div>
+<div class="ptoc-sub"><span>10.5 用 perf 看应用层到底卡在哪</span><span class="dots"></span><span>10.5</span></div>
+<div class="ptoc-sub"><span>10.6 测试陷阱清单</span><span class="dots"></span><span>10.6</span></div>
+<div class="ptoc-sub"><span>10.7 从应用视角看内存：四种典型画像</span><span class="dots"></span><span>10.7</span></div>
+<div class="ptoc-sub"><span>10.8 一套可复用的验收流程</span><span class="dots"></span><span>10.8</span></div>
+<div class="ptoc-sub"><span>10.9 把基准变成验收阈值</span><span class="dots"></span><span>10.9</span></div>
+<div class="ptoc-sub"><span>10.10 小结与思考题</span><span class="dots"></span><span>10.10</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第11章　故障诊断与运维</span><span class="dots"></span><span>CH11</span></div>
+<div class="ptoc-sub"><span>11.1 引子：凌晨三点的主备切换</span><span class="dots"></span><span>11.1</span></div>
+<div class="ptoc-sub"><span>11.2 常见故障现象与首要怀疑对象</span><span class="dots"></span><span>11.2</span></div>
+<div class="ptoc-sub"><span>11.3 工具箱：从固件到操作系统</span><span class="dots"></span><span>11.3</span></div>
+<div class="ptoc-sub"><span>11.4 定位方法论：四步收敛</span><span class="dots"></span><span>11.4</span></div>
+<div class="ptoc-sub"><span>11.5 案例复盘：一次 CE 增长到换条的全过程</span><span class="dots"></span><span>11.5</span></div>
+<div class="ptoc-sub"><span>11.6 UE 应急处置：别急着重启</span><span class="dots"></span><span>11.6</span></div>
+<div class="ptoc-sub"><span>11.7 预防性运维清单</span><span class="dots"></span><span>11.7</span></div>
+<div class="ptoc-sub"><span>11.8 内存健康度评分与备件策略</span><span class="dots"></span><span>11.8</span></div>
+<div class="ptoc-sub"><span>11.9 小结与思考题</span><span class="dots"></span><span>11.9</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第12章　动手实验</span><span class="dots"></span><span>CH12</span></div>
+<div class="ptoc-sub"><span>实验环境与注意事项</span><span class="dots"></span><span></span></div>
+<div class="ptoc-sub"><span>12.1 实验一：读取 SPD 与内存拓扑——看清内存条的身份证</span><span class="dots"></span><span>12.1</span></div>
+<div class="ptoc-sub"><span>12.2 实验二：用 STREAM 测顺序带宽</span><span class="dots"></span><span>12.2</span></div>
+<div class="ptoc-sub"><span>12.3 实验三：用 MLC / lmbench 测延迟与延迟-带宽曲线</span><span class="dots"></span><span>12.3</span></div>
+<div class="ptoc-sub"><span>12.4 实验四：用 perf 找应用的访存瓶颈</span><span class="dots"></span><span>12.4</span></div>
+<div class="ptoc-sub"><span>12.5 实验五：观察 ECC 计数与错误日志链路</span><span class="dots"></span><span>12.5</span></div>
+<div class="ptoc-sub"><span>12.6 实验六（选做）：验证首次触碰（First-Touch）的 NUMA 效应</span><span class="dots"></span><span>12.6</span></div>
+<div class="ptoc-sub"><span>12.7 实验记录模板</span><span class="dots"></span><span>12.7</span></div>
+<div class="ptoc-sub"><span>小结</span><span class="dots"></span><span></span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-group">第五篇　扩展篇</div>
 <div class="ptoc-item"><span>第13章　持久化内存与新兴方向</span><span class="dots"></span><span>CH13</span></div>
+<div class="ptoc-sub"><span>13.1 引子：断电不丢的内存，为什么没能普及</span><span class="dots"></span><span>13.1</span></div>
+<div class="ptoc-sub"><span>13.2 NVDIMM 与 Optane：两条路线，一个教训</span><span class="dots"></span><span>13.2</span></div>
+<div class="ptoc-sub"><span>13.3 近内存计算（PIM）：让计算去数据那边</span><span class="dots"></span><span>13.3</span></div>
+<div class="ptoc-sub"><span>13.4 新型介质：谁能接替或补充 DRAM</span><span class="dots"></span><span>13.4</span></div>
+<div class="ptoc-sub"><span>13.5 持久化内存留下的编程模型遗产</span><span class="dots"></span><span>13.5</span></div>
+<div class="ptoc-sub"><span>13.6 向前看：DDR6、MRDIMM Gen3 与 CXL 4.0</span><span class="dots"></span><span>13.6</span></div>
+<div class="ptoc-sub"><span>13.7 小结与思考题</span><span class="dots"></span><span>13.7</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-item"><span>第14章　案例集</span><span class="dots"></span><span>CH14</span></div>
+<div class="ptoc-sub"><span>14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</span><span class="dots"></span><span>14.1</span></div>
+<div class="ptoc-sub"><span>14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</span><span class="dots"></span><span>14.2</span></div>
+<div class="ptoc-sub"><span>14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</span><span class="dots"></span><span>14.3</span></div>
+<div class="ptoc-sub"><span>14.4 案例四：一次内存 UE 故障从告警到更换的全流程</span><span class="dots"></span><span>14.4</span></div>
+<div class="ptoc-sub"><span>14.5 案例五：新机上架验收发现&quot;隐性降频&quot;</span><span class="dots"></span><span>14.5</span></div>
+<div class="ptoc-sub"><span>14.6 五类案例的共同方法论</span><span class="dots"></span><span>14.6</span></div>
+<div class="ptoc-sub"><span>14.7 案例使用建议</span><span class="dots"></span><span>14.7</span></div>
+<div class="ptoc-sub"><span>本章主要参考资料</span><span class="dots"></span><span></span></div>
 <div class="ptoc-group">附录</div>
 <div class="ptoc-item"><span>附录A～E　术语表与速查资料</span><span class="dots"></span><span>APPENDIX</span></div>
+<div class="ptoc-sub"><span>附录A　术语表</span><span class="dots"></span><span>附录A</span></div>
+<div class="ptoc-sub"><span>附录B　主流 DDR5 产品与带宽速查表</span><span class="dots"></span><span>附录B</span></div>
+<div class="ptoc-sub"><span>附录C　参考标准与资料清单</span><span class="dots"></span><span>附录C</span></div>
+<div class="ptoc-sub"><span>附录D　工具速查与实验环境搭建</span><span class="dots"></span><span>附录D</span></div>
+<div class="ptoc-sub"><span>附录E　写作与发布约定</span><span class="dots"></span><span>附录E</span></div>
 </div>
 <div class="print-preface">
   <section class="print-preface-block"><h1>为什么写这本书</h1><p>本人在了解服务器内存条的过程中，查找搜集资料，会发布于公众号存储观察员。这些公众号资料发布没有特定的计划，选题相对独立，每篇往往只讲一个小的主题，相对零散。发布的内容多了之后，我希望把这些资料整理成内容相对完备的资料，作为了解服务器内存条的入门资料。</p>
@@ -79,7 +233,7 @@
 </div>
 
 <main class="print-body">
-<section class="print-chapter" id="ch01"><h1 id="1">第1章　服务器内存综述</h1>
+<section class="print-chapter" id="ch01"><h1 id="第1章-服务器内存综述">第1章　服务器内存综述</h1>
 <blockquote>
 <p>本章目标：建立一张关于"服务器内存"的完整地图。读完你应该能回答：它和桌面内存到底差在哪、DDR 各代人干了什么、这条产业为何从几十家公司收敛到少数寡头、为什么内存价格总在暴涨与崩盘之间循环、一条 DIMM 在 CPU 眼里处于什么位置、以及评价一条内存该看哪些指标。</p>
 </blockquote>
@@ -92,7 +246,7 @@
 <li>峰值带宽不等于业务提速。选型的正确顺序是"先定位瓶颈，再决定买哪种条子"，而不是追最高的 MT/s 数字。</li>
 </ol>
 <hr>
-<h2 id="11">1.1 引子：一条内存条如何决定一台服务器的性能上限</h2>
+<h2 id="11-引子一条内存条如何决定一台服务器的性能上限">1.1 引子：一条内存条如何决定一台服务器的性能上限</h2>
 <p>先看一个在数据中心并不罕见的场景。</p>
 <p>某台双路服务器装了两颗 192 核的处理器，配了 512 GB 内存，用来跑在线推荐服务。运维同学发现一个奇怪现象：业务高峰期，CPU 利用率长期在 30% 上下徘徊，响应延迟却节节攀升，加机器也只能线性缓解，怎么调参都压不下去。</p>
 <p>顺着硬件拓扑往下查，问题浮出水面：这台机器的 24 个内存插槽里，只插了 8 条 32 GB 的 DDR5-4800 RDIMM，而且集中插在少数几个通道上。两颗 CPU 各有 12 个内存通道，理论单路带宽是 460.8 GB/s，实际只启用了一部分通道，可用带宽打了折。192 个核心嗷嗷待哺，运料通道却只开了几条——CPU 不是不想算，是等不到数据。</p>
@@ -100,7 +254,7 @@
 <p>这两个例子恰好说明服务器内存最容易让人误解的地方：<strong>它不是"买大点、买快点就行"的配件，而是一个同时受容量、带宽、延迟、可靠性、功耗和成本约束的子系统</strong>。桌面电脑上，内存更像一个背景板；在服务器里，内存往往是决定整机形态和性能上限的主角之一。</p>
 <p>我们从最基础的问题起步：服务器内存究竟是什么，它在整台机器里扮演什么角色？</p>
 <hr>
-<h2 id="12-dramnand">1.2 内存与存储：DRAM、NAND、持久内存各自的层级与分工</h2>
+<h2 id="12-内存与存储dramnand持久内存各自的层级与分工">1.2 内存与存储：DRAM、NAND、持久内存各自的层级与分工</h2>
 <p>先分清两个常被混用的词：<strong>内存（Memory）</strong>和<strong>存储（Storage）</strong>。</p>
 <p>在程序员的语境里，内存指 CPU 能直接用字节地址读写、断电即失的 DRAM；存储指断电后数据还在的 SSD、硬盘。这个划分并不严谨（后面会讲到的持久内存就模糊了边界），但作为起点够用了。</p>
 <p>计算机之所以需要分层，是因为<strong>速度、容量、成本三者无法兼得</strong>。越靠近 CPU 的介质越快、越贵、容量越小；越远离 CPU 的越慢、越便宜、容量越大。</p>
@@ -129,7 +283,7 @@
 <p><strong>第三，"内存墙"到底指什么。</strong> 过去二十多年，CPU 的核心数和算力增长远超内存延迟的改善速度。核心越多，同时发出的数据请求越多，对内存带宽的挤压越厉害。于是出现了本书后面要反复讨论的几条技术路线：加宽通道、堆高带宽（MRDIMM、HBM）、缩短数据搬运距离（近内存计算）、以及把内存从 CPU 插槽上解耦出来按需调配（CXL）。它们本质上都是在和这堵墙较劲。</p>
 <p><strong>第四，边界正在模糊。</strong> 持久内存（如已退场的 Intel Optane / 3D XPoint，以及 NVDIMM）试图填补 DRAM 与 SSD 之间的空白：既像内存一样按字节寻址，又像存储一样断电不丢数据。这条路线商业上几经起伏，但它提出的问题——"内存和存储的边界该划在哪"——仍然活着，并在 CXL 时代换了一种回答方式（第 13 章）。</p>
 <hr>
-<h2 id="13-vs-ecc-rdimm">1.3 服务器内存 vs 桌面内存：为什么要 ECC、为什么有 RDIMM</h2>
+<h2 id="13-服务器内存-vs-桌面内存为什么要-ecc为什么有-rdimm">1.3 服务器内存 vs 桌面内存：为什么要 ECC、为什么有 RDIMM</h2>
 <p>把一条台式机内存和一条服务器 RDIMM 摆在一起，最直观的差别是：服务器内存条上多了几颗小芯片，还有一颗编号以 "RCD" 开头的逻辑芯片。这些多出来的东西不是堆料，而是由服务器截然不同的设计目标决定的。</p>
 <table>
 <thead>
@@ -172,7 +326,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="ecc">为什么要 ECC</h3>
+<h3 id="为什么要-ecc">为什么要 ECC</h3>
 <p>DRAM 里的比特会无缘无故翻转。宇宙射线、封装材料中的微量 α 粒子、以及器件老化，都可能让一个电容的电荷状态被改写，这叫<strong>软错误（Soft Error）</strong>。它不会损坏硬件，却会静默地改掉一个 bit。</p>
 <p>对一台桌面电脑，一个 bit 翻转可能表现为某个程序崩一次，重启解决。对一台跑数据库、跑虚拟化、跑金融交易的服务器，后果完全不同：一个 bit 落在索引页上，可能让查询结果悄悄错掉，而且没有任何报错——这叫<strong>静默数据损坏（Silent Data Corruption）</strong>，比直接宕机更可怕。</p>
 <p>更麻烦的是，软错误是概率事件，容量越大、条数越多、跑得越久，撞上的概率越高。一台插满 24 条 256 GB 内存的服务器有 6 TB 内存，翻转事件几乎不是"会不会发生"，而是"多久发生一次"。</p>
@@ -181,7 +335,7 @@
 <blockquote>
 <p>一个高频误解：DDR5 颗粒普遍带 <strong>On-Die ECC</strong>，那是颗粒内部为提高自身良率与可靠性做的纠错，CPU 看不见，也<strong>不能替代</strong>服务器级的 ECC RDIMM。第 5 章会把这两层 ECC 的关系讲透。</p>
 </blockquote>
-<h3 id="rdimm">为什么要有 RDIMM</h3>
+<h3 id="为什么要有-rdimm">为什么要有 RDIMM</h3>
 <p>解决了"数据会不会错"，还要解决"插得下、跑得稳"的问题。</p>
 <p>CPU 的内存控制器通过地址/命令总线向所有 DIMM 发指令。桌面平台一通道通常只挂一条内存，负载轻；服务器为了堆容量，一个通道可能挂两条甚至三条 DIMM，双路平台还有更多槽位和更复杂的走线。总线扇出一多，信号完整性就成了硬约束——时钟和命令到达不同 DIMM 的时间偏差、反射、衰减都会让高速信号"糊掉"。</p>
 <p><strong>RDIMM（Registered DIMM，寄存式 DIMM）</strong>的做法是在地址/命令通路上加一颗<strong>寄存时钟驱动器（RCD）</strong>：CPU 先把地址、命令、时钟发给 RCD，由 RCD 整理、重驱动后再分发给本条 DIMM 上的 DRAM 颗粒。相当于在扩音器后面加了一级中继，把 CPU 直接带动的负载从"十几颗颗粒"降为"一条 DIMM 的 RCD"，信号质量大幅提升，容量和速率才能继续往上走。</p>
@@ -233,7 +387,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="14-ddr1-ddr5jedec">1.4 从 DDR1 到 DDR5：JEDEC 标准演进简史</h2>
+<h2 id="14-从-ddr1-到-ddr5jedec-标准演进简史">1.4 从 DDR1 到 DDR5：JEDEC 标准演进简史</h2>
 <p>服务器内存不是各家自己拍脑袋做的。让不同厂商的 CPU、主板、内存条能互相兼容的，是 <strong>JEDEC（固态技术协会）</strong> 制定的 DDR 标准，编号如 JESD79-5 对应 DDR5。标准通常提前数年发布，产品量产还要再等一段时间，所以下表中的"年份"需要区分标准发布与大规模商用。</p>
 <table>
 <thead>
@@ -303,8 +457,8 @@
 </ul>
 <p>这四条路线分别对应本书第 4、7、8 章的内容。理解它们为什么会出现，比记住各自的规格数字更重要。</p>
 <hr>
-<h2 id="15-intel-1103-31">1.5 产业发展史：从 Intel 1103 到「3+1」格局</h2>
-<h3 id="1-kbit">一颗 1 Kbit 芯片开启的产业</h3>
+<h2 id="15-产业发展史从-intel-1103-到31格局">1.5 产业发展史：从 Intel 1103 到「3+1」格局</h2>
+<h3 id="一颗-1-kbit-芯片开启的产业">一颗 1 Kbit 芯片开启的产业</h3>
 <p>1970 年 10 月，Intel 推出 1103——一颗容量只有 1 Kbit（1024 bit）的 DRAM 芯片。按今天的容量算，它连一张高分辨率照片都存不下，却做成了件大事：两年内它取代磁芯存储器，成为全球销量最大的半导体存储器，把每 bit 成本压到约 1 美分，也把 Intel 从一家存储器公司推上了 CPU 霸主的起跑线。</p>
 <figure class="book-figure">
   <img src="assets/intel-1103.jpg" alt="Intel C1103（1103）1 Kbit DRAM 芯片实物" width="720">
@@ -313,7 +467,7 @@
 
 <p>DRAM 的概念来得更早。1966 年，IBM 的 Robert H. Dennard 提出用「一个晶体管 + 一个电容」（1T1C）存储一位数据的构想，1968 年获得专利；同年仙童（Fairchild）做出 256 bit 的早期样品，1969 年 Advanced Memory Systems 把 1024 bit MOS DRAM 商业化。但真正让 DRAM 成为一门大生意的，是 Intel 1103 的量产与标准化。此后半个多世纪，这条赛道上先后挤进过三十到五十家公司（统计口径不同，见下文），又一家家退出、破产或被并购，最终只剩三星、SK 海力士、美光三家长期主导；近年随着中国大陆长鑫存储实现规模化量产，才出现「3+1」的新格局。</p>
 <p>为什么一个支撑整个数字世界的行业，反而容不下几家厂商？把这段历史顺着时间线走一遍，答案自然浮现。</p>
-<h3 id="_1">五个阶段：产业重心的四次迁移</h3>
+<h3 id="五个阶段产业重心的四次迁移">五个阶段：产业重心的四次迁移</h3>
 <p><strong>第一阶段（1966—1979）：美国开创，Intel 与 Mostek 接力。</strong> 70 年代上半期的主角是 Intel；下半期则换成了 Mostek。1973 年，Mostek 推出 MK4096（4 Kbit），首次把行地址与列地址复用到同一组引脚上、分两个周期送入，引脚数几乎减半——这个「行列地址复用」的设计沿用至今，是 DRAM 封装成本能一路降下来的关键。1976 年的 MK4116（16 Kbit）一度拿下全球七成以上份额。1978 年，四位 Mostek 前员工在爱达荷州创立美光（Micron），从给 Mostek 做设计起步，后来成为美国 DRAM 的独苗。1979 年 Mostek 被联合技术（UTC）收购，人才流失与战略摇摆使其逐渐掉队，1985 年转手法国 Thomson，最终并入意法半导体。</p>
 <p><strong>第二阶段（1980—1989）：日本反超，美国集体退场。</strong> 日本在通产省「超大规模集成电路（VLSI）计划」推动下，由 NEC、日立、东芝、三菱、富士通、松下、OKI、三洋等综合电机与电子集团同时入场，凭借制造良率、质量一致性与成本优势迅速扩大份额。1981 年日本在 64 Kbit DRAM 上超过美国，1985 年已占全球六成以上，到 80 年代中后期一度接近八成。导火索是 1983—1985 年游戏机市场崩盘（Atari Shock）叠加 PC 需求降温，而同期扩产的新产线集中投产：64 Kbit DRAM 单价在 18 个月内从约 3.50 美元跌到约 0.35 美元，跌幅约九成，美系厂商合计亏损超 10 亿美元。1985 年，Gordon Moore 决定让 Intel 退出 DRAM，把资源全部押注微处理器；国家半导体、仙童、摩托罗拉等也相继离场。到 80 年代末，美国只剩美光、德州仪器（TI）和自供为主的 IBM，而全球仍有约 30 家厂商在竞争。1985 年《美日半导体协议》与随后广场协议带来的日元升值，进一步改写了竞争格局。</p>
 <p><strong>第三阶段（1990—1999）：韩国逆周期追赶，日本由盛转衰。</strong> Windows 95 带动 PC 普及，1995 年全球半导体资本开支大增，美光以激进低价掀起「Micron Shock」；1996 年 16 Mbit DRAM 均价由约 43.25 美元跌至约 9.70 美元，跌幅约 78%。三星（1974 年进入半导体、1983 年推出 64 Kbit DRAM）与现代电子（1983 年成立）则在低谷期坚持逆周期投资，1992 年三星超越 NEC 成为全球第一，并长期守住这一位置。1997 年亚洲金融危机中韩元大幅贬值，出口成本下降反而增强了韩国厂商的价格竞争力，韩国 DRAM 份额从 1987 年的约 5% 升至 1998 年的约 40.9%，首次超过日本；美光则于 1998 年收购 TI 的存储业务，跃居全球第二。1999 年是整合大年：现代半导体合并 LG 半导体（后更名 Hynix）；日立与 NEC 合并 DRAM 业务成立尔必达（Elpida，三菱电机 2003 年并入）；IBM 退出与东芝的合资厂并逐渐脱身，飞利浦随之退出；东芝的 DRAM 业务于 2001 年售予美光。</p>
@@ -326,7 +480,7 @@
     TRI --> THREE["三寡头<br/>三星 / SK海力士 / 美光<br/>合计超九成"]
     THREE --> PLUS["2020s 3+1<br/>长鑫存储量产入局"]
 </div>
-<h3 id="_2">曾经有过多少家公司，又去了哪里</h3>
+<h3 id="曾经有过多少家公司又去了哪里">曾经有过多少家公司，又去了哪里</h3>
 <p>不同资料对「历史上一共有多少家 DRAM 厂商」口径不一：芯思想研究院整理的全球 DRAM 厂商变迁图列出约 30 家较有代表性的企业；一些产业回顾则把 80 年代曾涉足或小批量生产 DRAM 的公司合计为 40～50 家。无论按哪种口径，趋势都极其一致——<strong>从几十家到二十余家，再到五家，最后到三家主力加一家新进入者</strong>。</p>
 <p>下表按地区梳理主要玩家与结局，便于对照上文的时间线：</p>
 <table>
@@ -378,16 +532,16 @@
 <blockquote>
 <p>口径说明：上表按「是否曾自主量产或主导 DRAM 产品」收录，合资厂、纯代工厂与仅短暂试产者未逐一列出；不同资料对厂商计数存在差异，重点在于产业集中度一路抬升这一事实。</p>
 </blockquote>
-<h3 id="_3">为什么这个行业容不下太多玩家</h3>
+<h3 id="为什么这个行业容不下太多玩家">为什么这个行业容不下太多玩家</h3>
 <p>把这张名单和周期史放在一起看，DRAM 的行业结构几乎是被三条硬约束「压」出来的：</p>
 <p><strong>第一，产品高度标准化，没有差异化护城河。</strong> JEDEC 规定好了引脚、时序与封装，同规格颗粒谁家都能做、整机厂可直接互换。价格由供需决定，涨价时所有玩家同时扩产，跌价时谁也逃不掉——这与 CPU、GPU 靠架构和生态形成定价权截然不同。</p>
 <p><strong>第二，资本开支与规模经济门槛持续抬升。</strong> 一座 12 英寸存储晶圆厂从动工到满产通常要 18～36 个月，投资动辄上百亿美元；工艺每推进一代，单晶圆 bit 产出提升约四到五成，跟不上微缩节奏的产能会迅速失去成本竞争力。产线一旦开动，折旧与人员成本刚性，哪怕价格跌破现金成本，停产的损失往往比继续卖更大。</p>
 <p><strong>第三，逆周期博弈天然淘汰弱者。</strong> 资金雄厚、能承受连续亏损的厂商，会在低谷期逆势扩产，进一步压低价格，把高杠杆对手挤出市场；熬过出清后再收割上行期利润。三星在 90 年代到 2008 年反复使用这一策略，代价是行业一次次血洗，结果则是集中度单向上升。</p>
 <p>理解了这段历史，再看第 1.11 节那张「只剩三家原厂 + 长鑫」的产业链地图，就不会觉得那是偶然的市场结果，而是半个世纪周期筛出来的格局。</p>
 <hr>
-<h2 id="16-dram">1.6 周期律：为什么 DRAM 总在暴涨与崩盘之间循环</h2>
+<h2 id="16-周期律为什么-dram-总在暴涨与崩盘之间循环">1.6 周期律：为什么 DRAM 总在暴涨与崩盘之间循环</h2>
 <p>如果说产业史讲的是「谁活了下来」，周期律讲的则是「为什么他们反复经历同样的生死起伏」。DRAM 被称为半导体行业周期性最强的品类，不是修辞——从 1980 年代至今，它大约走完八轮完整周期，目前正处在第九轮（AI 驱动）之中，轨迹惊人地相似。</p>
-<h3 id="_4">一个自我强化的闭环</h3>
+<h3 id="一个自我强化的闭环">一个自我强化的闭环</h3>
 <div class="mermaid">flowchart TB
     A["需求回暖<br/>PC / 手机 / 云 / AI"] --> B["供不应求，价格上涨<br/>厂商盈利大增"]
     B --> C["大规模资本开支<br/>新建晶圆厂 + 制程升级"]
@@ -403,7 +557,7 @@
 <li><strong>制程微缩带来的「隐形供给」</strong>：即便不新建厂房，制程从 20 nm 走向 1X/1Y/1Z nm，每代单片晶圆 bit 产出提升约 40%～50%，供给同样在悄悄增长。</li>
 <li><strong>长链条与牛鞭效应</strong>：从终端需求到整机、模组、颗粒、设备，交付链条长达数月甚至数年，恐慌备货与重复下单会把短期需求放大数倍，退潮时又变成双倍库存。</li>
 </ul>
-<h3 id="_5">历次周期：需求引擎在换，剧本没换</h3>
+<h3 id="历次周期需求引擎在换剧本没换">历次周期：需求引擎在换，剧本没换</h3>
 <table>
 <thead>
 <tr>
@@ -473,21 +627,21 @@
 <blockquote>
 <p>口径说明：不同机构按现货价、合约价或特定颗粒型号统计，跌幅数字差异较大，上表取多个公开来源的量级区间；其共同指向是<strong>下行期跌幅常达 50%～90%，且远低于现金成本的情况并不罕见</strong>。</p>
 </blockquote>
-<h3 id="_6">三个值得记住的周期切片</h3>
+<h3 id="三个值得记住的周期切片">三个值得记住的周期切片</h3>
 <p><strong>1985 年：价格战改写国家队。</strong> 日本厂商依托综合集团的资金成本与制造良率，在 64 Kbit 上以低价抢占市场，18 个月内把单价从 3.50 美元打到 0.35 美元。Intel 连年亏损后选择退出，把资源转向微处理器——这个「止损」决定后来成就了 x86 时代，也说明在标准化大宗品上死磕，未必是理性的长期选择。</p>
 <p><strong>2008—2012 年：救助救不了周期。</strong> 奇梦达拿到州政府、母公司与合作银行拼凑的救助承诺，仍因资金规模不足以升级产线而破产；尔必达作为日本「国家队」，社长试图以破产逼银行团继续展延债务，最终弄假成真，以约 4480 亿日元债务收场。两家公司倒下的直接原因不同，根本原因相同：价格跌破现金成本时，现金流比技术更先耗尽。</p>
 <p><strong>2022—2023 年：三寡头也未能免疫。</strong> 疫情透支、库存高企叠加前期扩产，DRAM 合约价从高点到 2023 年三季度下跌约 68%，三大原厂集体陷入深度亏损，被迫大幅减产与削减资本开支。这次没有新玩家破产，因为能退出的早已退出；出清方式变成「集体减产 + 推迟制程升级」，周期被钝化，但没有被取消。</p>
-<h3 id="ai">这轮 AI 周期，不一样在哪里</h3>
+<h3 id="这轮-ai-周期不一样在哪里">这轮 AI 周期，不一样在哪里</h3>
 <p>2024 年以来的上行由 AI 算力基建驱动，与以往 PC、手机换机潮确有两处实质差别：一是需求主体从消费者变成大型云厂商的长期资本开支，单机 DRAM 与 HBM 用量数倍于传统服务器；二是 HBM 单位 bit 消耗的晶圆面积约为普通 DRAM 的 2～4 倍，还要占用先进封装产能，扩产 HBM 会直接挤占通用 DRAM 供给。同时，经历 2022—2023 年巨亏后，原厂对资本开支更克制，并大量采用带价格区间的长期供货协议（LTA），价格波动被部分熨平。</p>
 <p>但「不一样」不等于「没有周期」。历史反复证明，当利润足够高、资本开支重新加速，新产能会在一两年后集中落地；国家级半导体投资计划与新进入者的扩产，也会不断测试寡头之间的产能默契。更稳妥的判断是：<strong>AI 拉长并抬高了这一轮周期，却没有改写「需求—扩产—过剩—出清」这条底层规律</strong>。</p>
-<h3 id="_7">对工程师与采购者的三点启示</h3>
+<h3 id="对工程师与采购者的三点启示">对工程师与采购者的三点启示</h3>
 <ol>
 <li><strong>看价不要只看当下，要看产能周期</strong>：判断未来一两年的供给，重点不是今天的现货价，而是两年前开工的晶圆厂何时满产、以及原厂资本开支是扩张还是收缩。</li>
 <li><strong>把「周期性」纳入服务器规划</strong>：内存价格大涨时，提前锁定合规的替代容量/速率组合与多供应商 QVL，比临时改 BOM 成本低得多；在下行期采购，则要注意库存与保修、批次一致性。</li>
 <li><strong>区分技术迭代与供给冲击</strong>：DDR5、MRDIMM、HBM 带来的单价上升，一部分是技术溢价，一部分是周期溢价。两者混在一起看，容易把涨价误判为「新标准必然更贵」，也容易在跌价时误判为「新技术不值钱」。</li>
 </ol>
 <hr>
-<h2 id="17-cpu">1.7 从 CPU 看内存：内存墙、缓存层级与一次访存的代价</h2>
+<h2 id="17-从-cpu-看内存内存墙缓存层级与一次访存的代价">1.7 从 CPU 看内存：内存墙、缓存层级与一次访存的代价</h2>
 <p>前面从产业与周期的角度看了 DRAM 这门生意，现在把视角拉回一颗 CPU 内部，回答一个更根本的问题：<strong>服务器为什么非要挂那么多内存条，而且总嫌它不够快？</strong></p>
 <p>一切始于一个不停转的循环：取指 → 译码 → 执行。程序本质上是一张指令清单，CPU 每秒把这个循环重复几十亿次。一句 <code>c = a + b</code> 会被编译器拆成几条指令，绕循环几圈。处理器真正做算术的部件是 ALU（算术逻辑单元），操作数则来自数量只有几十个、每个 64 位的寄存器。一次 64 位加法在 ALU 里只占时钟一拍的一小部分——<strong>算得很便宜，贵的是把数字运过来</strong>。</p>
 <div class="mermaid">flowchart LR
@@ -512,7 +666,7 @@
 <p>一个留给工程师的视角：看到一颗新芯片或一条新内存，先问它"在等什么、又打算怎么少等一点"。缓存、流水线、多通道、MRDIMM、HBM、CXL，全都是这道题的不同解法。顺带一提，每种"避免等待"的技巧也有代价——2018 年的 Spectre 漏洞就利用推测执行在缓存里留下的痕迹泄露信息，安全补丁甚至反过来影响了性能。</p>
 </blockquote>
 <hr>
-<h2 id="18-cpu-dimm-rank-bank">1.8 服务器内存子系统全貌：CPU → 内存控制器 → 通道 → DIMM → Rank → Bank</h2>
+<h2 id="18-服务器内存子系统全貌cpu--内存控制器--通道--dimm--rank--bank">1.8 服务器内存子系统全貌：CPU → 内存控制器 → 通道 → DIMM → Rank → Bank</h2>
 <p>现在把视角拉到整机，看看一条内存条在 CPU 眼里究竟处于哪一层。</p>
 <div class="mermaid">flowchart TB
     CPU["CPU Socket<br/>（如 AMD EPYC 9005 / Intel Xeon 6）"]
@@ -542,9 +696,9 @@
 <p>动手算一笔：AMD EPYC 9965 支持 12 通道 DDR5-6400，单路理论带宽 = 6400 MT/s × 8 Byte × 12 = <strong>614.4 GB/s</strong>，与官方规格一致；2DPC 下每条 256 GB 时，单路最大容量 = 12 × 2 × 256 GB = <strong>6 TB</strong>。带宽和容量两条公式，后面选型时会反复用到。</p>
 </blockquote>
 <hr>
-<h2 id="19-rank">1.9 Rank 到底是什么：片选、位宽与常见误区</h2>
+<h2 id="19-rank-到底是什么片选位宽与常见误区">1.9 Rank 到底是什么：片选、位宽与常见误区</h2>
 <p>规格标签上的 <code>2Rx4</code>、<code>4Rx4</code>，其中的 <code>R</code> 就是 Rank。它是最容易被望文生义的概念：有人把它当成「内存列」，有人按正反面芯片数量去数，也有人把它和 Bank 混为一谈。把 Rank 讲清楚，后面读容量公式、3DS 逻辑排、EDAC 日志和平台 QVL 都会顺很多。</p>
-<h3 id="rank">一个 Rank = 一组并肩工作、拼满位宽的颗粒</h3>
+<h3 id="一个-rank--一组并肩工作拼满位宽的颗粒">一个 Rank = 一组并肩工作、拼满位宽的颗粒</h3>
 <p>Rank 的英文本义是「一队并肩排开的士兵或警察」（a single line of soldiers or police officers drawn up abreast）。放到内存里，它指<strong>共享同一个片选信号（CS#）、在同一时刻被一起访问的一组 DRAM 芯片</strong>。这组芯片合起来，正好填满一次访问所需的数据位宽：普通 DIMM 是 64 bit，带 ECC 的服务器 DIMM 是 72 bit（DDR5 的两个 32-bit 子通道各带 8 bit ECC）。</p>
 <figure class="book-figure">
   <img src="assets/rank-soldiers.jpg" alt="Rank 词源：一队士兵并肩排成一排的历史照片" width="640">
@@ -594,19 +748,19 @@
     R1 --> D1["同时被选中<br/>一起读写"]
 </div>
 <p>用「小工干大活、一起上」来理解很直观：单颗 x8 颗粒一次只送 8 bit，64 bit 数据就必须 8 颗同时出力；这 8 颗绑定在同一条片选线上，便构成一个 Rank。服务器偏爱 x4 颗粒，一个 Rank 需要 16 颗数据颗粒加 2 颗 ECC 颗粒，原因不只是凑位宽，更是为了能做符号级纠错 Chipkill（第 5 章）。</p>
-<h3 id="_8">靠片选线寻址，不靠地址线</h3>
+<h3 id="靠片选线寻址不靠地址线">靠片选线寻址，不靠地址线</h3>
 <p><strong>Rank 之间不是靠地址线区分的，而是靠各自独立的片选线</strong>：控制器拉低 <code>CS0#</code> 就访问 Rank 0，拉低 <code>CS1#</code> 就访问 Rank 1；地址、命令与数据总线则是共享的。同一片选组内，同一时刻只能有一个 Rank 被选中；在不同 Rank 之间轮换访问，要满足片选切换时序（如 <code>tRTRS</code>，Rank-to-Rank 切换间隔），读写方向切换还要付总线转向代价（如 <code>tRTW</code>，Read-to-Write 转换）。这些约束在 Rank 数多、2DPC 满插的平台上尤其敏感，也是高 Rank 配置容易触发降频的原因之一。</p>
 <p>把层级链完整串起来，Rank 的位置就很清楚了：</p>
 <p><strong>Channel（通道）→ DIMM → Rank → Bank Group → Bank → Row / Column</strong></p>
 <p>Rank 在 DIMM 之下、Bank Group 之上，既不属于行列地址，也不等同于 Bank（第 3 章 3.4 节会从单元一路上溯到 Rank）。</p>
-<h3 id="rank-rank">双面不等于双 Rank，颗粒数也不等于 Rank 数</h3>
+<h3 id="双面不等于双-rank颗粒数也不等于-rank-数">双面不等于双 Rank，颗粒数也不等于 Rank 数</h3>
 <p>这是最常见的误判：<strong>「面（Side）」看芯片贴在 PCB 的哪一侧，「Rank」看片选信号怎么分组，两者是独立概念。</strong></p>
 <ul>
 <li>正反两面都贴了颗粒，但如果两面的芯片共享同一个 <code>CS#</code>，它仍然是单 Rank（1R）；</li>
 <li>只有两面各自使用独立片选，才算 2R；同样，单面贴满颗粒也可能做成 2R。</li>
 </ul>
 <p>因此，判断一条内存是几 Rank，不能靠数颗粒、更不能靠看正反面，而要看标签上的 <code>1R/2R/4R</code> 或 SPD 中记录的 Rank 与片选信息（第 4、9 章）。</p>
-<h3 id="rank_1">常见 Rank 数与平台上限</h3>
+<h3 id="常见-rank-数与平台上限">常见 Rank 数与平台上限</h3>
 <table>
 <thead>
 <tr>
@@ -639,30 +793,30 @@
 </tbody>
 </table>
 <p>DDR4 与 DDR5 协议层面，每通道的片选编码通常最多支持 8 个 Rank（含 3DS 堆叠带来的逻辑排）；但<strong>实际上限由 CPU 内存控制器与模组类型决定</strong>：消费级平台一般每通道只认 2 个 Rank，支持 LRDIMM 的服务器平台才能吃满更多。单条 DIMM 通常不超过 4 个物理 Rank，借 3DS 堆叠与数据缓冲后，服务器模组可以做到 8R（第 2 章 2.6 节）。</p>
-<h3 id="rank_2">更多 Rank 不等于更高带宽</h3>
+<h3 id="更多-rank-不等于更高带宽">更多 Rank 不等于更高带宽</h3>
 <p>一个容易想当然的结论是「Rank 越多越快」，其实不然：<strong>带宽上限由通道数与接口速率决定，Rank 数不会把带宽成倍放大。</strong> 多 Rank 的真正价值在于允许更多行（Row）同时保持打开、更多行缓冲并行工作，从而提升内存级并行度（MLP），对随机访问和交织负载更有帮助——这才是服务器内存偏爱 2R/4R 的原因。代价则是总线负载加重、片选切换与时序约束更严，满插时往往需要降频（第 9 章）。</p>
-<h3 id="_9">它有中文名吗</h3>
+<h3 id="它有中文名吗">它有中文名吗</h3>
 <p><strong>没有约定俗成的译名，业界直接用英文 Rank。</strong> 三星、金士顿的中文资料与国内硬件社区大多如此，商品标注也统一写作 <code>1R / 2R / 4R</code>。若一定要找汉字，「排」最贴近本义，偶尔可见「物理排」的写法；但它容易与已经定型的「行（Row）、列（Column）」产生联想冲突，而 Rank 恰恰和行列不在一个层面上，这大概也是它始终没被翻译过来的原因。</p>
 <blockquote>
 <p>一个常见误译是把 Rank 称作「内存列」，或把它与 Bank 混为一谈。写文档、做沟通时直接写 Rank，全行业通行，最不容易产生歧义。</p>
 <p>资料说明：本节的「一排士兵」类比与 Rank 通俗框架参考公众号「存储观察员」《内存条上的 Rank 是什么？》（存储技术员，2026-11-12）；片选切换时序、ECC 位宽与协议上限部分按 JEDEC 规范及本书口径作了补充与校订。</p>
 </blockquote>
 <hr>
-<h2 id="110-ras">1.10 核心指标解剖：容量、速率、带宽、时序、功耗、RAS</h2>
+<h2 id="110-核心指标解剖容量速率带宽时序功耗ras">1.10 核心指标解剖：容量、速率、带宽、时序、功耗、RAS</h2>
 <p>拿到一条内存条的规格标签，上面通常写着"DDR5 6400 MT/s 64GB 2Rx4 ECC RDIMM"。这一串字符里藏着六类指标，逐一拆开。</p>
-<h3 id="_10">容量</h3>
+<h3 id="容量">容量</h3>
 <p>单条容量由颗粒密度、颗粒数量、Rank 数与堆叠层数共同决定。DDR5 时代单条 RDIMM 常见 32 GB ~ 128 GB，用 3DS 堆叠可以做到 256 GB 甚至更高。整机容量还要乘以通道数、DPC 和 CPU 路数，并受 CPU 地址空间与平台验证上限约束——不是插满插槽就一定能用满。</p>
-<h3 id="_11">速率与带宽</h3>
+<h3 id="速率与带宽">速率与带宽</h3>
 <p><strong>速率单位写 MT/s（Mega Transfers per second，每秒百万次传输），不是 MHz。</strong> 因为 DDR 在时钟上下沿各传一次，DDR5-6400 的实际时钟是 3200 MHz，但每秒传输 6400 百万次，所以标 6400 MT/s。有人把内存叫"DDR5 3200 MHz"，严格讲是把时钟频率当成了数据速率。</p>
 <p>带宽的换算很直接：</p>
 <blockquote>
 <p><strong>理论带宽 = 数据速率 (MT/s) × 总线位宽 (bit) ÷ 8</strong></p>
 </blockquote>
 <p>一个 64-bit 通道跑 DDR5-6400，就是 6400 × 8 = 51.2 GB/s；12 个通道合计 614.4 GB/s。注意这是<strong>理论峰值</strong>，实际能跑出来的有效带宽会受地址行冲突、读写方向切换、刷新占用、NUMA 放置、交织策略等影响，STREAM 实测通常低于理论值（第 10 章会带大家亲手测）。</p>
-<h3 id="_12">时序</h3>
+<h3 id="时序">时序</h3>
 <p>标签上的 CL、tRCD、tRP 等数字描述的是延迟，单位是时钟周期。以 CAS Latency（CL）为例，绝对延迟 = CL ÷ 时钟频率。</p>
 <p>这里有个经典反直觉点：DDR4-3200 常见 CL22，时钟 1600 MHz，CAS 延迟约 13.75 ns；DDR5-4800 常见 CL40，时钟 2400 MHz，CAS 延迟约 16.7 ns。数字看着"变慢了"，但 DDR5 的带宽近乎翻倍，且突发长度、子通道并发等机制不同，整体吞吐反而更好。<strong>不要脱离工作负载单独比较不同代际的 CL 数值。</strong></p>
-<h3 id="_13">功耗与热</h3>
+<h3 id="功耗与热">功耗与热</h3>
 <p>电压从 DDR4 的 1.2 V 降到 DDR5 的 1.1 V，但速率、容量与颗粒堆叠密度都在涨，单条功耗并不必然下降。在 24 条 DIMM 的高密度配置里，哪怕单条只有十几瓦，合计也是数百瓦的热负荷，还要算进机箱风道与散热成本。服务器内存条上的温度传感器（TS）和 PMIC 会配合平台做温度监控与动态降频，避免过热引发错误（第 4、5 章）。</p>
 <h3 id="ras">RAS</h3>
 <p>RAS 是 Reliability（可靠性）、Availability（可用性）、Serviceability（可维护性）的缩写，是服务器内存区别于桌面内存最本质的软指标，却很难从规格标签上直接读出来：</p>
@@ -714,7 +868,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="111">1.11 产业链地图：谁在造一条服务器内存条</h2>
+<h2 id="111-产业链地图谁在造一条服务器内存条">1.11 产业链地图：谁在造一条服务器内存条</h2>
 <p>一条内存条背后，是一条分工相当清晰的产业链。搞清楚各家的位置，后面读技术资料和厂商白皮书会顺畅很多。</p>
 <div class="mermaid">flowchart LR
     A["DRAM 原厂<br/>三星 / SK 海力士 / 美光 / 长鑫等"] --> C["模组厂<br/>原厂模组 + 第三方模组"]
@@ -732,9 +886,9 @@
 <p><strong>服务器 OEM/ODM 与云厂商</strong>负责把内存接入整机，做 BIOS/固件调校、信号完整性验证和 QVL（合格供应商列表）认证。很多"内存兼容性问题"最终要落到这一层的固件与平台验证上。</p>
 <p><strong>标准组织与 CPU 平台</strong>制定规则：JEDEC 定 DDR 规范，CXL 联盟定内存解耦规范，而 Intel / AMD / ARM 决定自家 CPU 支持多少个通道、多高速度、哪些模组类型。买内存前先看 CPU 平台的 QVL，就是这条链路的直接体现。</p>
 <hr>
-<h2 id="112">1.12 市场信息：盘子有多大、链条怎么分、去哪里盯行情</h2>
+<h2 id="112-市场信息盘子有多大链条怎么分去哪里盯行情">1.12 市场信息：盘子有多大、链条怎么分、去哪里盯行情</h2>
 <p>前面 1.5 节讲了「谁活了下来」，1.6 节讲了「价格为什么反复大起大落」，1.10 节画出了「谁在造一条内存条」的静态分工。但落到实际工作里，还有三个问题绕不开：<strong>这个市场到底有多大？价值集中在哪些环节？该去哪里看价格、产能和份额的最新变化？</strong> 对采购、备货、替代料号评估，乃至判断一条产线值不值得投，这三个问题和技术指标同样重要。</p>
-<h3 id="_14">市场有多大：先分清口径，再谈数字</h3>
+<h3 id="市场有多大先分清口径再谈数字">市场有多大：先分清口径，再谈数字</h3>
 <p>服务器内存条不是孤立市场，它嵌在「全球 DRAM 市场」这个大盘子里。谈规模时最容易犯的错，是把不同机构、不同统计边界的数字直接放在一起比较。下表用可核验的季度实际数作锚，再补充细分口径：</p>
 <table>
 <thead>
@@ -776,7 +930,7 @@
 <p>口径提醒：市场规模的年度预测在暴涨年份尤其容易失真，2025—2026 年这一轮 AI 驱动的上行周期里，各机构对「全年 DRAM 营收」的预测相差可达一倍以上。做方案或写报告时，优先引用<strong>已发布的季度实际数</strong>并注明来源与统计边界，少用未经核实的全年预测。</p>
 </blockquote>
 <p>结构上也发生了历史性切换：过去 DRAM 的主要买家是手机和 PC，如今数据中心与 AI 服务器成了第一引擎。这意味着内存价格的波动，越来越多地由云厂商资本开支、HBM 对先进产能的挤占和长期供货协议（LTA）共同决定，而不是某一年手机卖得好不好——1.6 节里那套「需求—扩产—过剩—出清」的闭环，主角换成了 AI 与 CSP，剧本依旧。</p>
-<h3 id="_15">产业链的价值分布与集中度</h3>
+<h3 id="产业链的价值分布与集中度">产业链的价值分布与集中度</h3>
 <p>1.10 节从「谁做什么」画了分工图；换成市场视角，还要看每个环节的<strong>集中度、议价权和价值量</strong>：</p>
 <div class="mermaid">flowchart LR
     A["上游材料与设备<br/>硅片 / 光刻胶 / 靶材<br/>光刻 / 刻蚀 / 薄膜设备"] --> B["DRAM 颗粒<br/>IDM 为主<br/>前三家约九成"]
@@ -824,7 +978,7 @@
 </tbody>
 </table>
 <p>看得出来，<strong>利润与议价权高度集中在「颗粒」和「接口芯片」两端</strong>，模组与整机环节更考验周转效率、品质一致性和客户认证。这也解释了为什么 1.5 节的产业史里，最终倒下的是颗粒厂，而接口芯片能长期维持三寡头格局。</p>
-<h3 id="_16">去哪里看市场信息：按用途分四层</h3>
+<h3 id="去哪里看市场信息按用途分四层">去哪里看市场信息：按用途分四层</h3>
 <p>行情信息不是越多越好，关键是分清「价格」「产业」「公司」「平台」四类来源各自能回答什么问题：</p>
 <table>
 <thead>
@@ -863,7 +1017,7 @@
 </tbody>
 </table>
 <p>对做贸易、备货或方案选型的人来说，一个实用组合是：<strong>用 DRAMeXchange 看合约价与季度排名定方向，用 CFM 看中文渠道现货报价看短期波动，用原厂公告与 OEM QVL 核实供货与兼容性</strong>。三者交叉验证，比只盯任何一个单一数字都可靠。</p>
-<h3 id="_17">读行情的五条纪律</h3>
+<h3 id="读行情的五条纪律">读行情的五条纪律</h3>
 <ol>
 <li><strong>分清四种价格</strong>：合约价、现货价、渠道价、长协（LTA）价不是一回事。现货价反应最快但样本杂乱，渠道价对库存最敏感，合约价代表原厂与大客户的季度成交，长协价则把波动锁进合同；把它们的涨跌幅直接比较，容易得出错误结论。现货与合约为什么会各走各的，见 1.13 节。</li>
 <li><strong>营收涨不等于需求涨</strong>：涨价同样能推高营收。判断真实景气，要拆开看<strong>位元出货量（bit shipment）</strong>与<strong>平均销售单价（ASP）</strong>——量价齐升是需求拉动，只有价涨量缩则往往是供给受限。</li>
@@ -872,13 +1026,13 @@
 <li><strong>别把预测当事实</strong>：年度市场规模预测在剧烈波动期分歧极大，宁可用已公布的季度实际数做锚，再叠加自己的需求测算。</li>
 </ol>
 <hr>
-<h2 id="113-lta">1.13 两种价格：现货价、合约价与 LTA 为什么各走各的</h2>
+<h2 id="113-两种价格现货价合约价与-lta-为什么各走各的">1.13 两种价格：现货价、合约价与 LTA 为什么各走各的</h2>
 <p>大多数人购买商品只有一个价格。实际上对于大宗商品如金银石油等，往往会有两个价格，一个是马上就买的现货价格，一个是约定未来一定时间会买的期货价格。期货价是买卖双方不希望价格涨跌过大，提前约定双方接受的价格。服务器内存条乃至存储行业普遍存在两种价格。</p>
 <blockquote>
 <p>名词口径：引子里的「期货价」是理解「提前约定价格」的直观类比；内存行业的通行叫法是<strong>现货价（spot price）</strong>与<strong>合约价（contract price）</strong>，后者更接近锁量锁价的长期供货协议（LTA），而不是交易所里标准化交易的期货合约。本节按行业口径展开。</p>
 </blockquote>
 <p>2026 年 12 月下旬，DDR5 现货报价回落并一度低于此前设定的合约价。同一条服务器 DDR5 RDIMM，为什么会在市场上同时出现两个价格？答案不在「涨跌」本身，而在<strong>交易结构</strong>。</p>
-<h3 id="rdimm_1">同一条 RDIMM，为什么有两个价格</h3>
+<h3 id="同一条-rdimm为什么有两个价格">同一条 RDIMM，为什么有两个价格</h3>
 <p><strong>DRAM 不是单一价格的商品，它至少在「现货」和「合约」两个市场里被分别定价。</strong>现货市场交易的是尚未提前锁定去路的边际供给，颗粒与模组都有公开的日度或周度均价，对即时供需、渠道库存和预期变化反应很快；合约市场则是原厂与大客户按季度或更长期谈定的采购价，对应确定的分配量与交付节奏。LTA（长期供货协议）把周期进一步拉长，通常同时锁量与锁价：可以是固定价、封顶价，也可以是带价格调整条款的区间。</p>
 <p>据 TrendForce 12 月 23 日公开报价的媒体转述，DDR5 16Gb 颗粒平均现货价回落至 50.83 美元，低于 11 月设定的 51 美元固定合约价；服务器级 32GB DDR5 RDIMM 现货价自 10 月高点回落逾四成。这些都是特定时点、特定规格的市场均价，不等于某一家客户的成交价。</p>
 <table>
@@ -912,7 +1066,7 @@
 </tbody>
 </table>
 <p>表 1-1 · 三种 DRAM 定价口径的机制对照，具体条款以合同为准</p>
-<h3 id="_18">现货先动、合约后动：传导时滞从哪来</h3>
+<h3 id="现货先动合约后动传导时滞从哪来">现货先动、合约后动：传导时滞从哪来</h3>
 <p><strong>现货是边际价格的「哨兵」，合约是存量成本的「压舱石」，两者之间天然隔着一层时间。</strong>需求转弱时，最先收缩的是没有长约保护的现货买家与渠道：报价有效期缩短、先去化库存、补单延后，现货迅速下滑；而原厂与已签长约的大客户仍按原条款执行，合约价要等到续签窗口才重新定价。紧缺期的顺序恰好相反——现货先涨，合约随后跟涨。</p>
 <div class="mermaid">flowchart LR
     A["需求 / 库存 / 预期变化"] --> B["现货价<br/>日度或周度更新<br/>最先反应"]
@@ -922,7 +1076,7 @@
 </div>
 <p>图 1-3 · 现货与合约的传导时滞与交叉示意，仅说明机制，不代表具体价格曲线</p>
 <p>TrendForce 此前也指出，受 LTA 定价机制影响，部分供应商的服务器 DRAM 涨价幅度会滞后于市场均值。换句话说，「现货跌破合约价」描述的是<strong>边际成交与存量合约的短暂错位</strong>，并不等于全行业成本已经同幅回落。</p>
-<h3 id="_19">谁在放大背离：库存、采购节奏与客户分层</h3>
+<h3 id="谁在放大背离库存采购节奏与客户分层">谁在放大背离：库存、采购节奏与客户分层</h3>
 <p><strong>同一周下单的两家服务器厂商，拿到的价格可能完全不同，因为背后是两份不同时点签下的合同。</strong></p>
 <ul>
 <li>有多年期 LTA 的云厂商：合约内量受锁价保护，只有增量部分暴露在新报价与现货上；</li>
@@ -930,13 +1084,13 @@
 <li>没有稳定配额的中小买家与渠道：从模组厂或分销商拿尾量，既跟随合约，又叠加渠道溢价与现货波动。</li>
 </ul>
 <p>库存水平进一步改变节奏：下游去库存会让现货跌得更快，一旦开始补库，现货又往往先于合约反弹。看报价先问三件事——<strong>是现货还是合约、是颗粒还是 RDIMM 模组、是预测还是已成交</strong>；混在一起看，很容易得出相反结论。</p>
-<h3 id="_20">把三件事分开看，才不会误判</h3>
+<h3 id="把三件事分开看才不会误判">把三件事分开看，才不会误判</h3>
 <p><strong>价格成因、价格口径与价格传导，是三个不同问题。</strong>1.6 节讲的 HBM 挤占晶圆产能、DDR4 停产导致旧规格倒挂，说的是供给端为什么会紧；本节只讲同一批货在不同交易机制下如何被定出两个价，以及价差如何随时间收敛。对采购而言，现货价提供的是边际风向，合约价决定的是存量成本，两条线叠在一起读，才不会把一次回调误读成全面拐点，也不会把高位合约当成当下现价。这也正是 1.12 节「读行情五条纪律」第一条要分清四种价格的原因。</p>
 <blockquote>
 <p>资料口径：TrendForce 12 月 23 日 DDR5 现货跌破长期合约价相关报道（格隆汇、新浪转载）、中国电子报 / 电子技术应用 12 月 16 日《服务器 DDR5 内存现货价格较峰值下跌近四成》、TrendForce DRAM Price Trends 公开报价，以及 SK 海力士 2026 年第二季度业绩公告中的 LTA 披露。文中价格与涨跌幅均为报道口径的特定时点市场均价，引用前请回查原始报告与厂商公告。</p>
 </blockquote>
 <hr>
-<h2 id="114">1.14 小结与思考题</h2>
+<h2 id="114-小结与思考题">1.14 小结与思考题</h2>
 <p><strong>本章十个要点：</strong></p>
 <ol>
 <li>内存与存储的分层源于速度、容量、成本的三角约束；DRAM 靠 1T1C 实现高密度，代价是需要刷新。</li>
@@ -975,12 +1129,12 @@
 - CXL 联盟 2.0 / 3.0 规范白皮书
 - 计算机体系结构图文笔记（B 站「AI狗狗go」转载自 Simplex Academy《14分钟讲透全部计算机体系结构》，2026-12-10 整理）：冯·诺伊曼结构、内存墙、缓存层级、流水线与乱序、功耗墙、阿姆达尔定律、Spectre 等基础概念
 - 存储观察员公众号《内存条上的 Rank 是什么？》（存储技术员，2026-11-12）：Rank 词源、共享片选与位宽、双面与 Rank 的区分、常见 Rank 数与中文译名辨析（本书按 JEDEC 规范补充片选切换时序与 ECC 位宽口径）
-- 《深入浅出SSD：固态存储核心技术、原理与实战》第2版，SSDFans 等著，机械工业出版社，2023</p></section><section class="print-chapter" id="ch02"><h1 id="2">第2章　产品形态与分类</h1>
+- 《深入浅出SSD：固态存储核心技术、原理与实战》第2版，SSDFans 等著，机械工业出版社，2023</p></section><section class="print-chapter" id="ch02"><h1 id="第2章-产品形态与分类">第2章　产品形态与分类</h1>
 <blockquote>
 <p>本章目标：认识服务器内存家族里的各个成员，理解它们为什么长成这样、各自解决什么问题，以及如何在容量、带宽、延迟与成本之间做取舍。读完你应该能看懂一条模组标签上的每个字段，解释 RDIMM、LRDIMM、MRDIMM 为什么各有各的用武之地，并说清 3DS 大容量内存条是如何靠堆叠把单条容量推上去的。</p>
 </blockquote>
 <hr>
-<h2 id="21">2.1 引子：同一间机房里为什么有好几种内存条</h2>
+<h2 id="21-引子同一间机房里为什么有好几种内存条">2.1 引子：同一间机房里为什么有好几种内存条</h2>
 <p>走进一个同时跑着通用业务、数据库和大模型推理的机房，打开几台服务器的盖板，你会看到外形相似却不能互换的内存条：</p>
 <ul>
 <li>通用业务服务器上插着 "DDR5 6400 64GB 2Rx4 ECC RDIMM"，是绝对主力；</li>
@@ -992,7 +1146,7 @@
 <p>更让人困惑的是，有些差异藏在标签之外——比如同样写着"DDR5 6400 64GB"的两条内存，一条是标准高、一条是 VLP，在 1U 机箱里前者根本插不进去；再比如同样写着"MRDIMM"，第一子代 8800 MT/s 和第二子代 12800 MT/s 对 CPU 平台的要求完全不同。</p>
 <p>这一章就把服务器内存的"族谱"理清楚，并给出一套看懂形态与规格的方法。</p>
 <hr>
-<h2 id="22">2.2 分类的第一条主线：信号负载与缓冲方式</h2>
+<h2 id="22-分类的第一条主线信号负载与缓冲方式">2.2 分类的第一条主线：信号负载与缓冲方式</h2>
 <p>内存模组有无数种分类角度——按代际、按容量、按板型、按颗粒位宽。但<strong>最本质的一条线是"主机侧总线挂了多少负载"</strong>，因为几乎所有模组形态的演化，都是围绕这条线展开的。</p>
 <p>先建立一个简单的电气直觉。CPU 内存控制器的地址/命令/时钟输出，要驱动一条通道上所有 DIMM 的全部 DRAM 颗粒。每个颗粒的输入引脚都带一点电容，颗粒越多、DIMM 越多，总负载电容越大。负载一大，信号边沿就变钝、眼图变窄，频率再也提不上去，甚至开机训练都过不了。</p>
 <div class="mermaid">flowchart LR
@@ -1047,7 +1201,7 @@
 <p><strong>第二，LRDIMM 和 MRDIMM 都是"1+10"芯片架构，干的事却完全不同。</strong> LRDIMM 的 DB 是把数据<strong>缓冲隔离</strong>，目的为减载、换容量；MRDIMM 的 MDB 是把两个 DRAM 阵列的数据<strong>交错合并</strong>，目的为带宽翻倍。同样的芯片数量，一个往"容量"走，一个往"带宽"走。</p>
 <p><strong>第三，"引脚兼容"不等于"插上可用"。</strong> MRDIMM 与标准 DDR5 RDIMM 物理插槽兼容，但 CPU 内存控制器、PHY 和 BIOS 必须支持对应的训练序列与两倍突发传输模式。硬件不用换主板，平台软件与硅片却必须跟得上。</p>
 <hr>
-<h2 id="23-rdimm">2.3 RDIMM：服务器内存的绝对主力</h2>
+<h2 id="23-rdimm服务器内存的绝对主力">2.3 RDIMM：服务器内存的绝对主力</h2>
 <p><strong>RDIMM（Registered DIMM，寄存式 DIMM）</strong> 在地址/命令/时钟通路上加了一颗 <strong>RCD（Registering Clock Driver，寄存时钟驱动器）</strong>。CPU 发出的 CA/CLK 先到 RCD，被寄存一拍、整形重驱动后，再分发到本条 DIMM 上的 DRAM 颗粒。</p>
 <div class="mermaid">flowchart LR
     IMC["CPU 内存控制器"] -->|"CA / CLK<br/>每通道 1~2 条 DIMM"| RCD["RCD 寄存器"]
@@ -1062,7 +1216,7 @@
 <p><strong>"寄存"意味着一拍延迟。</strong> 命令在 RCD 里多停一个时钟周期再发出，所以 RDIMM 比 UDIMM 略慢。但这点代价换来的是：一条通道能挂 2 条 DIMM、单条能做 2R/4R、频率能稳在 6400 MT/s 级别。对 7×24 运行的服务器来说，这笔交易毫无悬念。</p>
 <p>RDIMM 也是 DDR 接口芯片迭代最清晰的载体：DDR4 时代 RCD 从第一子代走到第四子代，DDR5 时代已迭代到更高子代（公开资料显示第六子代 RCD06 在 2026 年进入送样阶段），每一代对应更高主机速率与更严格的信号裕度。全球能稳定量产服务器 RCD 的厂商屈指可数，澜起科技、瑞萨电子（原 IDT）、Rambus 是主要玩家。</p>
 <hr>
-<h2 id="24-lrdimm">2.4 LRDIMM：为最大容量而生</h2>
+<h2 id="24-lrdimm为最大容量而生">2.4 LRDIMM：为最大容量而生</h2>
 <p><strong>LRDIMM（Load-Reduced DIMM，减载 DIMM）</strong> 在 RCD 之外增加了 <strong>DB（Data Buffer，数据缓冲器）</strong>。DDR4 时代典型是"1 颗 RCD + 9 颗 DB"，DDR5 演变为"1 + 10"。</p>
 <p>DB 位于金手指与 DRAM 颗粒之间，是个双向缓冲：</p>
 <ul>
@@ -1073,7 +1227,7 @@
 <p><strong>收益</strong>是单条容量可以做到很大（3DS 堆叠 + 多 Rank，单条 256 GB 甚至更高），且在多 DPC 配置下信号裕度更好。<strong>代价</strong>是数据多经过一级缓冲，延迟比 RDIMM 更高，DB 芯片也增加了成本与功耗。</p>
 <p>因此 LRDIMM 的定位非常明确：<strong>容量密度优先、对延迟相对不敏感</strong>的场景，比如大内存数据库、内存计算、虚拟化高密度宿主机。它不会出现在追求极致带宽的 AI 高带宽节点上，也不会出现在延迟敏感的通用计算节点上。</p>
 <hr>
-<h2 id="25-mrdimm">2.5 MRDIMM：让两个阵列同时干活</h2>
+<h2 id="25-mrdimm让两个阵列同时干活">2.5 MRDIMM：让两个阵列同时干活</h2>
 <p><strong>MRDIMM（Multiplexed Rank DIMM，多路复用 DIMM）</strong> 是 DDR5 时代最重要的模组创新，也是本书最值得展开的一节。</p>
 <p>它的目标用一句话就能说清：<strong>不提高单颗 DRAM 颗粒的运行速率，却让主机侧的数据吞吐翻倍。</strong> 做法是把模组上的 DRAM 分成两个阵列，让它们同时工作，再由 MDB 把两路数据交错合并成一路更高速的流送给 CPU。</p>
 <div class="mermaid">flowchart LR
@@ -1087,7 +1241,7 @@
 <p><strong>1）MDB 的双面接口与交错合并。</strong> 每颗 MDB 有两个独立的 DRAM 侧接口（A 侧与 B 侧），分别接一组 DRAM 阵列；主机侧只有一个接口，但运行速率是 DRAM 侧的两倍。MDB 把两侧读来的数据缓存，按 A、B 交替的顺序以两倍采样率送出。这就像两条慢速传送带汇入一条快速传送带：只要两条慢线轮流供货，出口就能一直满载。</p>
 <p><strong>2）MRCD 提供 4 个独立片选。</strong> 标准 RCD 只支持 2 个片选（对应 2 个 Rank），MRCD 支持 4 个，因此 MRDIMM 最多可支持 4 个物理 Rank，容量也随之翻倍。</p>
 <p><strong>3）DRAM 颗粒无需改动。</strong> 第二代 MRDIMM 只需升级 MRCD/MDB 芯片组，沿用成熟的 DDR5 颗粒即可。这大大降低了产业链门槛，也是它能相对快速推进生态的原因。</p>
-<h3 id="_1">代际与收益</h3>
+<h3 id="代际与收益">代际与收益</h3>
 <table>
 <thead>
 <tr>
@@ -1120,7 +1274,7 @@
 </table>
 <p>公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升；Intel 公布 Xeon 6 配合 MRDIMM 相较传统 RDIMM 系统性能最高提升约 33%。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）以容纳更多颗粒。</p>
 <p><strong>峰值不等于体验。</strong> 以 Phoronix 2025 年用 Xeon 6980P 做的第三方复测为例：12 条 DDR5-6400 64 GB 对比 12 条 MRDIMM-8800，在约 75 项混合基准中几何平均只快约 8%；但对内存敏感的 HPCG 约快 24%，多项生成式 AI 负载提升在 10% 以上。差异的根源在于 MRDIMM 只帮得上"确实被带宽卡住"的负载——若业务卡在容量、随机延迟或磁盘 I/O，为峰值数字付溢价很难换来对应收益。</p>
-<h3 id="_2">为什么"引脚兼容"却不是即插即用</h3>
+<h3 id="为什么引脚兼容却不是即插即用">为什么"引脚兼容"却不是即插即用</h3>
 <p>尽管与 DDR5 RDIMM 插槽引脚兼容，MRDIMM 对平台仍有实打实的要求：</p>
 <ul>
 <li>内存控制器与 PHY 需支持两组阵列（PS0/PS1）的时序与训练序列；</li>
@@ -1130,9 +1284,9 @@
 </ul>
 <p>所以"无需更改主板设计"准确的含义是<strong>硬件形态与插槽不变</strong>，而不是"任何一台 DDR5 服务器插上就能跑 12800 MT/s"。选型时必须核对 CPU 平台与 OEM 的 QVL（第 9 章）。</p>
 <hr>
-<h2 id="26-3ds">2.6 3DS 大容量服务器内存条：把容量叠起来</h2>
+<h2 id="26-3ds-大容量服务器内存条把容量叠起来">2.6 3DS 大容量服务器内存条：把容量叠起来</h2>
 <p>前面几节讨论的都是"模组层的形态"：要不要加 RCD、加不加 DB、要不要让两个阵列并发。但还有一条完全正交的扩容路线——<strong>不改模组电气结构，只在颗粒封装内部把多颗 DRAM Die 竖着叠起来</strong>。这就是 3DS（3-Dimensional Stacked，三维堆叠）大容量内存条，也是 DDR4/DDR5 时代单条 128 GB、256 GB 乃至更高容量的主要来源。</p>
-<h3 id="261-3ds">2.6.1 3DS 到底是什么：一个封装，一个电气负载</h3>
+<h3 id="261-3ds-到底是什么一个封装一个电气负载">2.6.1 3DS 到底是什么：一个封装，一个电气负载</h3>
 <p>JEDEC 从 DDR3 的 JESD79-3-3（2013）到 DDR4 的 JESD79-4-1 / 4-1A（2017 / 2020）陆续定义了 3DS SDRAM，DDR5 时代继续沿用这一形态。它的核心约束只有一句话：<strong>无论封装里叠了 2 层、4 层还是 8 层 Die，对外都必须呈现为"单个电气负载"</strong>（single electrical load）。</p>
 <p>实现方式是把全部对外 I/O 缓冲放在最靠近封装基板的一颗 <strong>主芯片（Master Die / Master Logical Rank）</strong> 上：CPU 与 RCD 看到的只是这一层，其余各层通过封装内部的层间互连与它通信，并不直接挂到 DDR 总线上。于是"叠得更高"不会线性加重地址/数据总线负载，这正是 3DS 与"在 PCB 上平铺更多颗粒"的本质区别。</p>
 <div class="mermaid">flowchart TB
@@ -1155,10 +1309,10 @@
 <li><strong>逻辑排（Logical Rank）与主逻辑排（Master Logical Rank）</strong>：堆叠内各层经片选 <code>CS_n</code> 与芯片 ID 总线 <code>C[2:0]</code> 选中，物理 Die 数与逻辑排数不一定一一对应；承担对外缓冲的主逻辑排通常位于最底层。</li>
 <li><strong>层间刷新错峰</strong>：各逻辑层可独立刷新，规范定义层间刷新间隔 <code>tRFC_dlr</code> 以避免多层同时刷新造成电流尖峰；每颗 3DS 封装通常只提供一个 ZQ 校准引脚，校准命令仅对主逻辑层生效，初始化时须逐层配置模式寄存器。</li>
 </ul>
-<h3 id="262">2.6.2 容量是怎么翻上去的</h3>
+<h3 id="262-容量是怎么翻上去的">2.6.2 容量是怎么翻上去的</h3>
 <p>回到 2.7 节的容量公式：<strong>单颗密度 × 每 Rank 数据颗粒数 × Rank 数 × 堆叠层数</strong>。3DS 改变的是最后一个因子——它让"单颗逻辑颗粒"的等效密度翻倍，而不必等新一代制程成熟，也不必在有限的 PCB 面积上硬塞更多焊球。</p>
 <p>以书中沿用的算例：单 Die 为 32 Gb（4 GB）时，2H 堆叠等效单颗 64 Gb（8 GB）；x4 组织下每个 Rank 16 颗数据颗粒，单 Rank 即 128 GB，2 个物理 Rank 就是 <strong>256 GB</strong>。若改用 4H 堆叠或配合 LRDIMM 的数据缓冲，单条容量还可继续上探。DDR4 时代 3DS 已把单条推到 128 / 256 / 512 GB；DDR5 时代 256 GB 4Rx4 或 8Rx4 3DS RDIMM 成为大容量节点的常见档位。一台双路 16 条插槽的服务器插满 256 GB，单机即可获得 4 TB 主存；多路平台则能继续堆到更高上限。</p>
-<h3 id="263-tsv-tsv">2.6.3 TSV 与非 TSV：两条层间互连路线</h3>
+<h3 id="263-tsv-与非-tsv两条层间互连路线">2.6.3 TSV 与非 TSV：两条层间互连路线</h3>
 <p>"3DS"说的是<strong>堆叠形态</strong>，并不直接等于某种互连工艺。层与层之间怎么把信号连起来，才是 TSV 与非 TSV 的分界。</p>
 <table>
 <thead>
@@ -1190,7 +1344,7 @@
 <p>需要讲清楚两点，避免采购与技术沟通时混淆：</p>
 <p><strong>第一，主流标准服务器 3DS 仍以 TSV 为主。</strong> SK 海力士的封装技术资料明确指出，引线键合堆叠因速率局限难以满足服务器 DRAM 要求，服务器高端系统通常采用 TSV 芯片堆叠；引线键合的 I/O 能力约到 x32 量级，而 TSV 可支撑 HBM 的 x1024 宽接口。因此看到 "3DS RDIMM" 时，默认应按 TSV 方案理解，除非供应商明确给出非 TSV 的完整电气与热验证数据。</p>
 <p><strong>第二，非 TSV 不等于"不堆叠"，而是"换一种层间互连"。</strong> 它在成本、产能与散热路径上有现实吸引力，也确实出现在一些面向大容量服务器内存条的非 TSV 堆叠方案与国产替代探索中；学术界与产业界同时在处理类似命题，例如英特尔与 Saimemory 提出的 ZAM（对角 Z 型互连替代垂直 TSV）、东京大学 2026 年公布的 IntMOSAIC（直立芯片 + 有机中介层，无需 TSV）等。但这类方案与 JEDEC 标准 TSV 3DS 在时序、SPD 描述与平台验证上并不天然等价：<strong>导入前必须逐项核对 SPD 信息、目标 CPU/OEM 的 QVL、满配降速规则以及高低温满载稳定性</strong>，不能只看"同容量、同速率"就判定可互换。</p>
-<h3 id="264">2.6.4 工程代价与选型纪律</h3>
+<h3 id="264-工程代价与选型纪律">2.6.4 工程代价与选型纪律</h3>
 <p>3DS 用堆叠换来容量密度，代价集中在四处：</p>
 <ul>
 <li><strong>热</strong>：多层垂直叠放使层间热阻上升，中间层热量最难导出；高密满配时风道与 TS 温度监控尤为关键，高温会触发更高刷新频率甚至降频（第 3、4 章）。</li>
@@ -1237,7 +1391,7 @@
 </table>
 <p><strong>典型场景</strong>：内存数据库与实时数仓的全量常驻、高密度虚拟化宿主机、HPC 大内存节点、大模型推理中权重与 KV Cache 的主机侧驻留，以及所有"插槽已满、单条容量决定单机上限"的扩容场景。选型顺序仍是先算目标总容量与通道/插槽数，再确认该容量档位在目标速率下是否触发降速，最后核对功耗、风道与 QVL。</p>
 <hr>
-<h2 id="27">2.7 单条容量是怎么算出来的</h2>
+<h2 id="27-单条容量是怎么算出来的">2.7 单条容量是怎么算出来的</h2>
 <p>看懂一条模组标签，需要把三个乘法因子拆开：<strong>单颗密度 × 每 Rank 数据颗粒数 × Rank 数 × 堆叠层数</strong>。</p>
 <p>以服务器常用的 x4 颗粒、72-bit 码字为例，一个 Rank 需要 18 颗 x4 颗粒：16 颗出 64 bit 数据，2 颗出 8 bit ECC（第 5 章会解释为什么是 x4 而不是 x8）。</p>
 <p><strong>算例一：32 GB 1Rx4 模组</strong>
@@ -1260,7 +1414,7 @@
 <p>一个速记：标签上的 "2Rx4" 里，R 是 Rank 数，x4 是单颗颗粒的数据位宽。服务器偏爱 x4 不只是为了凑颗粒数，更是为了符号级纠错。</p>
 </blockquote>
 <hr>
-<h2 id="28-ddr5-pmicspd-hubts">2.8 DDR5 模组的"后勤系统"：PMIC、SPD Hub、TS</h2>
+<h2 id="28-ddr5-模组的后勤系统pmicspd-hubts">2.8 DDR5 模组的"后勤系统"：PMIC、SPD Hub、TS</h2>
 <p>把一条 DDR5 RDIMM 翻过来，除了 DRAM 颗粒和 RCD，还能找到几颗体积明显更小的芯片。DDR5 相比 DDR4 最大的结构变化，就是把一部分原本放在主板上的电源与配置逻辑搬到了内存条上。</p>
 <div class="mermaid">flowchart TB
     MB["主板 5V / 12V 供电"] -->|"经插槽送入"| PMIC["PMIC<br/>条内电源管理"]
@@ -1310,7 +1464,7 @@
 <p><strong>为什么把 PMIC 搬到条上？</strong> DDR4 时代，电压由主板稳压器统一供给，经过插槽与长走线再分给每条 DIMM，路径长、损耗大，所有条共用一套调节策略。DDR5 改成"分布式供电"：每条 DIMM 自己管自己的电压，能按颗粒实际状态做更细粒度的调压，对高密度、高功耗配置尤其关键。</p>
 <p><strong>SPD 是"身份证"而非"宣传单"。</strong> 它记录的信息比标签更权威，Linux 下 <code>dmidecode -t memory</code> 看到的大部分字段就来自 SPD。开机时 BIOS 第一步就是读 SPD，才知道插了什么条、能跑多高、该用什么训练参数。这也是为什么 SPD 信息损坏或被改写的模组会被主板拒绝识别（第 4、9 章）。</p>
 <hr>
-<h2 id="29-1u">2.9 外形规格：1U 机箱里的空间与风道政治</h2>
+<h2 id="29-外形规格1u-机箱里的空间与风道政治">2.9 外形规格：1U 机箱里的空间与风道政治</h2>
 <p>同样是 DDR5 RDIMM，板型高度却不止一种：</p>
 <table>
 <thead>
@@ -1351,14 +1505,14 @@
 <p>在 1U 机箱里，CPU 散热器与内存插槽几乎贴着顶盖，标准高内存可能根本插不进去；而 2U 以上机箱若用 VLP 条，虽然能插，但单条容量与散热余量可能受限。此外，内存条还要顺着风道排列——内存是服务器里除 CPU 外的发热大户之一，挡风或间距过密都会导致局部积热、触发 TS 降频。</p>
 <p><strong>选型时，板型是比速率更早需要确认的硬约束。</strong></p>
 <hr>
-<h2 id="210-nvdimmsocamm">2.10 特殊形态：NVDIMM、SOCAMM 与内存下板</h2>
+<h2 id="210-特殊形态nvdimmsocamm-与内存下板">2.10 特殊形态：NVDIMM、SOCAMM 与内存下板</h2>
 <ul>
 <li><strong>NVDIMM / 持久内存模组</strong>：断电后仍能保留数据。早期用电池 + 闪存兜底（NVDIMM-N/P），后来的 Intel Optane Persistent Memory 用 3D XPoint 介质，可作为内存或存储挂载。这条路线商业上已退潮，但留下的分层与池化思想被 CXL 继承（第 13 章）。</li>
 <li><strong>SOCAMM / CAMM 类模组</strong>：面向 AI 服务器的新形态，基于 LPDDR5/5x 低功耗颗粒与紧凑模块化设计。公开资料显示，SOCAMM2 采用 4-N-4 HDI 高密度互连，单条 64~256 GB、速率可达 8533 MT/s，功耗约为标准 DDR5 RDIMM 的三分之一，空间占用减少约 70%，可与 HBM 协同优化整机能效（第 7 章）。</li>
 <li><strong>Memory Down（内存下板）</strong>：不做成可插拔 DIMM，直接把 DRAM 颗粒焊在主板上。常见于振动、可靠性或空间有特殊要求的嵌入式/边缘设备，以及部分追求极致信号质量的加速卡。代价是无法现场扩容与更换。</li>
 </ul>
 <hr>
-<h2 id="211">2.11 速率与容量路线图及市场格局</h2>
+<h2 id="211-速率与容量路线图及市场格局">2.11 速率与容量路线图及市场格局</h2>
 <p>DDR5 的演进不是单条直线，而是"RDIMM 稳步提频 + MRDIMM 带宽跃升"双线并行：</p>
 <table>
 <thead>
@@ -1405,7 +1559,7 @@
 <p>容量侧，DDR5 RDIMM 常见 32~128 GB，叠加 3DS 堆叠可到 256 GB（原理与边界见 2.6 节）；MRDIMM 覆盖 64~256 GB。具体平台能跑多高、插多少，最终以 CPU 规格与 OEM 的 QVL 为准——例如同一颗 CPU，1DPC 常支持 6400 MT/s，2DPC 往往要降到 4800~5600 MT/s。</p>
 <p><strong>产业链格局</strong>：DRAM 原厂（三星、SK 海力士、美光及国内厂商）主导颗粒；澜起、瑞萨、Rambus 三家合计占据全球九成以上服务器接口芯片份额，其中 MRCD/MDB 套片全球仅少数几家能供（份额分布、认证壁垒与子代迭代逻辑详见第 4 章 4.6 节）；模组厂与服务器 OEM/ODM 完成组装、SPD 烧录与平台验证。驱动力也在变化：过去主要靠核数增长与虚拟化密度，2024 年之后，大模型推理中的权重驻留、KV Cache 与 RAG 检索成了容量与带宽新的增长引擎，这正是 MRDIMM 与 CXL 加速落地的根本原因。</p>
 <hr>
-<h2 id="212">2.12 小结与思考题</h2>
+<h2 id="212-小结与思考题">2.12 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 按缓冲方式，模组分为 UDIMM / RDIMM / LRDIMM / MRDIMM，本质是围绕"主机侧总线负载"做不同取舍。
 2. RDIMM 只缓冲 CA/CLK，LRDIMM 加 DB 缓冲数据换最大容量，MRDIMM 用 MRCD+MDB 双阵列并发换翻倍带宽。
@@ -1420,7 +1574,7 @@
 4. 为什么 1U 服务器常常宁可牺牲单条容量也要选 VLP 板型？
 5. "MRDIMM 与 RDIMM 引脚兼容"这句话，在哪些场景下容易被误读？</p>
 <hr>
-<h2 id="_3">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>JEDEC JESD79-3-3、JESD79-4-1 / 4-1A（3D Stacked SDRAM）与 DDR5 RDIMM / LRDIMM / MRDIMM 相关标准及公开资料</li>
 <li>SK 海力士《半导体后端工艺：了解不同类型的半导体封装》关于引线键合、TSV 与 3DS DRAM 的技术说明</li>
@@ -1428,12 +1582,12 @@
 <li>澜起科技、瑞萨电子关于 DDR5 RCD、DB、MRCD/MDB 芯片组的公开技术资料</li>
 <li>半导纵横《DDR5 MRDIMM：DDR5 内存模组的变革式演进》</li>
 <li>江波龙等模组厂关于 SOCAMM2、MRDIMM、CXL 模组的公开产品资料</li>
-</ul></section><section class="print-chapter" id="ch03"><h1 id="3-dram">第3章　DRAM 颗粒原理</h1>
+</ul></section><section class="print-chapter" id="ch03"><h1 id="第3章-dram-颗粒原理">第3章　DRAM 颗粒原理</h1>
 <blockquote>
 <p>本章目标：从一颗电容讲起，搞懂 DRAM 是怎么存位、怎么组织、怎么读写，以及 DDR5 为什么能在 DRAM 内核频率几乎不变的前提下把接口速率一路推高。读完你应该能自己推算一次访问的大致延迟，并解释"为什么频率涨了 CL 反而更大"。</p>
 </blockquote>
 <hr>
-<h2 id="31">3.1 引子：一个电容如何记住一位数据</h2>
+<h2 id="31-引子一个电容如何记住一位数据">3.1 引子：一个电容如何记住一位数据</h2>
 <p>把一条 128 GB 的内存条拆到最后，里面是一颗颗黑色封装的 DRAM 芯片；再往里，是数以十亿计的微型结构。每个结构只做一件极简单的事：<strong>用一个晶体管控制一个电容，电容里有电荷记作 1，没有电荷记作 0</strong>。</p>
 <p>这就是 1T1C（One Transistor, One Capacitor）存储单元。它简单到近乎简陋，却撑起了整个现代计算世界的运行内存，原因只有一个：面积小到可以疯狂堆叠。相比之下，CPU 缓存用的 SRAM 一个单元要 6 个晶体管，稳定是稳定，但同样面积下容量差一个数量级，做不了 GB 级更别说 TB 级。</p>
 <p>简单也带来三个与生俱来的麻烦，后面会一一展开：</p>
@@ -1444,7 +1598,7 @@
 </ol>
 <p>理解这三点，DRAM 的大部分"怪脾气"就都能解释了——为什么刷新会拖慢系统、为什么随机访问比顺序访问慢、为什么温度高了要降频、为什么微缩越往下越难。</p>
 <hr>
-<h2 id="32-1t1c">3.2 1T1C 与灵敏放大器：一次读取到底发生了什么</h2>
+<h2 id="32-1t1c-与灵敏放大器一次读取到底发生了什么">3.2 1T1C 与灵敏放大器：一次读取到底发生了什么</h2>
 <div class="mermaid">flowchart LR
     WL["字线 Word Line<br/>（行选通）"] --> T["访问晶体管"]
     BL["位线 Bit Line<br/>（列选通）"] --> T
@@ -1465,10 +1619,10 @@
 <p>一个直观类比：把 DRAM 阵列想象成一排书架，激活一行 = 把整层书架一次性搬到工作台，列访问 = 从工作台上拿某一本书；换到另一行 = 先把这层放回去，再把下一层搬过来。搬书架慢，从台面上拿书快。</p>
 </blockquote>
 <hr>
-<h2 id="33">3.3 刷新：动态二字的来历</h2>
+<h2 id="33-刷新动态二字的来历">3.3 刷新：动态二字的来历</h2>
 <p>电容的电荷会随时间泄漏，必须在规定时间窗口内把它读出、放大、再写回一次，这就是<strong>刷新（Refresh）</strong>。刷新的本质是"激活一行 + 锁存恢复"，但不向外输出数据，也不需要列地址。被刷新的存储体在此期间不能接受正常读写。</p>
 <p>刷新不是"空闲时顺手做的事"，它直接从可用带宽里扣时间。谈内存带宽，通常先数频率和通道；但有一笔隐性开销不写在规格表首页，温度一过线还会直接翻倍——业内把它叫作<strong>刷新税（Refresh Tax）</strong>。</p>
-<h3 id="trefi-trfc">刷新怎么发：tREFI 与 tRFC</h3>
+<h3 id="刷新怎么发trefi-与-trfc">刷新怎么发：tREFI 与 tRFC</h3>
 <p>内存控制器按固定节拍下发刷新命令。两个参数决定了这笔开销：</p>
 <ul>
 <li><strong>tREFI</strong>：两次刷新命令的平均间隔，管"多久来一次"；</li>
@@ -1510,7 +1664,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="85c">85℃ 是一道坎：为什么不是连续调档而是直接翻倍</h3>
+<h3 id="85-是一道坎为什么不是连续调档而是直接翻倍">85℃ 是一道坎：为什么不是连续调档而是直接翻倍</h3>
 <p>温度对刷新率的影响不是平滑斜率，而是一道 <strong>85℃ 的硬台阶</strong>。</p>
 <p>漏电随温度陡增，但颗粒数据手册并不逐度给出刷新间隔，而是编码成若干温度档位：器件<strong>外壳温度</strong>不超过 85℃ 时按 1x 速率刷新；超过 85℃（至 95℃ 区间）时最大平均刷新间隔减半，进入 2x 速率。DDR5 的模式寄存器 <strong>MR4:OP[2:0]</strong> 会回报颗粒当前处在哪一档，控制器据此调整刷新节奏（JEDEC 还定义了 80/85/90/95℃ 等阈值与可选的宽温范围编码）。</p>
 <p>以 16Gb DDR5 颗粒为例，tREFI 从 3.9 µs 缩到 1.95 µs，而单次刷新的阻塞时间 tRFC 不变，于是刷新占带宽的比例从约 <strong>7.6% 跳到 15.1%</strong>，几乎翻倍。</p>
@@ -1522,7 +1676,7 @@
     B -->|否| E["1x 档 · tREFI ≈ 3.9 µs"]
 </div>
 <p>更麻烦的是这会<strong>自我强化</strong>：刷新本身就是电流密集操作，刷新更频繁又让颗粒更热，更容易停在 2x 那一侧。一台刚好处在边界附近、风道略有差异的机器，可能突然多付一倍刷新开销。注意这里看的是<strong>颗粒外壳温度</strong>，不是机房环境温度，也不是"平均温度"——同一根模组的刷新税，由最热的那颗颗粒决定。</p>
-<h3 id="_1">密度 × 温度：大容量颗粒如何推高刷新税</h3>
+<h3 id="密度--温度大容量颗粒如何推高刷新税">密度 × 温度：大容量颗粒如何推高刷新税</h3>
 <p>单条容量做得越大，刷新税越高，温度阶跃带来的绝对损失也越大。密度升高时，单次刷新要处理更多行，tRFC 随之变长，而 tREFI 不随密度变化。按美光 DDR5 核心数据手册（Rev. E，2024 年 11 月）公开数值推算：</p>
 <table>
 <thead>
@@ -1572,7 +1726,7 @@
 </table>
 <p>表 3-1 · 按 tRFC/tREFI 推算的单颗粒全存储体刷新税负，属上限风格估计，非系统实测值</p>
 <p>这里有一个反直觉的结论：<strong>细粒度刷新（FGR）并没有降低税负</strong>。它把命令间隔减半，单次阻塞从 tRFC1 降到 tRFC2，但 tRFC2 并不是 tRFC1 的一半，两者相乘基本持平；FGR 的价值在于缩短单次阻塞窗口、改善延迟抖动，并能配合 REFsb 使用。真正能腾出带宽的是 <strong>REFsb</strong>：它一次只刷新每个存储体组中的一个存储体，同组其余存储体仍可访问，收益取决于流量是否分散在多个存储体上。此外，高温叠加 FGR 时 JEDEC 允许 tREFI 进一步缩到 tREFI/4（约 0.975 µs），负载与散热的压力会更大。</p>
-<h3 id="_2">这笔账谁在付：风道、模组间距与容量选型</h3>
+<h3 id="这笔账谁在付风道模组间距与容量选型">这笔账谁在付：风道、模组间距与容量选型</h3>
 <p>散热不只是可靠性问题，它本身就是一项带宽规格。过去把刷新当成"固定几个百分点"的经验值，来自更小、更凉的颗粒时代。AI 服务器里，模组插得更密、单条容量更大、持续负载更重，密度与温度两个变量朝同一方向推高税负。此时把最热颗粒压在 85℃ 以下，省下的不只是故障风险，还有实打实的可用带宽：</p>
 <ul>
 <li><strong>温度余量</strong>：评估风道和模组间距时，按最热颗粒而非平均温度留裕量，避免机柜局部热点把整条模组推过 85℃；</li>
@@ -1584,7 +1738,7 @@
 <p>一个小洞察：DRAM 的"动态"，指的就是这种必须周期性刷新的特性。它不像 SRAM 那样通电即稳定，也因此内存控制器的一个核心职责，就是在"正常读写"和"刷新"之间安排好节奏。把刷新从"后台小事"重新看成一项与温度、密度绑定的带宽预算，很多"同样配置、性能却不一样"的现象，就有了第一层解释。</p>
 </blockquote>
 <hr>
-<h2 id="34-rank">3.4 阵列层级：从单元到 Rank</h2>
+<h2 id="34-阵列层级从单元到-rank">3.4 阵列层级：从单元到 Rank</h2>
 <p>一颗 DRAM 芯片内部不是平面铺开的一大块，而是层层分组的矩阵：</p>
 <div class="mermaid">flowchart TB
     CELL["1T1C 单元"] --> ROW["Row / Column 构成 Bank 阵列<br/>一行一次激活，行缓冲暂存整行"]
@@ -1631,7 +1785,7 @@
 </table>
 <p>这也解释了第 10 章的一个现象：STREAM 顺序测试能跑出几百 GB/s，而随机点查的有效带宽可能只有零头——不是内存"变慢了"，是访问模式把并行度浪费掉了。</p>
 <hr>
-<h2 id="35">3.5 一次读写的完整时序</h2>
+<h2 id="35-一次读写的完整时序">3.5 一次读写的完整时序</h2>
 <p>一次最典型的 DRAM 读操作分三步：</p>
 <div class="mermaid">sequenceDiagram
     participant MC as 内存控制器
@@ -1691,7 +1845,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_3">把周期换算成纳秒：一个实算</h3>
+<h3 id="把周期换算成纳秒一个实算">把周期换算成纳秒：一个实算</h3>
 <p>这些参数大多以<strong>时钟周期</strong>计，换算成纳秒要除以实际时钟频率（注意是时钟 MHz，不是 MT/s）：</p>
 <ul>
 <li><strong>DDR4-3200</strong>：时钟 = 3200 ÷ 2 = 1600 MHz，单周期 0.625 ns。常见 CL22 → CAS 延迟 = 22 × 0.625 ≈ <strong>13.75 ns</strong>。</li>
@@ -1700,7 +1854,7 @@
 <p>看似 DDR5 的 CAS 延迟反而更长了，但 DDR5 的带宽接近翻倍，且突发长度、子通道并发机制不同，整体吞吐更好。<strong>不要脱离代际和工作负载，单独比较 CL 数字的大小</strong>——这是第 1 章埋下、这里解开的伏笔。</p>
 <p>再算一次完整行未命中的粗略延迟：tRCD + CL + tRP 对应的纳秒数，通常落在几十纳秒量级，再加上命令与数据在系统总线上的往返，就构成了应用感受到的 ~80~100 ns 本地 DRAM 延迟。</p>
 <hr>
-<h2 id="36-ddr5">3.6 DDR5 靠什么提速：内核没变快，接口变快了</h2>
+<h2 id="36-ddr5-靠什么提速内核没变快接口变快了">3.6 DDR5 靠什么提速：内核没变快，接口变快了</h2>
 <p>一个反直觉的事实：从 DDR3 到 DDR5，DRAM 阵列内核的工作频率几乎没怎么提升（长期在 100~200 MHz 量级），但接口速率从 800 MT/s 涨到了 6400 MT/s 以上。诀窍主要靠以下几招：</p>
 <p><strong>1）预取加深（Prefetch 16n）与 BL16。</strong>
 DDR4 是 8n 预取、BL8，一次命令从内核取 8 拍数据；DDR5 做到 16n 预取、BL16，一次取 16 拍。内核慢没关系，一次多拿点，由高速接口排出去。
@@ -1762,12 +1916,12 @@ DDR5 支持 Same-Bank Refresh、Per-Bank Refresh 等机制，刷新时不必锁�
 <p><strong>5）两类 ECC 与链路保护。</strong>
 DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内部单比特纠错与巡检），提升微缩制程下的良率与可靠性；同时支持<strong>读写 CRC</strong> 与<strong>链路保护</strong>。再次强调：On-Die ECC 是颗粒内部的事，CPU 看不见，<strong>不能替代服务器级的 72-bit Side-band ECC</strong>（第 5 章）。</p>
 <hr>
-<h2 id="37-3d">3.7 制程微缩与 3D 堆叠</h2>
+<h2 id="37-制程微缩与-3d-堆叠">3.7 制程微缩与 3D 堆叠</h2>
 <p>单颗 DRAM 容量能一路从 1 Gb 做到 16 Gb、24 Gb、32 Gb，靠的是制程微缩（业界习惯称 1a / 1b / 1c nm 这类 10 nm 级节点的迭代）与 3D 堆叠。</p>
 <p>微缩越往下越难：电容面积变小、可存储的电荷量减少、漏电与单元间耦合干扰加剧，对工艺精度与 On-Die ECC 的依赖越来越重。于是除了把平面做小，还要往竖直方向叠——3DS 把多颗 DRAM Die 垂直连起来换取单条容量（第 2 章 2.6 节，含 TSV 与非 TSV 两条互连路线），HBM 则把 8~16 层 Die 堆成高带宽立方体（第 7 章）。</p>
 <p><strong>平面微缩解决密度，垂直堆叠解决容量与带宽</strong>，两者已经成了 DRAM 技术演进的双引擎。而制程节点与堆叠层数的组合，也直接决定了同一条 DIMM 的容量、功耗与成本曲线。以服务器模组为例，DDR5 通过 3DS 多晶粒堆叠已把单条 RDIMM 推到 256 GB；美光亦于 2026 年向生态伙伴送样基于 1-gamma 制程、速率最高 9200 MT/s 的 256 GB DDR5 RDIMM，对虚拟化、数据库与长上下文 AI 推理而言，单机可装下的工作集随之大幅扩张。</p>
 <hr>
-<h2 id="38-rowhammer">3.8 可靠性隐患：RowHammer、保持时间与软错误</h2>
+<h2 id="38-可靠性隐患rowhammer保持时间与软错误">3.8 可靠性隐患：RowHammer、保持时间与软错误</h2>
 <p><strong>RowHammer（行锤击）</strong>：反复打开（激活）某一行，会通过字线耦合与电容间干扰，加速相邻行电荷泄放，最终造成比特翻转。这个效应随着单元间距缩小而更明显——攻击者甚至可以用精心构造的访存序列，在普通用户态程序里触发它，因此它从物理现象升级成了安全漏洞。</p>
 <p>缓解手段包括：
 - 内存控制器记录行激活次数，对高频行主动刷新其相邻行（Target Row Refresh，TRR）；
@@ -1777,7 +1931,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p><strong>数据保持（Retention）</strong>：高温下电容漏电加快，原本能保持 64 ms 的数据可能更快丢失。服务器内存条上的温度传感器与平台温控策略，除了防过热损坏，也在动态维护刷新参数的可靠性。</p>
 <p><strong>软错误</strong>：宇宙射线、封装材料中微量 α 粒子、电源噪声造成的随机翻转，与容量和运行时长成正比。这是第 5 章 ECC/RAS 体系存在的根本理由——在 TB 级内存的服务器上，软错误不是"会不会"，而是"多久一次"。</p>
 <hr>
-<h2 id="39">3.9 从时序表到实际延迟：读懂一颗颗粒的参数</h2>
+<h2 id="39-从时序表到实际延迟读懂一颗颗粒的参数">3.9 从时序表到实际延迟：读懂一颗颗粒的参数</h2>
 <p>规格书或 SPD 里常见形如 <code>40-39-39-77</code> 的一串数字，对应 CL - tRCD - tRP - tRAS（单位为时钟周期）。以 DDR5-4800、时钟 2400 MHz（周期约 0.417 ns）为例：</p>
 <table>
 <thead>
@@ -1829,7 +1983,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>也就是说，<strong>一次行冲突的代价大约是行命中的三倍</strong>。这就是为什么数据库索引、哈希表等随机访问结构对内存延迟如此敏感，也是为什么优化数据局部性（让相邻请求落在同一行、同一 Bank）有时比换更快的内存条更有效。</p>
 <p>还有一个容易被忽略的参数是 <strong>tRFC（刷新恢复时间）</strong>：一次刷新命令发出后，相关 Bank 需要等待 tRFC 才能接受正常命令。容量越大的颗粒，需要刷新的行越多，tRFC 通常越长——这意味着大容量单条在刷新期间对正常访问的阻塞也更长，是高密度配置下延迟抖动的一个隐藏来源。它与 tREFI 的比值正是 3.3 节讨论的"刷新税"。</p>
 <hr>
-<h2 id="310">3.10 小结与思考题</h2>
+<h2 id="310-小结与思考题">3.10 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. DRAM 用 1T1C 存储单元换取极高密度，代价是破坏性读出需恢复、电荷泄漏需刷新、抗干扰能力弱。
 2. 刷新由 tREFI 与 tRFC 共同决定带宽开销；85℃ 外壳温度是一道 2x 阶跃，密度升高又拉长 tRFC，两者叠加让刷新税成倍放大。
@@ -1846,17 +2000,17 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 5. 同为 64 GB 单条，用 16 颗 32 Gb 颗粒与用 32 颗 16 Gb 颗粒，刷新税有何不同？当颗粒外壳温度越过 85℃ 时差异如何变化？
 6. 为什么细粒度刷新（FGR）常被称为"高效率模式"，却并没有降低刷新税？真正能腾出带宽的是哪种刷新方式？</p>
 <hr>
-<h2 id="_4">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>JEDEC JESD79-5（DDR5 SDRAM）标准公开资料，特别是 4.13 Refresh Operation（tREFI / tRFC、Normal / FGR / REFsb、MR4 温度档位与刷新命令推迟规则）</li>
 <li>美光 DDR5 SDRAM 核心数据手册（Rev. E，2024 年 11 月）与产品特性对比（预取、BL16、DFE、VREF、On-Die ECC、CAI 等）</li>
 <li>RowHammer 相关公开研究与 JEDEC / 平台缓解机制资料</li>
-</ul></section><section class="print-chapter" id="ch04"><h1 id="4">第4章　内存模组硬件解剖</h1>
+</ul></section><section class="print-chapter" id="ch04"><h1 id="第4章-内存模组硬件解剖">第4章　内存模组硬件解剖</h1>
 <blockquote>
 <p>本章目标：把一条服务器内存条拆开，看清每颗芯片干什么、信号怎么走、开机时经历了哪些"训练"，以及 MRDIMM 凭什么做到带宽翻倍。读完你应该能解释"为什么服务器冷启动那么慢"，以及"为什么换条重插有时能解决玄学问题"。</p>
 </blockquote>
 <hr>
-<h2 id="41-rdimm">4.1 引子：拆开一条 RDIMM</h2>
+<h2 id="41-引子拆开一条-rdimm">4.1 引子：拆开一条 RDIMM</h2>
 <p>拿一条 DDR5 RDIMM 放在桌上，它看起来只是块绿色（或黑色）PCB，中间一排黑色大方块是 DRAM 颗粒，旁边几颗小芯片，底部一排金手指。但如果把信号按功能分组，你会发现这是一套精心设计的"高速公路网"：</p>
 <table>
 <thead>
@@ -1901,7 +2055,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </table>
 <p>服务器内存条上所有"多出来的芯片"，本质上都在解决一件事：<strong>让这些信号在更高频率、更多条数、更大容量下还能被正确识别</strong>。下一节从最核心的 RCD 开始。</p>
 <hr>
-<h2 id="42-rcd">4.2 RCD：为什么加一级寄存器就能插更多条</h2>
+<h2 id="42-rcd为什么加一级寄存器就能插更多条">4.2 RCD：为什么加一级寄存器就能插更多条</h2>
 <p>RDIMM 的核心器件是 <strong>RCD（Registering Clock Driver，寄存时钟驱动器）</strong>。CPU 内存控制器发出的地址、命令和时钟，先到 RCD，由 RCD 寄存、整形、重新驱动，再分发到本条 DIMM 上的 DRAM 颗粒。</p>
 <div class="mermaid">flowchart LR
     IMC["CPU 内存控制器"] -->|"CA / CLK<br/>每通道 1~2 条 DIMM"| RCD["RCD 寄存器"]
@@ -1916,7 +2070,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p><strong>第二，"寄存"意味着一拍延迟。</strong> 命令在 RCD 里寄存一拍再发出，所以 RDIMM 相比 UDIMM 会有轻微的延迟增加。这点代价换来的是信号完整性、可插条数与容量上限，对服务器而言非常划算。</p>
 <p>在 DDR5 上，一颗 RCD 对应一条 DIMM 的两个 32-bit 子通道，缓冲并重新驱动对应的 CA/CLK，并支持多个片选输出。它是整条模组上技术含量最高的逻辑芯片之一：要在 6400 MT/s 以上的速率下保持极低的抖动与足够眼图裕度，本身就是一项模拟/混合信号设计挑战。</p>
 <hr>
-<h2 id="43-lrdimm-db">4.3 LRDIMM 的 DB：把数据总线也扛下来</h2>
+<h2 id="43-lrdimm-的-db把数据总线也扛下来">4.3 LRDIMM 的 DB：把数据总线也扛下来</h2>
 <p><strong>LRDIMM（Load-Reduced DIMM，减载 DIMM）</strong> 在 RCD 之外增加了 <strong>DB（Data Buffer，数据缓冲器）</strong>。DDR4 时代典型架构是"1 颗 RCD + 9 颗 DB"，DDR5 演变为"1 + 10"。</p>
 <div class="mermaid">flowchart LR
     IMC["CPU 内存控制器"] <-->|"CA / CLK"| RCD["RCD"]
@@ -1928,7 +2082,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>这样内存控制器直接面对的负载只剩 RCD 和 DB，与条上颗粒数量、Rank 数基本解耦。这就是"减载"的含义：CPU 不再需要直接带动几十颗颗粒的电容。</p>
 <p><strong>收益</strong>是单条容量可以做到很大（3DS 堆叠 + 多 Rank，单条 256 GB 甚至更高），且在多 DPC 配置下信号裕度更好。<strong>代价</strong>是数据多经过一级缓冲，延迟比 RDIMM 更高，DB 芯片也增加了成本与功耗。因此 LRDIMM 更适合"容量密度优先、对延迟相对不敏感"的场景，例如大内存数据库、内存计算。</p>
 <hr>
-<h2 id="44-mrdimmmrcd-mdb">4.4 MRDIMM：MRCD + MDB 如何让带宽翻倍</h2>
+<h2 id="44-mrdimmmrcd--mdb-如何让带宽翻倍">4.4 MRDIMM：MRCD + MDB 如何让带宽翻倍</h2>
 <p><strong>MRDIMM（Multiplexed Rank DIMM，多路复用 DIMM）</strong> 是 DDR5 时代最重要的模组创新，也是本节最值得展开的内容。</p>
 <p>它的目标很直接：<strong>不提高单颗 DRAM 颗粒的运行速率，却让主机侧的数据吞吐翻倍。</strong> 做法可以概括为"两个阵列同时干活，出口按两倍速率交错送出"：</p>
 <div class="mermaid">flowchart LR
@@ -1938,11 +2092,11 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
     MRCD["MRCD ×1<br/>生成 4 个独立片选"] --> A
     MRCD --> B
 </div>
-<h3 id="_1">三条关键机制</h3>
+<h3 id="三条关键机制">三条关键机制</h3>
 <p><strong>1）MDB 的双面接口与交错合并。</strong> 每颗 MDB 有两个独立的 DRAM 侧接口（A 侧与 B 侧），分别接一组 DRAM 阵列；主机侧只有一个接口，但速率是 DRAM 侧的两倍。MDB 把两侧读来的数据缓存，按 A、B 交替的顺序以两倍采样率送出。类似两条慢速传送带汇入一条快速传送带：只要两条慢线轮流供货，出口就能一直满载。</p>
 <p><strong>2）MRCD 提供 4 个独立片选。</strong> 标准 RCD 只支持 2 个片选（对应 2 个 Rank），MRCD 支持 4 个，因此 MRDIMM 最多可支持 4 个物理 Rank，容量也随之翻倍。</p>
 <p><strong>3）DRAM 颗粒本身无需改动。</strong> 第二代 MRDIMM 只需升级 MRCD/MDB 芯片组，沿用成熟的 DDR5 颗粒；升级的是"组织与接口"，不是颗粒工艺。</p>
-<h3 id="_2">带宽是怎么算出来的</h3>
+<h3 id="带宽是怎么算出来的">带宽是怎么算出来的</h3>
 <p>以 12 通道平台为例：</p>
 <table>
 <thead>
@@ -1977,7 +2131,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>注意这里的"两倍"来自<strong>接口侧吞吐翻倍</strong>，单颗 DRAM 颗粒依然按 6400 MT/s 级别的成熟速率工作，因此不必冒颗粒超频的信号完整性风险。</p>
 <p>代际数据：第一子代 8800 MT/s（Intel Xeon 6 P-Core 等平台支持）；第二子代 12800 MT/s（2025 年规模试用，2026~2027 年更多平台铺开，JEDEC 已于 2026 年 4 月 30 日发布 DDR5 MDB 第二子代标准 JESD82-552，MRCD02 标准推进中）；第三子代路线目标约 17600 MT/s（配套接口芯片路线已发布至 16000 MT/s 以上，标准开发中，预计 2030 年前后落地）。单条容量覆盖 64 / 96 / 128 / 256 GB，多采用更高板型（TFF）。公开测试显示，在 HPCG、AMG、Xcompact3d 等科学计算以及大模型推理这类带宽敏感负载上，MRDIMM 相较传统 RDIMM 可带来最高约 30% 以上的应用性能提升；第三方复测的"峰值不等于体验"讨论见第 2 章。</p>
 <p>值得注意的是，MRDIMM 并不是"DDR6 之前的过渡品"：它用 DDR5 插槽逼近同期 DDR6 的带宽水平，同时省去换插槽与整套平台的成本，因此与 DDR6 更像是并行互补的两条路线（第 13 章）。</p>
-<h3 id="_3">为什么"引脚兼容"却不是即插即用</h3>
+<h3 id="为什么引脚兼容却不是即插即用">为什么"引脚兼容"却不是即插即用</h3>
 <p>尽管与 DDR5 RDIMM 插槽引脚兼容，MRDIMM 对平台仍有实打实的要求：</p>
 <ul>
 <li>内存控制器与 PHY 需支持两组阵列（PS0/PS1）的时序与训练序列；</li>
@@ -1987,7 +2141,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </ul>
 <p>所以"无需更改主板设计"准确的含义是<strong>硬件形态与插槽不变</strong>，而不是"任何一台 DDR5 服务器插上就能跑 12800 MT/s"。选型时必须核对 CPU 平台与 OEM 的 QVL（第 9 章）。</p>
 <hr>
-<h2 id="45-pmicspd-hub-ts">4.5 PMIC、SPD Hub 与 TS：条上的"后勤系统"</h2>
+<h2 id="45-pmicspd-hub-与-ts条上的后勤系统">4.5 PMIC、SPD Hub 与 TS：条上的"后勤系统"</h2>
 <p>DDR5 把供电与管理搬上了内存条，形成一套本地后勤系统：</p>
 <div class="mermaid">flowchart TB
     MB["主板 5V / 12V 供电"] -->|"经插槽送入"| PMIC["PMIC<br/>条内电源管理"]
@@ -2007,10 +2161,10 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>一个实际的运维联系：BMC 里看到的 DIMM 温度就来自 TS。当机房风道被堵、某条内存温度持续偏高时，系统可能先缩短 tREFI 提高刷新频率（越过 85℃ 时刷新税几乎翻倍，见 3.3 节），再触发降频，最后才报温度告警。所以"性能莫名下降"有时要查散热而不是查 CPU。</p>
 </blockquote>
 <hr>
-<h2 id="46">4.6 接口芯片的产业格局：三寡头、认证壁垒与子代迭代</h2>
+<h2 id="46-接口芯片的产业格局三寡头认证壁垒与子代迭代">4.6 接口芯片的产业格局：三寡头、认证壁垒与子代迭代</h2>
 <p>前面几节把 RCD、DB、MRCD/MDB、PMIC、SPD Hub、TS 这些"配角芯片"逐个拆开看了。拆完条子，不妨再看一眼做这些芯片的人：这是一门比 DRAM 颗粒还要集中的生意。</p>
 <p>2026 年 7 月，韩国检方在同一周突击搜查了澜起科技、瑞萨电子和 Rambus 三家公司的韩国办事处。监管要摸底只需敲三扇门——这本身就是"寡头"最直白的注脚。事件尚无定论，但它把一个原本藏在内存条上的细分市场推到了聚光灯下。</p>
-<h3 id="_4">为什么是三方认证，把新玩家挡在门外</h3>
+<h3 id="为什么是三方认证把新玩家挡在门外">为什么是三方认证，把新玩家挡在门外</h3>
 <p>接口芯片夹在 <strong>CPU 平台、DRAM 颗粒厂、内存模组厂</strong> 三方之间，任何一端换料，都要重新验证信号完整性、时序裕量与平台兼容性。以 RCD 为例，它既要满足 JEDEC 的寄存器规范，又要配合 Intel / AMD 各代内存控制器的训练流程，还要在三星、SK 海力士、美光不同颗粒与不同模组厂 PCB 布局下都跑得稳。</p>
 <div class="mermaid">flowchart LR
     CPU["CPU 平台<br/>IMC / BIOS 训练"] -->|平台资格认证| CHIP["接口芯片<br/>RCD / DB / MRCD / MDB"]
@@ -2019,7 +2173,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
     CHIP -->|"周期以季度至年计"| QUAL["进入 QVL<br/>切换成本极高"]
 </div>
 <p>一颗芯片进入平台合格供应商清单（QVL）往往要跟平台代际绑定，导入周期以年计。这不是靠价格战能抢下来的市场，而是靠一代代平台认证慢慢垒起来的。客户也没有动力频繁更换已经稳定的供应商——毕竟换一颗几美元的芯片，代价可能是整条服务器产线重新验证。</p>
-<h3 id="93">93% 的份额：三寡头是怎么分布的</h3>
+<h3 id="93-的份额三寡头是怎么分布的">93% 的份额：三寡头是怎么分布的</h3>
 <p>据集微咨询《2026 年内存接口芯片行业研究报告》的公开报道，DDR5 主赛道呈现稳固的三寡头格局：</p>
 <table>
 <thead>
@@ -2061,14 +2215,14 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>口径说明：分项数字之和为 91.6%，部分报道同时给出"三家合计 93.4%／超 93%"的表述，差异源于统计范围（是否计入配套芯片、按收入还是按出货量）不同。本节保留报道分项数据，合计按"超过九成"理解；不同机构对单家份额的排名也存在出入，正式引用请回查原始报告。</p>
 </blockquote>
 <p>需求侧还在加码：AI 服务器单机搭载的内存模组数量显著高于通用服务器，配套的 RCD、MDB 用量同步上涨。这条赛道同时吃到"服务器总量增长"与"单机用量提升"两份红利。</p>
-<h3 id="_5">国产双龙头卡位：把两件事分开看</h3>
+<h3 id="国产双龙头卡位把两件事分开看">国产双龙头卡位：把两件事分开看</h3>
 <p>份额背后，是国产厂商从跟随到领跑的位置变化，但这里需要分清两层：</p>
 <ul>
 <li><strong>接口芯片层</strong>：公开报道称澜起在 DDR5 世代的份额约 42.5%（细分口径，高于上表 36.8% 的全口径数字），三星、SK 海力士、美光三大原厂都是其核心客户；澜起也是 JEDEC 董事会成员，深度参与 DDR5 与 MRDIMM 标准制定。</li>
 <li><strong>模组逻辑芯片层</strong>：聚辰股份的 DDR5 SPD 芯片全球份额超过 40%，与澜起形成"澜起 RCD + 聚辰 SPD"的国产双龙头组合，共同覆盖 DDR5 模组逻辑芯片的主要品类。</li>
 </ul>
 <p>但"领跑"要打个引号：份额领先集中在接口芯片这一细分层，<strong>DRAM 颗粒本身仍由三星、SK 海力士、美光主导</strong>（三家合计占全球 DRAM 九成以上），国产替代在更上游的颗粒环节才刚起步。把这两件事分开看，才不会高估整条产业链的国产化程度。报告也判断，国产化提升的核心空间已从"份额爬坡"转向"新品类卡位"——谁先在 MRCD/MDB、CKD 等新增品类上卡住位置，谁就拿到下一轮增量。</p>
-<h3 id="_6">子代迭代：为什么接口芯片的涨价逻辑不一样</h3>
+<h3 id="子代迭代为什么接口芯片的涨价逻辑不一样">子代迭代：为什么接口芯片的涨价逻辑不一样</h3>
 <p>量的基础盘是 DDR5 全面替代。公开报道预计 2026 年 DDR5 模组渗透率达 95%，对应出货约 1.9 亿根，DDR4 基本退出服务器新增市场。</p>
 <p>价的弹性则来自<strong>子代迭代</strong>，这与 4.2 节讲的 RCD 子代演进是同一条线：</p>
 <ul>
@@ -2079,7 +2233,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>这里有个容易被忽略的逻辑：<strong>接口芯片涨价主要来自子代切换，而不是像 DRAM 颗粒那样受供需缺口驱动</strong>。公开报道提到，服务器 DRAM 合约价随供需周期波动，但接口芯片凭借认证壁垒保持相对独立的定价能力。对厂商而言，这意味着盈利韧性更强，也意味着竞争焦点始终落在"能不能做出下一代"上。</p>
 <p>从三寡头垄断，到国产双龙头卡位，再到子代迭代拉高单模组价值量，主线其实只有一条：<strong>门槛越高、迭代越快，能留在牌桌上的玩家就越少</strong>。理解了这一点，再回头看 4.1 节那条不起眼的 RDIMM，上面每颗小芯片的分量就不一样了。</p>
 <hr>
-<h2 id="47">4.7 信号完整性：为什么高速内存需要"校准"</h2>
+<h2 id="47-信号完整性为什么高速内存需要校准">4.7 信号完整性：为什么高速内存需要"校准"</h2>
 <p>信号速率到了 6400 MT/s 甚至更高，PCB 上每一厘米走线、每一个过孔、每一个插槽触点都不再是"理想导线"，而是会影响波形的传输线。几个核心概念：</p>
 <ul>
 <li><strong>眼图（Eye Diagram）</strong>：把大量数据波形叠加后，中间张开的区域就是"眼"。眼图越张开，接收端越容易在正确时刻判对 0/1；速率升高、负载变重，眼图就会闭合。</li>
@@ -2090,7 +2244,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </ul>
 <p>这些设计共同决定了：同一条内存插在不同主板、不同槽位，信号裕度可能差别很大；而"开机训练"就是把这些差异逐一测出来、补偿掉的过程。</p>
 <hr>
-<h2 id="48">4.8 开机训练：内存条插上后发生了什么</h2>
+<h2 id="48-开机训练内存条插上后发生了什么">4.8 开机训练：内存条插上后发生了什么</h2>
 <p>服务器按下电源键到操作系统启动之间，BIOS 要做一件相当复杂的事，叫<strong>内存训练（Memory Training）</strong>。原因是高速信号在 PCB 走线、插槽、颗粒之间传播，延迟与衰减各不相同，必须让发送端与接收端"对齐时钟与电平"，才能稳定读写。</p>
 <div class="mermaid">flowchart TB
     A["1. 读取 SPD<br/>识别容量/速率/Rank/时序"] --> B["2. 确定频率与电压<br/>按平台规则与 DPC 降频"]
@@ -2117,7 +2271,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <li><strong>"偶尔不开机、反复重启"可能是训练失败</strong>：第 11 章会把这个现象放进完整排查流程。</li>
 </ul>
 <hr>
-<h2 id="49-spd">4.9 电源完整性与 SPD 里到底存了什么</h2>
+<h2 id="49-电源完整性与-spd-里到底存了什么">4.9 电源完整性与 SPD 里到底存了什么</h2>
 <p>高速内存不只是"信号对齐"问题，还是<strong>电源完整性（Power Integrity）</strong>问题。DDR5 在一个时钟周期内可能有几十根 DQ 线同时翻转，瞬间电流突变会在供电网络上产生压降（IR Drop）与地弹噪声。如果电压跌落超过裕度，接收端就可能把 0 判成 1 或反之。</p>
 <p>条内 PMIC 与去耦电容网络要配合解决这个问题：</p>
 <ul>
@@ -2158,7 +2312,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </table>
 <p>这些字段共同决定了 BIOS 的训练目标与平台兼容性。第 9 章会演示如何用 <code>dmidecode</code> 和 <code>decode-dimms</code> 把标签、SPD 与系统实际运行参数三方对齐。</p>
 <hr>
-<h2 id="410">4.10 小结与思考题</h2>
+<h2 id="410-小结与思考题">4.10 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 模组信号分为 CA/CLK、DQ/DQS/DM、CB、配置与电源五组；服务器内存的所有附加芯片都在解决高速信号完整性问题。
 2. RCD 缓冲 CA/CLK 降低命令负载；DB 缓冲数据降低数据负载；MRCD/MDB 通过双阵列多路复用让带宽翻倍。
@@ -2174,25 +2328,25 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 5. 服务器更换内存条后第一次开机明显变慢，通常是在做什么？
 6. 为什么机房风道堵塞有时表现为"内存带宽下降"而不是直接报过热故障？</p>
 <hr>
-<h2 id="_7">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>澜起科技、瑞萨电子、Rambus DDR5 RCD / DB / MRCD / MDB 芯片组公开技术资料</li>
 <li>集微咨询《2026 年内存接口芯片行业研究报告》公开报道转载（新浪财经、华盛通等）</li>
 <li>《搜查令落下那周，澜起攥紧了技术的发言权》（新浪财经·星岛记事，2026-07-23）</li>
 <li>半导纵横《DDR5 MRDIMM：DDR5 内存模组的变革式演进》</li>
 <li>美光 DDR5 SDRAM 训练与信号完整性相关技术资料</li>
-</ul></section><section class="print-chapter" id="ch05"><h1 id="5-ecc-ras">第5章　ECC 与 RAS 体系</h1>
+</ul></section><section class="print-chapter" id="ch05"><h1 id="第5章-ecc-与-ras-体系">第5章　ECC 与 RAS 体系</h1>
 <blockquote>
 <p>本章目标：搞懂服务器内存最值钱的那部分——为什么"错了还能对"、为什么坚持用 x4 颗粒、三层 ECC 各管什么，以及运维该怎样从日志里读出故障信号。读完你应该能独立解读一条 EDAC 错误日志，并判断 CE 趋势意味着什么。</p>
 </blockquote>
 <hr>
-<h2 id="51">5.1 引子：一颗颗粒烧掉，业务为什么毫无感觉</h2>
+<h2 id="51-引子一颗颗粒烧掉业务为什么毫无感觉">5.1 引子：一颗颗粒烧掉，业务为什么毫无感觉</h2>
 <p>有个在数据中心流传甚广的说法：一颗 DRAM 颗粒整颗失效，服务器业务却完全没中断，运维直到巡检换条时才发现。</p>
 <p>这不是玄学，而是<strong>位切片排布 + 符号级纠错码 + x4 颗粒</strong>三者咬合出来的结果。理解这套机制，也就理解了服务器内存和消费级内存最本质的分野：消费级追求"不出错就行"，服务器假定"一定会出错"，并把出错变成可计数、可定位、可计划替换的事件。</p>
 <p>ECC 的价值不在"让内存永不出错"，而在把随机的物理失效，变成运维体系里可以管理的确定性事件。这一章从物理错误来源一直讲到日志字段，把这条链路完整走一遍。</p>
 <hr>
-<h2 id="52-ce-ue">5.2 错误从哪来：软错误、硬错误、CE 与 UE</h2>
-<h3 id="_1">按成因分</h3>
+<h2 id="52-错误从哪来软错误硬错误ce-与-ue">5.2 错误从哪来：软错误、硬错误、CE 与 UE</h2>
+<h3 id="按成因分">按成因分</h3>
 <table>
 <thead>
 <tr>
@@ -2218,13 +2372,13 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </tbody>
 </table>
 <p>软错误比你直觉中更常见。大规模数据中心的公开统计显示，内存常年是服务器故障率最高的部件之一，单条年故障率在 1% 量级；换算到一台插满 24 条内存的机器，跑三年至少换过一条的概率超过一半。容量越大、运行时长越久，撞上比特翻转近乎是概率上的必然，而不是运气问题。</p>
-<h3 id="_2">按后果分</h3>
+<h3 id="按后果分">按后果分</h3>
 <ul>
 <li><strong>CE（Correctable Error，可纠正错误）</strong>：硬件当场纠回，业务无感，但会计入 <code>ce_count</code>。CE 的意义不是"这次没事"，而是<strong>对应单元或颗粒正在退化的证据</strong>。</li>
 <li><strong>UE（Uncorrectable Error，不可纠正错误）</strong>：数据已损坏且无法恢复，通过 MCE（Machine Check Exception）上报，相关进程可能收到 SIGBUS，严重时内核 panic。出现 UE 应按事故处理，不能重启了事。</li>
 </ul>
 <p>一个悲伤但真实的事实：最危险的不是 UE，而是<strong>被误纠的静默数据损坏</strong>——硬件以为自己修好了，其实把好数据改坏了，日志里连一条告警都没有。这也是为什么纠错码的码距与边界必须讲清楚。</p>
-<h3 id="_3">现场数据：真实机房里错误有多常见</h3>
+<h3 id="现场数据真实机房里错误有多常见">现场数据：真实机房里错误有多常见</h3>
 <p>实验室里的加速测试（高温、辐照）之外，最有参考价值的是大规模现场统计。Schroeder、Pinheiro 与 Weber 在《DRAM Errors in the Wild: A Large-Scale Field Study》里分析了 Google 服务器集群 2006—2008 年近 2.5 年、数百万 DIMM·天的纠错日志，覆盖多家厂商、DDR1/DDR2/FBDIMM 与 1/2/4 GB 三种容量。几个结论至今仍是理解 RAS 的锚点：</p>
 <table>
 <thead>
@@ -2262,7 +2416,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>口径提醒：这份研究采自 2006—2008 年的 DDR1 / DDR2 / FBDIMM，容量仅 1～4 GB，绝对数值不能直接外推到今天的 DDR5 大容量 3DS RDIMM。可以外推的是结构性结论——错误是常态、错误高度聚集、CE 趋势必须看、强纠错码与巡检隔离不能省。</p>
 </blockquote>
 <hr>
-<h2 id="53-parity-secded72-bit">5.3 从 Parity 到 SECDED：72-bit 码字的数学</h2>
+<h2 id="53-从-parity-到-secded72-bit-码字的数学">5.3 从 Parity 到 SECDED：72-bit 码字的数学</h2>
 <p>最朴素的校验是 <strong>Parity（奇偶校验）</strong>：每 8 bit 数据加 1 bit 校验，让整组 1 的个数为奇或偶。它能<strong>检</strong>出 1 位错，不能纠，且错两位时奇偶不变，直接漏检。</p>
 <p>服务器用的是 <strong>SECDED（Single Error Correction, Double Error Detection，单错纠正、双错检测）</strong>，基于扩展汉明码，码距为 4。它把 64 bit 数据 + 8 bit 校验组成 72 bit 码字：</p>
 <div class="mermaid">flowchart LR
@@ -2275,7 +2429,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
     SYN -->|"非零且双错"| UE["只上报 UE<br/>不擅自动手"]
 </div>
 <p>校验位不是另存一份数据，它与数据<strong>同时写入同一组颗粒</strong>，随码字一同回读。8 bit 校验给出 8 bit 校验子，像"指纹"一样区分三种情况。</p>
-<h3 id="8-bit">为什么恰好是 8 bit 校验</h3>
+<h3 id="为什么恰好是-8-bit-校验">为什么恰好是 8 bit 校验</h3>
 <p>要纠正 1 位错，校验子必须能给每一位分配唯一"门牌号"。设校验位为 s 位，则取值空间为 <code>2^s</code>，除去"无错"那一格，必须覆盖全部 <code>64 + s</code> 位：</p>
 <blockquote>
 <p><code>64 + s ≤ 2^s − 1</code></p>
@@ -2286,11 +2440,11 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <li><strong>s = 8</strong>：再加 1 位总奇偶。校验子非零且奇偶翻转 = 单错，放心纠；非零但奇偶未翻 = 双错，只报不纠。7 + 1 = 8，达成"纠 1 检 2"。</li>
 </ul>
 <p>72 bit 由此定格，并锁死了整个生态：模组金手指、RCD、内存控制器、主板走线，几十年都按 72 根线设计。想改成 80 位等于推倒供应链，所以后来的 Chipkill 选择了更聪明的路——<strong>不动模组规格，只改编码与排布方式</strong>。</p>
-<h3 id="_4">两个常见疑问</h3>
+<h3 id="两个常见疑问">两个常见疑问</h3>
 <p><strong>校验位占多少开销？</strong> 位宽上 8/72 ≈ 11%，颗粒上 x8 为 9/8、x4 为 18/16，均约 12.5%。但<strong>这部分开销不减少用户可用容量</strong>：标称 32 GB 的 ECC 模组，可用容量就是 32 GB，多出来的颗粒专门存校验位。</p>
 <p><strong>码距 4 的边界在哪？</strong> 1 位错可纠，2 位错可检，3 位及以上可能误判。这不是实现缺陷，是信息论决定的上限。理解这一点，就能明白为什么仅仅"插上 ECC 条"并不等于绝对安全，还需要后面的巡检与页面隔离机制。</p>
 <hr>
-<h2 id="54-x4-chipkill">5.4 x4 颗粒与 Chipkill：整颗失效也能救回来</h2>
+<h2 id="54-x4-颗粒与-chipkill整颗失效也能救回来">5.4 x4 颗粒与 Chipkill：整颗失效也能救回来</h2>
 <p>SECDED 只能纠 1 bit。而现实中的故障很少是"错一位"，更多是<strong>整颗颗粒失效</strong>——一颗 x4 颗粒一坏就是 4 bit，SECDED 直接投降。</p>
 <p>服务器内存的解法是<strong>把纠错单位从 bit 换成符号（nibble，4 bit）</strong>，并让颗粒与符号严格一一对应：</p>
 <div class="mermaid">flowchart TB
@@ -2338,7 +2492,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p>补充一层：颗粒排布还带来一个运维上的限制。EDAC 日志里的 <code>rank/bg/ba/row/col</code> 指出"哪个单元"，但同一地址在 18 颗颗粒上是共用的，它<strong>不直接指出哪一颗颗粒</strong>。要落到具体颗粒，只能靠 syndrome 定位到符号，或结合换装对比。</p>
 </blockquote>
 <hr>
-<h2 id="55-eccon-dieside-bandlink">5.5 三层 ECC：On-Die、Side-band、Link 各管一段</h2>
+<h2 id="55-三层-eccon-dieside-bandlink-各管一段">5.5 三层 ECC：On-Die、Side-band、Link 各管一段</h2>
 <p>DDR5 时代经常有人把三层 ECC 混为一谈，用一张表分清：</p>
 <table>
 <thead>
@@ -2373,7 +2527,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 <p><strong>为什么 DDR5 颗粒要自带 On-Die ECC？</strong> 制程微缩后，单个电容的电荷量越来越小，颗粒内部先天就有一定比例的边缘单元，出厂时靠冗余修复；运行中这些单元也更容易受温度与干扰影响。在颗粒内部加一层轻量纠错，可以显著提高良率与内部可靠性，让高密度颗粒做得出来、跑得稳。</p>
 <p>但它是颗粒"内部自检"，对外暴露的接口依然像普通颗粒；数据从颗粒走出金手指、经过插槽和主板走线到 CPU 的这段路，On-Die ECC 一概不管。<strong>两者是叠加关系，不是二选一</strong>：所以"DDR5 自带 ECC"绝不意味着可以买普通非 ECC 条装服务器。</p>
 <hr>
-<h2 id="56">5.6 巡检与隔离：让潜伏错误无处藏身</h2>
+<h2 id="56-巡检与隔离让潜伏错误无处藏身">5.6 巡检与隔离：让潜伏错误无处藏身</h2>
 <p>纠错之外，服务器还有一整套"主动防御"机制，共同构成 RAS 闭环：</p>
 <table>
 <thead>
@@ -2413,7 +2567,7 @@ DDR5 颗粒内部普遍集成 <strong>On-Die ECC</strong>（128b+8b，颗粒内�
 </table>
 <p>日志里那些"机器明明很闲却在报 CE"的记录，多半来自 Patrol Scrub。它揭示了 ECC 体系里一个很反直觉但重要的道理：<strong>很多错误是在没有被访问时就被发现并修好的</strong>。因此 CE 计数为 0 不代表硬件绝对健康，还要看巡检是否开启、是否跑完一轮。</p>
 <hr>
-<h2 id="57-ras-edac">5.7 RAS 落地：读懂一条 EDAC 日志</h2>
+<h2 id="57-ras-落地读懂一条-edac-日志">5.7 RAS 落地：读懂一条 EDAC 日志</h2>
 <p>ECC 负责"治病"，Linux 的 <strong>EDAC（Error Detection And Correction）</strong> 框架负责"报病"：从内存控制器读取 CE/UE 计数与错误详情，通过 sysfs 和内核日志暴露出来。驱动按平台区分（如 Intel 的 <code>skx_edac</code>、AMD 的 <code>amd64_edac</code>），核心模块统一管理 <code>mem_ctl_info</code> 模型。</p>
 <p>一条典型的错误日志长这样：</p>
 <pre><code class="language-text">EDAC MC0: 1 CE memory read error on CPU_SrcID#0_MC#0_Chan#1_DIMM#0
@@ -2482,7 +2636,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 <p>注意两点：第一，EDAC 的通道/槽位编号是<strong>控制器视角</strong>，与主板丝印往往不是一套编号，换件前务必用 <code>dmidecode</code> 的 <code>Locator</code> 或 BMC 的 FRU 信息对齐，否则容易拔错条。第二，sysfs 计数<strong>重启归零</strong>，生产环境必须部署 <code>rasdaemon</code> 把错误事件持久化，才谈得上趋势分析。</p>
 </blockquote>
 <hr>
-<h2 id="58">5.8 从硬件错误到运维告警：完整上报链路</h2>
+<h2 id="58-从硬件错误到运维告警完整上报链路">5.8 从硬件错误到运维告警：完整上报链路</h2>
 <p>把一次内存错误从芯片走到运维看板，链路是这样的：</p>
 <div class="mermaid">flowchart LR
     A["DRAM 颗粒 / 总线<br/>比特翻转或单元失效"] --> B["内存控制器<br/>ECC 纠错 / 计数 / 记录 MCA 寄存器"]
@@ -2537,7 +2691,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 </table>
 <p>需要强调的是：<strong>这些能力需要 CPU、BIOS、模组三方共同支持</strong>。插上 ECC 模组只是第一步，若平台未开启 Chipkill 或 Scrub，实际得到的保护等级会低于预期。</p>
 <hr>
-<h2 id="59-ce">5.9 案例：CE 计数缓慢爬升之后</h2>
+<h2 id="59-案例ce-计数缓慢爬升之后">5.9 案例：CE 计数缓慢爬升之后</h2>
 <p>某台生产服务器监控告警：<code>EDAC MC0</code> 下某通道的 <code>ce_count</code> 在 24 小时内从 0 增长到数百，且出错地址集中在同一 Rank 的几个相邻 row。业务无异常，无 UE。</p>
 <table>
 <thead>
@@ -2582,9 +2736,9 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 </table>
 <p><strong>为什么不等到 UE 再修？</strong> 同一 Rank 的 CE 短期快速增加，意味着第一个比特已经坏了、第二个比特正在路上。经验口径：偶发一两次可观察；24 小时内增至数十次或连续数日增长列入更换计划；出现 UE 则按事故立即隔离定位。</p>
 <hr>
-<h2 id="510-ce">5.10 从一条 CE 到提前换页、提前换条：页离线、带内/带外与预测性维护</h2>
+<h2 id="510-从一条-ce-到提前换页提前换条页离线带内带外与预测性维护">5.10 从一条 CE 到提前换页、提前换条：页离线、带内/带外与预测性维护</h2>
 <p>ECC 把单比特错误纠回来，并不等于事件结束。在数据中心里，真正决定停机风险的，是这条错误之后有没有被记下来、定位到故障电路，并在它升级成 UE 之前把高风险页面或整条内存挪开。Intel 与三星联合白皮书提到，在某全球云服务商的统计中，约一半由硬件触发的服务器停机与内存故障有关；这是单一运营商场景下的口径，不宜直接外推到所有机房，但足以说明"纠错之后还有一步"的价值。</p>
-<h3 id="_5">为什么按页隔离会漏：行故障会跨页</h3>
+<h3 id="为什么按页隔离会漏行故障会跨页">为什么按页隔离会漏：行故障会跨页</h3>
 <p>传统页面离线（Page Offline / Page Retire）按"某一页在 24 小时内报了多少次 CE"触发（见 5.6 节）。问题在于，<strong>故障电路和操作系统页面并不是一一对应</strong>：OS 看到的是常见 4 KB 粒度的物理页，DRAM 内部则是行、列、存储体的地址结构。一次行故障（Row Fault）会影响共享同一行的许多页；只把报错次数最多的那一页隔离掉，同一个故障会从别的页继续冒出来，UE 风险并没有真正移走。列故障、Bank 故障同理。</p>
 <p>因此，有效的隔离需要把 OS 物理地址映射到 DRAM 的实际位置，结合故障位置与平台 ECC 实现，把共享同一故障电路的多个页一起离线。按 Intel &amp; Samsung 白皮书在特定 32 GB DIMM、4 KB 页配置下的估算，隔离一行故障涉及的容量通常只是数十到数百 KB 量级，随颗粒型号与配置变化——用极小的容量代价换回业务不中断，是这笔账成立的前提。</p>
 <p>三种离线策略在该配置下的估算对比如下：</p>
@@ -2621,7 +2775,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 <blockquote>
 <p>口径提醒：白皮书正文图表给出取整值，结论页给出两位小数的精确估算，表中一并保留；两组数字来自同一测试配置，并非互相矛盾的两套结论。这些数值用于说明机制差异，不是通用基准，实际阈值与策略以所用平台固件、内核版本及厂商文档为准。另外，页面离线后 Patrol Scrub 仍可能在已离线位置上报 UE，这类 UE 已不会对系统造成实际危害。</p>
 </blockquote>
-<h3 id="ce">同一条 CE，带内与带外两条路径</h3>
+<h3 id="同一条-ce带内与带外两条路径">同一条 CE，带内与带外两条路径</h3>
 <p><strong>同一条 CE，操作系统和 BMC 看到的可能是两套账。</strong> 理解这一点，才能解释"OS 有报错但 BMC 没有"这类常见争议。</p>
 <div class="mermaid">flowchart TB
     A["内存控制器检测到 CE"] --> B["带内：EDAC / rasdaemon"]
@@ -2636,7 +2790,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 <li><strong>带外路径走 BIOS/BMC</strong>：固件对 CE 做阈值与漏斗过滤，计数到线后触发 SMI，由 BIOS 收集出错的 DIMM 位置与错误类型写入 BMC 事件日志，并生成可追溯的运维告警。带外不依赖操作系统是否在运行，也是宕机复盘的第一手材料（见 11.3 节）。</li>
 </ul>
 <p>部分平台的状态寄存器被读取一次后即清空，OS 与 BMC 谁先读会影响另一侧日志的完整性；具体以所用平台的固件文档为准。</p>
-<h3 id="_6">从阈值到预测：三层处置的账</h3>
+<h3 id="从阈值到预测三层处置的账">从阈值到预测：三层处置的账</h3>
 <p>阈值法回答"已经错了多少次"，预测法回答"这条内存接下来有多可能坏"。以英特尔 Memory Resilience Technology（MRT，内存韧性技术）一类方案为例，它用细粒度遥测与多维模型给内存健康度打分，在故障真正升级前给出页面离线或 DIMM 更换建议；openEuler 等系统的 RAS 能力也覆盖了按页 CE 统计在线隔离、UE 后处理以及 <code>rasdaemon</code> 的故障预测与隔离，BMC 侧则承担带外的错误预测与修复。</p>
 <ul>
 <li>第一层：把反复报错的高风险页挪走，代价是少量可用容量，换回业务不中断。</li>
@@ -2645,7 +2799,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 </ul>
 <p><strong>ECC 是第一道防线，不是最后一道。</strong> 从一条 CE 被计数，到页面被隔离、整条内存被提前更换，才是服务器内存把"纠错能力"变成"可用性"的完整链路。这也与 5.2 节的现场数据互为补充：CE 对 UE 有强预警作用，但绝对概率仍低，预测性维护的目标是在"少误换"与"少宕机"之间找到平台与业务各自可接受的平衡点（第 11 章 11.8 节给出健康度评分的落地框架）。</p>
 <hr>
-<h2 id="511">5.11 小结与思考题</h2>
+<h2 id="511-小结与思考题">5.11 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 软错误与硬错误都可能发生；CE 可纠但代表退化趋势，UE 是事故，必须定位处理。
 2. SECDED 用 8 bit 校验实现 64 bit 数据的"纠 1 检 2"，码距 4 决定它无法可靠处理 3 位及以上错误。
@@ -2662,7 +2816,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 5. 某条 DIMM 出现 CE 后，同月再出现 CE 的概率会提高上百倍，但下月出现 UE 的绝对概率只有约 1%。你会在什么条件下安排预防性换条？
 6. 为什么"单页 10 次 CE / 24 小时"的传统离线策略在白皮书估算中只拦截约 3% 的 UE，而预测性多页离线可达约 49%？容量代价反而更低说明了什么？</p>
 <hr>
-<h2 id="_7">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>JEDEC DDR5 ECC 与 On-Die ECC 相关规范</li>
 <li>Intel SDDC / ADDDC、AMD Chipkill 公开技术资料</li>
@@ -2671,12 +2825,12 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 <li>openEuler WayCa-Kunpeng《故障处理 - RAS 特性介绍》</li>
 <li>Linux 内核 EDAC 框架、rasdaemon、mcelog 文档与生产实践资料</li>
 <li>B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009，Google 服务器集群 2006—2008 年现场纠错日志分析）</li>
-</ul></section><section class="print-chapter" id="ch06"><h1 id="6">第6章　服务器内存子系统架构</h1>
+</ul></section><section class="print-chapter" id="ch06"><h1 id="第6章-服务器内存子系统架构">第6章　服务器内存子系统架构</h1>
 <blockquote>
 <p>本章目标：把内存条放回整台服务器里，理解 CPU 内存控制器、通道、NUMA、地址交织与时钟协同是如何工作的，以及为什么"同样容量、插法不同"性能会差很多。读完你应该能自己画出一台服务器的内存拓扑，并解释降频与跨节点访问的代价。</p>
 </blockquote>
 <hr>
-<h2 id="61-24-12">6.1 引子：为什么插满 24 条反而不如插 12 条快</h2>
+<h2 id="61-引子为什么插满-24-条反而不如插-12-条快">6.1 引子：为什么插满 24 条反而不如插 12 条快</h2>
 <p>一个常让新手困惑的现象：某双路服务器有 24 个内存槽，业务团队为了"用满预算"插满了 24 条 64 GB，结果内存带宽测试反而比只插 12 条 128 GB 略低。</p>
 <p>原因藏在平台的频率策略里：1DPC（每通道 1 条）时能跑 DDR5-6400，2DPC（每通道 2 条）时总线负载加重，只能降到 4800 MT/s。算一笔：</p>
 <table>
@@ -2712,7 +2866,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;24 hou
 <p>同样 1.5 TB 容量，带宽却少了 25%，再加上训练裕度收紧与实际达成率下降，性能反而不如插 12 条并不奇怪。</p>
 <p>这个例子说明：<strong>服务器内存的性能不是"条数 × 单条速率"这么简单，它是整个子系统架构共同作用的结果。</strong></p>
 <hr>
-<h2 id="62-numa-cpu">6.2 NUMA：两颗 CPU 各有各的院子</h2>
+<h2 id="62-numa两颗-cpu-各有各的院子">6.2 NUMA：两颗 CPU 各有各的院子</h2>
 <p>现代多路服务器里，每颗 CPU 都集成自己的内存控制器（IMC），各自直连一部分内存插槽。CPU 访问<strong>本地内存</strong>走自己的 IMC，速度快；访问<strong>远端内存</strong>（另一颗 CPU 挂的）需要经过 CPU 之间的互联链路（Intel 的 UPI、AMD 的 Infinity Fabric），延迟更高、带宽也受链路限制。</p>
 <p>这就是 <strong>NUMA（Non-Uniform Memory Access，非一致内存访问）</strong>。</p>
 <div class="mermaid">flowchart TB
@@ -2739,7 +2893,7 @@ node   0   1
 <p>对数据库、Redis、Java 大堆这类内存敏感应用，如果线程跑在 node 0、内存却分配在 node 1，等于每次访存都绕远路，性能损失可能达到 20%~40%。更隐蔽的是，Linux 默认采用"首次触碰分配"（first-touch）：<strong>物理页分配在第一次写入它的那个 CPU 所在的节点</strong>。如果初始化数据的线程集中在 node 0，而后续业务线程分布在两颗 CPU 上，就天然制造了大量远端访问。</p>
 <p><strong>NUMA 亲和性</strong>因此是服务器性能调优第一课：让计算靠近数据（<code>numactl --cpunodebind</code> / <code>--membind</code>，或开启内核自动 NUMA 均衡 <code>numad</code> / <code>kernel.numa_balancing</code>）。第 10 章会带大家实际测出这个差异。</p>
 <hr>
-<h2 id="63">6.3 通道与子通道：并行公路有几条</h2>
+<h2 id="63-通道与子通道并行公路有几条">6.3 通道与子通道：并行公路有几条</h2>
 <p>一个<strong>通道（Channel）</strong>是一套独立的数据总线（64 bit，ECC 则 72 bit）及配套的地址/命令信号。DDR5 把每个逻辑通道拆成两个 32-bit <strong>子通道（Sub-channel）</strong>，各自有独立的片选与命令时序，能并行服务不同请求。</p>
 <p>典型平台配置：</p>
 <table>
@@ -2782,7 +2936,7 @@ node   0   1
 <p><strong>插满通道比插大容量更重要</strong>：同样 512 GB，插 8 条 64 GB（8 通道全满）通常明显快于插 4 条 128 GB（只开 4 通道）。因为通道数直接决定能同时服务多少访存请求。</p>
 <p><strong>还要警惕不对称插法。</strong> 有些 administrator 为了省钱只在部分通道插条，比如 12 通道平台只插 6 条。此时硬件可能启用"部分通道交织"，地址只映射到已插条的通道；也可能因配置不合规而退化为单通道模式，带宽断崖式下跌。具体行为依平台而异，务必以 OEM 的内存配置手册为准（第 9 章）。</p>
 <hr>
-<h2 id="64">6.4 地址交织：把请求摊到所有通道上</h2>
+<h2 id="64-地址交织把请求摊到所有通道上">6.4 地址交织：把请求摊到所有通道上</h2>
 <p>光有 12 条通道还不够，还得让数据<strong>均匀铺开</strong>，否则热点全挤在一个通道上，其余通道闲着。这就是<strong>地址交织（Interleaving）</strong>的工作：把连续物理地址按一定粒度轮流映射到不同通道、Rank、Bank。</p>
 <div class="mermaid">flowchart LR
     A["CPU 物理地址"] --> B["通道交织<br/>按 256B / 1KB / 4KB 粒度轮流"]
@@ -2815,7 +2969,7 @@ node   0   1
 <p>交织的最终效果，是把"串行的一串地址访问"变成"多通道、多 Rank、多 Bank 并行的流水线"。这也是为什么 STREAM 顺序读写能逼近理论带宽，而随机小访问远达不到——后者打散了行局部性，还容易撞上同一 Bank 的行冲突。</p>
 <p>顺带一提，DDR5 双 32-bit 子通道让交织又多了一个维度：即便只访问一个通道，两个子通道也可以并行处理不同请求，进一步降低了"撞车"概率。</p>
 <hr>
-<h2 id="65-dimm">6.5 从物理地址到 DIMM：一条完整的定位链路</h2>
+<h2 id="65-从物理地址到-dimm一条完整的定位链路">6.5 从物理地址到 DIMM：一条完整的定位链路</h2>
 <p>把前面几层串起来，一个物理地址的解码大致经过：</p>
 <ol>
 <li><strong>NUMA 节点选择</strong>：高位地址或操作系统页表策略决定它归属哪个 Socket；</li>
@@ -2834,7 +2988,7 @@ node   0   1
 </div>
 <p>理解这条链路有个实际好处：当 EDAC 日志报出 <code>socket:0 imc:0 rank:0 bg:3 ba:1 row:b82f col:1c8</code> 时（第 5 章），你会知道它精确到了哪一层，也就明白为什么同一地址反复出错指向单个单元，而地址分散更像是通道或供电层面的问题。</p>
 <hr>
-<h2 id="66-gear">6.6 Gear 模式与频率协同</h2>
+<h2 id="66-gear-模式与频率协同">6.6 Gear 模式与频率协同</h2>
 <p>内存频率不必与 CPU 内核频率同步。Intel 平台引入 <strong>Gear 模式</strong>来协调内存控制器时钟（MCC）与内存时钟（MC）：</p>
 <ul>
 <li><strong>Gear 1</strong>：内存控制器与内存同频，延迟低，但控制器频率受限于内存频率；</li>
@@ -2843,7 +2997,7 @@ node   0   1
 <p>对服务器而言，带宽敏感型负载（HPC、AI 推理、大吞吐数据库）通常倾向更高内存频率；延迟敏感型负载则要权衡 Gear 带来的额外时钟域延迟。</p>
 <p>此外，内存频率还会与 UPI 互联频率、PCIe 分频共享时钟资源，平台 BIOS 里的频率组合往往有既定规则，不是想设多少就设多少。当 BIOS 里把内存设为某档速率后，UPI 或 PCIe 可能被连带降频——这也是"改了内存频率，网卡/存储性能变了"这类诡异现象的根源之一。</p>
 <hr>
-<h2 id="67">6.7 多通道与多核的带宽匹配：一个粗略估算</h2>
+<h2 id="67-多通道与多核的带宽匹配一个粗略估算">6.7 多通道与多核的带宽匹配：一个粗略估算</h2>
 <p>CPU 核心数与内存带宽之间需要大致匹配。以一颗 192 核、12 通道 DDR5-6400（614.4 GB/s）的处理器为例，平均每个核心理论上能分到约 3.2 GB/s。听起来不少，但一个核心在 3 GHz 下每周期可以发出多次访存请求，如果业务是流式读大数组，少量核心就能把一条通道打满。</p>
 <p>经验上可以这么判断：</p>
 <ul>
@@ -2853,7 +3007,7 @@ node   0   1
 </ul>
 <p>估算本身很粗糙，但它能帮你在选型时建立直觉：核数翻倍而通道数不变，内存带宽并不会跟着翻倍，此时升级内存子系统（更多通道、MRDIMM、HBM）可能比加 CPU 更划算。</p>
 <hr>
-<h2 id="68-12">6.8 一个完整配置推演：12 通道平台的三种插法</h2>
+<h2 id="68-一个完整配置推演12-通道平台的三种插法">6.8 一个完整配置推演：12 通道平台的三种插法</h2>
 <p>假设某双路服务器每路 12 通道、每通道 2 个槽（共 48 槽），平台规则为 1DPC 支持 6400 MT/s、2DPC 降至 4800 MT/s。目标配置约 1.5 TB 单路容量，比较三种方案：</p>
 <table>
 <thead>
@@ -2896,7 +3050,7 @@ node   0   1
 <p>如果业务实测只需要 600 GB 而带宽吃紧，方案 C 明显优于把钱花在 2DPC 上；如果业务确实需要 1.5 TB，方案 A 优于方案 B；只有当平台不支持 128 GB 单条、或预算受限只能用 64 GB 条时，方案 B 才成为无奈之选。</p>
 <p>这个推演也说明了第 9 章选型时的核心顺序：<strong>先定通道与 DPC 策略以锁定带宽，再选单条容量以满足容量需求，最后核 QVL 与板型。</strong></p>
 <hr>
-<h2 id="69">6.9 小结与思考题</h2>
+<h2 id="69-小结与思考题">6.9 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 多路服务器采用 NUMA 架构，本地与远端内存访问代价不同；首次触碰分配与亲和性调优是内存性能优化的第一步。
 2. 通道数决定并行度，DDR5 子通道进一步细化并发；"插满通道且对称"常比"插大单条"更重要。
@@ -2909,21 +3063,21 @@ node   0   1
 3. 为什么"插满 24 条"有时反而比"插 12 条"慢？除了降频，还有哪些可能原因？
 4. 首次触碰（first-touch）分配机制，会给多线程程序的初始化代码带来什么坑？</p>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>AMD EPYC 9004/9005、Intel Xeon Scalable 与 Xeon 6 平台内存规格资料</li>
 <li>Linux <code>numactl</code> / NUMA 内核文档与 EDAC 地址解码实践资料</li>
-</ul></section><section class="print-chapter" id="ch07"><h1 id="7-hbm-ai">第7章　HBM 与 AI 服务器内存</h1>
+</ul></section><section class="print-chapter" id="ch07"><h1 id="第7章-hbm-与-ai-服务器内存">第7章　HBM 与 AI 服务器内存</h1>
 <blockquote>
 <p>本章目标：理解 HBM 为什么是 AI 加速器的标配、TSV 与 2.5D 封装解决了什么，以及在一台 AI 服务器里，HBM、DDR5/MRDIMM、SOCAMM 与 CXL 各自站在哪一层。读完你应该能算出一个 HBM 堆栈的带宽，并解释为什么 KV Cache 的分层 placement 是推理优化的核心命题。</p>
 </blockquote>
 <hr>
-<h2 id="71-gpu">7.1 引子：GPU 算得再快，也要先喂得上数据</h2>
+<h2 id="71-引子gpu-算得再快也要先喂得上数据">7.1 引子：GPU 算得再快，也要先喂得上数据</h2>
 <p>一台 AI 训练服务器里，GPU 的算力可能达到每秒数百 TFLOPS，而模型权重、激活值和 KV Cache 都必须从内存里取。如果内存带宽跟不上，再强的算力单元也只能空转。</p>
 <p>传统 DDR5 通道宽度是 64 bit，单通道带宽几十 GB/s；即便堆到 12 通道，单路也只是 600 GB/s 量级。而一块高端 AI 加速器的显存带宽动辄 3~8 TB/s，差了近一个数量级。这堵"带宽墙"靠继续加宽 PCB 走线是过不去的——芯片四周能引出的线就那么多，且信号速率越高越难走，走线长度哪怕多几厘米，信号完整性都会恶化。</p>
 <p>HBM（High Bandwidth Memory，高带宽内存）就是为了翻过这堵墙而生的：<strong>既然横向拉不出那么多线，那就把线做得极短极密，并把内存竖起来叠在计算芯片旁边。</strong></p>
 <hr>
-<h2 id="72-hbm">7.2 HBM 原理：竖起来叠，横向并排</h2>
+<h2 id="72-hbm-原理竖起来叠横向并排">7.2 HBM 原理：竖起来叠，横向并排</h2>
 <p>HBM 的两项核心技术是 <strong>TSV 垂直堆叠</strong> 和 <strong>2.5D 封装</strong>：</p>
 <div class="mermaid">flowchart TB
     subgraph STACK["一个 HBM 堆栈"]
@@ -2981,7 +3135,7 @@ node   0   1
 </table>
 <p>算一笔：HBM4 有 2048 bit I/O，按 10 Gbps/pin 计算，单堆栈带宽 = <code>2048 × 10 Gbps ÷ 8 ≈ 2.56 TB/s</code>；单块加速器并排 6~8 个堆栈，总带宽就到了 15~20 TB/s 量级。而 DDR5 靠的是"窄通道高频率"，HBM 靠的是"极宽通道 + 短距离"，这是两条完全不同的工程路线。</p>
 <hr>
-<h2 id="73-hbm3e-hbm4">7.3 代际演进：HBM3E 与 HBM4</h2>
+<h2 id="73-代际演进hbm3e-与-hbm4">7.3 代际演进：HBM3E 与 HBM4</h2>
 <p>HBM 的代际沿 HBM → HBM2 → HBM2E → HBM3 → HBM3E → HBM4 演进，每一代都在三个方向同时推进：堆叠层数、单 Die 密度、I/O 速率与宽度。</p>
 <table>
 <thead>
@@ -3038,7 +3192,7 @@ node   0   1
 </ul>
 <p>这与第 1 章提到的"带宽靠堆通道数，不是靠缩短单程延迟"完全吻合：HBM 把 I/O 宽度加了十几倍，单程延迟却与 DDR 同属百纳秒量级。</p>
 <hr>
-<h2 id="74">7.4 散热：堆叠越高越难冷</h2>
+<h2 id="74-散热堆叠越高越难冷">7.4 散热：堆叠越高越难冷</h2>
 <p>HBM 最大的工程难题不是容量，而是热。多层 DRAM 垂直叠在一起，中间层产生的热量很难散出去；堆叠从 8 层升到 12 层、16 层，热阻和芯片翘曲都急剧上升。而 GPU 本身又是数百瓦的发热大户，两者同封装意味着热设计必须整体考虑。</p>
 <p>业界的主要应对包括：</p>
 <ul>
@@ -3048,7 +3202,7 @@ node   0   1
 </ul>
 <p>散热能力反过来限制了堆叠层数，也解释了为什么 HBM 单价远高于同等容量的 RDIMM——它卖的不只是容量和带宽，更是 TSV、封装、测试与热工程的综合难度。</p>
 <hr>
-<h2 id="75-ai">7.5 AI 服务器里的内存分工：一张层级图</h2>
+<h2 id="75-ai-服务器里的内存分工一张层级图">7.5 AI 服务器里的内存分工：一张层级图</h2>
 <p>一台典型的 AI 服务器并不只有一种内存，而是多层协同：</p>
 <div class="mermaid">flowchart TB
     subgraph GPU["GPU / AI 加速器（同封装）"]
@@ -3108,13 +3262,13 @@ node   0   1
 <p><strong>KV Cache 的分层是推理优化的核心命题。</strong> 大模型自回归生成时，每生成一个 token 都要读取此前所有 token 的 Key/Value，上下文越长，KV Cache 越大，且访存带宽直接决定生成速度（tokens/s）。热门方案是把当前批次的活跃 KV Cache 留在 HBM，把历史会话的冷 KV Cache 卸载到 CPU 主存或 CXL，需要时再换入——这正是 MRDIMM（提高主机侧搬运带宽）与 CXL（扩大主机侧容量池）在 AI 推理中同时发力的原因。</p>
 <p>这也解释了为什么 MRDIMM 与 HBM 在 AI 时代是<strong>并存</strong>而非替代关系：一个服务 CPU 主存带宽，一个服务加速器显存带宽，中间还需要 CXL 把容量层补齐。</p>
 <hr>
-<h2 id="76-socamm-lpddr-ai">7.6 SOCAMM / LPDDR：给 AI 服务器换一种主存</h2>
+<h2 id="76-socamm--lpddr给-ai-服务器换一种主存">7.6 SOCAMM / LPDDR：给 AI 服务器换一种主存</h2>
 <p>除了在 DDR5 上继续提速（MRDIMM），另一条路线是<strong>把低功耗内存搬进服务器</strong>：SOCAMM（Server SOCAMM）类模组基于 LPDDR5/5x 颗粒与紧凑模块化设计。</p>
 <p>公开资料显示，SOCAMM2 采用 4-N-4 HDI 超高密度互连结构，单条 64~256 GB、速率可达 8533 MT/s，<strong>功耗约为标准 DDR5 RDIMM 的三分之一，带宽提升至约 2.5 倍，14×90 mm 的紧凑尺寸使空间占用减少约 70%</strong>，可与 HBM 形成协同架构优化能效。</p>
 <p>它的价值不在极限带宽，而在<strong>每瓦带宽与空间密度</strong>：在动辄 8 卡 GPU、电源与散热都逼近上限的 AI 节点里，省下来的内存功耗和空间可以直接让给加速器。代价是生态与平台支持仍在建设，且 LPDDR 在延迟、ECC 机制与可维护性模型上与 RDIMM 不同，需要平台专门设计。</p>
 <p>于是 CPU 侧主存出现了两条并行路线：<strong>MRDIMM 走"高带宽 + 兼容现有 DDR5 生态"</strong>，<strong>SOCAMM 走"高能效 + 高密紧凑"</strong>。两者面向的 AI 节点定位不同，短期内是互补关系。</p>
 <hr>
-<h2 id="77-hbm">7.7 为什么 HBM 的产能与良率如此关键</h2>
+<h2 id="77-为什么-hbm-的产能与良率如此关键">7.7 为什么 HBM 的产能与良率如此关键</h2>
 <p>HBM 不只是技术难题，更是制造与供应链难题。它把 TSV 刻蚀、晶圆减薄、微凸块键合、多层堆叠、硅中介层与封装测试串成一条极长的工艺链，任何一环的良率损失都会层层放大：</p>
 <ul>
 <li><strong>TSV 良率</strong>：一个堆栈里每片 Die 有数千个 TSV，只要少数几个通孔失效就可能影响整层；12 层堆叠意味着任意一层出问题，整颗 HBM 报废。</li>
@@ -3124,7 +3278,7 @@ node   0   1
 </ul>
 <p>这就解释了为什么 HBM 的交付周期与价格弹性远大于普通 RDIMM，也解释了为什么超大算力集群的采购计划往往要提前锁定 HBM 产能。对系统架构师而言，<strong>理解 HBM 的供应链约束，和理解它的带宽数字同样重要</strong>——它直接影响 TCO、交付节奏与备选方案设计（比如用更多卡配较少 HBM，或用 MRDIMM + CXL 分担部分容量压力）。</p>
 <hr>
-<h2 id="78">7.8 小结与思考题</h2>
+<h2 id="78-小结与思考题">7.8 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. HBM 靠 TSV 垂直堆叠 + 硅中介层 2.5D 封装，把 I/O 宽度推到 1024/2048 bit，实现 TB/s 级单堆栈带宽。
 2. HBM4 相比 HBM3E 的核心是 I/O 宽度翻倍与能效提升，堆叠层数与散热工艺同步演进，Base Die 可定制是新增维度。
@@ -3137,22 +3291,22 @@ node   0   1
 3. 如果 HBM 的散热能力限制了堆叠层数，为什么不能无限增加并排的堆栈数量？
 4. 按 HBM4 的 2048 bit I/O 与 10 Gbps/pin 估算，8 个堆栈的总带宽是多少？为什么实际有效带宽会低于这个数？</p>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>SK 海力士 HBM4 开发量产公告（2025-09）、12 层 HBM4 样品公告（2025-03）</li>
 <li>HBM 技术发展公开资料（TSV、MR-MUF、2.5D/CoWoS 封装）</li>
 <li>江波龙等厂商关于 SOCAMM2 与 AI 服务器内存方案的公开资料</li>
-</ul></section><section class="print-chapter" id="ch08"><h1 id="8-cxl">第8章　CXL 与内存解耦</h1>
+</ul></section><section class="print-chapter" id="ch08"><h1 id="第8章-cxl-与内存解耦">第8章　CXL 与内存解耦</h1>
 <blockquote>
 <p>本章目标：讲清 CXL 到底是什么、四个易混概念（扩展/分层/池化/共享）的区别、延迟处在什么位置，以及它为什么被认为是数据中心解决"闲置内存"的关键拼图。读完你应该能判断一个具体方案到底属于扩展、分层、池化还是共享。</p>
 </blockquote>
 <hr>
-<h2 id="81-1-tb-oom">8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</h2>
+<h2 id="81-引子隔壁机器空着-1-tb我却-oom-了">8.1 引子：隔壁机器空着 1 TB，我却 OOM 了</h2>
 <p>云运维里有个反复出现的尴尬：为保证业务峰值不崩，每台服务器都按"最坏情况"配内存。某台机器按峰值配了 2 TB，平时只用 500 GB，剩下 1.5 TB 既耗电又占预算，却无法借给隔壁内存已经打满的机器。微软曾估算，Azure 云上任意时刻有高达约 25% 的内存处于闲置状态。</p>
 <p>问题不在内存不够，而在<strong>内存被静态绑死在 CPU 插槽上</strong>。DDR 通道受 CPU 内存控制器、电气负载和主板机构的限制，天然是"一台机器一份"的固定资产。集群整体内存利用率低，却必须按峰值采购，形成所谓的 <strong>Stranded Memory（搁浅内存）</strong>。</p>
 <p>CXL（Compute Express Link）想改变的，正是这件事：让内存可以像网络资源一样，被扩展、调度、按需分配。</p>
 <hr>
-<h2 id="82-cxl-pcie">8.2 CXL 是什么：跑在 PCIe 上的三套协议</h2>
+<h2 id="82-cxl-是什么跑在-pcie-上的三套协议">8.2 CXL 是什么：跑在 PCIe 上的三套协议</h2>
 <p>CXL 建立在 PCIe 的物理层之上，但在其上定义了三套协议，按需组合：</p>
 <table>
 <thead>
@@ -3220,7 +3374,7 @@ node   0   1
 </div>
 <p>为什么选择跑在 PCIe 上？因为 PCIe 已有成熟的物理层、线缆、连接器、交换芯片和软件生态，不必重新发明一套互连；CXL 只是在其上加了内存一致性与内存语义。这也是 CXL 能相对快速被平台采纳的重要原因。</p>
 <hr>
-<h2 id="83">8.3 四个必须分清的概念</h2>
+<h2 id="83-四个必须分清的概念">8.3 四个必须分清的概念</h2>
 <p>这是 CXL 相关内容里最容易被混用的地方，用一张表定死：</p>
 <table>
 <thead>
@@ -3261,7 +3415,7 @@ node   0   1
 <p><strong>池化 ≠ 共享</strong>：池化是"分时复用、可改派"，主机 A 用完还给池子，再分给主机 B；共享是"多主机同时读写同一块"，需要一致性协议与软件同步语义配合，复杂度高得多。把"单机插了张 CXL 内存卡"说成"建成了共享内存网络"，是常见的表述错误。</p>
 <p><strong>扩展 ≠ 分层</strong>：插一张 CXL 内存卡、把整个 NUMA 节点暴露给操作系统，属于扩展；只有配合策略把热页留本地、冷页下沉到 CXL，才叫分层。硬件相同，软件策略不同，效果可以差很远。</p>
 <hr>
-<h2 id="84-11-20-30-40">8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</h2>
+<h2 id="84-版本演进11--20--30--40">8.4 版本演进：1.1 → 2.0 → 3.0 → 4.0</h2>
 <table>
 <thead>
 <tr>
@@ -3305,7 +3459,7 @@ node   0   1
 </ul>
 <p>平台支持也在逐步成熟：Intel Sapphire Rapids / Emerald Rapids 与 AMD Genoa 支持 CXL 1.1，Xeon 6 与 AMD Turin 支持 CXL 2.0，更新一代平台开始引入 CXL 3.0。需要说明的是，规范发布与大规模商用之间通常有 1~2 年以上的生态爬坡期，具体能力以平台与 BIOS 实际支持为准。</p>
 <hr>
-<h2 id="85-cxl">8.5 延迟位置：CXL 夹在哪一层</h2>
+<h2 id="85-延迟位置cxl-夹在哪一层">8.5 延迟位置：CXL 夹在哪一层</h2>
 <p>把几种介质的延迟放在同一把尺子上，CXL 的定位就清楚了：</p>
 <div class="mermaid">flowchart LR
     L["本地 DDR5<br/>~80~100 ns"] --> C["CXL 连接内存<br/>约多出 150~300 ns<br/>（含 PCIe 与交换）"]
@@ -3319,13 +3473,13 @@ node   0   1
 </ul>
 <p>软件栈方面，Linux 内核较新版本已支持 CXL 设备驱动（<code>cxl</code> 子系统）与内存分层（如 <code>kmem</code> devdax 模式、demotion 机制），配合 <code>numactl</code>、<code>memkind</code>、DPDK 或应用自定义分配策略，可以把冷页下沉到 CXL 节点。不过操作系统与虚拟化层面对于多层异质内存的<strong>透明</strong>管理仍在持续完善：如果应用毫无感知地把热数据放到了 CXL，反而会变慢。这是当前落地的现实约束之一。</p>
 <hr>
-<h2 id="86">8.6 应用场景：省下来的都是真金白银</h2>
+<h2 id="86-应用场景省下来的都是真金白银">8.6 应用场景：省下来的都是真金白银</h2>
 <p><strong>场景一：单机内存扩展。</strong> 一台服务器 DDR 插槽已满，但业务还需要更多内存，插一张 CXL 内存卡（如 E3.S / CMM 形态）即可继续扩容，不必换平台。公开产品已做到单卡 192 GB 量级、延迟约 240 ns、兼容 CXL 1.1/2.0。</p>
 <p><strong>场景二：数据分层。</strong> 本地 DDR 放热数据、CXL 放冷数据，在不改应用代码或只做少量改造的前提下，把"每 GB 成本"降下来。数据库缓冲池是最典型的切入点。</p>
 <p><strong>场景三：机柜级池化。</strong> 用 CXL Switch 把多台服务器的内存组成资源池，由 <strong>Fabric Manager</strong> 按作业需求动态分配与回收。某台机器任务结束后归还内存，另一台突发任务再申请。业界估算，解耦式内存可降低整体内存采购量约 7%~10%，降低服务器综合成本约 4%~5%；对超大规模数据中心，这对应每年数亿美元量级的节省。</p>
 <p><strong>场景四：AI 推理的 KV Cache 与多节点共享。</strong> CXL 3.0 的 Sharing 与 Peer-to-Peer 能力，让加速器之间可以绕过主机 CPU 直接访问共享内存池中的数据，对长上下文推理、多副本共享前缀缓存有吸引力——不过大规模训练中 GPU 间通信目前仍以 NVLink 为主，CXL 更多承担容量层角色。</p>
 <hr>
-<h2 id="87">8.7 现实挑战：别把白皮书当现状</h2>
+<h2 id="87-现实挑战别把白皮书当现状">8.7 现实挑战：别把白皮书当现状</h2>
 <p>CXL 的前景明确，但落地仍有几道硬坎：</p>
 <ol>
 <li><strong>延迟与带宽折衷</strong>：跨 PCIe 与交换机的额外延迟，需要软件分层策略配合，否则会把热数据放错层，反而变慢；</li>
@@ -3336,7 +3490,7 @@ node   0   1
 </ol>
 <p>一个务实的判断标准：<strong>如果你的瓶颈是"DDR 插槽插满但业务还想加内存"，CXL 扩展现在就能解决问题；如果你想靠池化省整体采购成本，那要先确认机柜规模、平台支持、软件栈和运维体系是否都到位。</strong></p>
 <hr>
-<h2 id="88-cxl">8.8 CXL 内存长什么样：设备形态与软件视图</h2>
+<h2 id="88-cxl-内存长什么样设备形态与软件视图">8.8 CXL 内存长什么样：设备形态与软件视图</h2>
 <p>在硬件形态上，CXL Type 3 内存设备常见的有两类：</p>
 <ul>
 <li><strong>E3.S / U.2 形态的 CXL 内存卡</strong>：像一块企业 SSD 插进存储槽，通过 PCIe/CXL 连到主机，容量常见 128~512 GB，部署最方便，适合单机扩展；</li>
@@ -3371,7 +3525,7 @@ node   0   1
 </table>
 <p>HMAT（Heterogeneous Memory Attribute Table）是其中很关键的一环：固件通过它向操作系统报告不同内存节点的延迟与带宽属性，内核才能据此做智能分配。如果 BIOS 没有正确配置 HMAT，操作系统可能把 CXL 节点当成普通 NUMA 节点，导致热数据被错误地放上去。这也是 CXL 部署中"硬件通了但性能不达预期"的常见原因之一。</p>
 <hr>
-<h2 id="89">8.9 小结与思考题</h2>
+<h2 id="89-小结与思考题">8.9 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. CXL 建立在 PCIe 物理层上，通过 CXL.io / CXL.cache / CXL.mem 三类协议实现设备发现、一致性缓存与内存语义访问；Type 3 是纯内存设备。
 2. 扩展、分层、池化、共享是四个递进但不同的概念，池化是分时改派，共享是并发一致访问。
@@ -3384,17 +3538,17 @@ node   0   1
 3. CXL 3.0 的"内存共享"相比"内存池化"，对软件提出了哪些额外要求？
 4. 结合第 7 章，说明 MRDIMM 与 CXL 在 AI 推理节点里为什么是互补关系而非竞争关系。</p>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>CXL 联盟 2.0 / 3.0 / 4.0 规范与白皮书</li>
 <li>CXL 驱动数据中心内存架构变革相关产业分析（2025～2026）</li>
 <li>公开资料中关于 CXL 分层、池化与数据库/AI 场景的实践分析</li>
-</ul></section><section class="print-chapter" id="ch09"><h1 id="9">第9章　选型与配置</h1>
+</ul></section><section class="print-chapter" id="ch09"><h1 id="第9章-选型与配置">第9章　选型与配置</h1>
 <blockquote>
 <p>本章目标：把前面学到的原理变成一张可执行的采购与配置清单——从读懂标签和 SPD，到算容量、排插槽、避兼容性坑、算 TCO。读完你应该能独立完成一台服务器的内存选型与验收。</p>
 </blockquote>
 <hr>
-<h2 id="91">9.1 引子：一条"看起来都对"的内存为什么点不亮</h2>
+<h2 id="91-引子一条看起来都对的内存为什么点不亮">9.1 引子：一条"看起来都对"的内存为什么点不亮</h2>
 <p>采购回来一批 DDR5-6400 64GB RDIMM，标签规格与 CPU 官网支持列表一致，插上去却反复重启、降频到 4800，甚至点不亮。排查一圈，问题可能出在几个地方：</p>
 <ul>
 <li>板型是标准高，而机箱是 1U，物理上顶到散热器或顶盖；</li>
@@ -3410,7 +3564,7 @@ node   0   1
     D --> E["5. 采购与小批量实机验证<br/>SPD / 训练 / 压力 / 基线"]
 </div>
 <hr>
-<h2 id="92-spd">9.2 读懂标签与 SPD</h2>
+<h2 id="92-读懂标签与-spd">9.2 读懂标签与 SPD</h2>
 <p>一条内存条的标签通常长这样：</p>
 <pre><code class="language-text">DDR5 6400 MT/s 64GB 2Rx4 ECC RDIMM 1.1V CL40
 </code></pre>
@@ -3468,7 +3622,7 @@ node   0   1
 <p>一个实用习惯：新机器上架验收时，把 <code>dmidecode -t memory</code> 与 <code>numactl -H</code> 的输出存档，作为日后故障与性能对比的基线。没有基线，后面就很难判断"是不是变慢了"。</p>
 </blockquote>
 <hr>
-<h2 id="93">9.3 容量规划：从业务模型倒推</h2>
+<h2 id="93-容量规划从业务模型倒推">9.3 容量规划：从业务模型倒推</h2>
 <p>不要从"插槽有多少"正推容量，要从业务倒推。以三类典型负载为例：</p>
 <table>
 <thead>
@@ -3508,7 +3662,7 @@ node   0   1
 <p>一个经验法则：<strong>先满足"通道全满且对称"，再考虑加大单条容量</strong>。例如 12 通道平台，插 12 条 64 GB（768 GB，全通道 1DPC）通常比插 6 条 128 GB（同样 768 GB，只用一半通道）快得多（第 6 章已算过带宽差异）。</p>
 </blockquote>
 <hr>
-<h2 id="94">9.4 插槽填充规则：主板手册比经验可靠</h2>
+<h2 id="94-插槽填充规则主板手册比经验可靠">9.4 插槽填充规则：主板手册比经验可靠</h2>
 <p>不同主板的槽位编号与填充顺序差异很大，务必以主板手册或 OEM 的 <strong>Memory Population Guide</strong> 为准。通用原则：</p>
 <ul>
 <li><strong>同通道内</strong>：优先按手册指定的 A/B 槽顺序安装（常见规则是先装远离 CPU 的槽或先装指定主槽，不同厂商可能相反）；</li>
@@ -3551,7 +3705,7 @@ node   0   1
 </table>
 <p>注意最后两行：<strong>同样是 1.5 TB，选 128 GB 单条比选 64 GB 双插更贵，但带宽高 33%</strong>。这笔账要结合业务是否真的吃带宽来算。</p>
 <hr>
-<h2 id="95-qvl">9.5 兼容性：QVL 与固件是两道硬关</h2>
+<h2 id="95-兼容性qvl-与固件是两道硬关">9.5 兼容性：QVL 与固件是两道硬关</h2>
 <p><strong>QVL（Qualified Vendor List，合格供应商列表）</strong> 是 OEM 实测验证过的内存型号清单。它比"JEDEC 标准兼容"更严格：标准只保证电气与协议互通，QVL 保证在这款主板 + 这版 BIOS + 这颗 CPU 的具体组合下能稳定跑到标称速率，并通过了长时间训练、温控与 RAS 验证。</p>
 <p>选型检查顺序：</p>
 <ol>
@@ -3562,7 +3716,7 @@ node   0   1
 </ol>
 <p><strong>固件经常是"最后一块拼图"</strong>：新颗粒、新容量点、MRDIMM 支持，往往通过 BIOS 更新才补齐。遇到"QVL 里有但插上降频"的情况，先查当前固件版本与发行说明，再怀疑硬件。</p>
 <hr>
-<h2 id="96-gb">9.6 成本模型：别只看每 GB 单价</h2>
+<h2 id="96-成本模型别只看每-gb-单价">9.6 成本模型：别只看每 GB 单价</h2>
 <p>服务器内存的 TCO 至少包含四项：</p>
 <table>
 <thead>
@@ -3598,7 +3752,7 @@ node   0   1
 <p><strong>一个算例</strong>：某 AI 推理节点有几条 MRDIMM 与 RDIMM 两种配置可选。MRDIMM 每 GB 贵约 30%~50%，但在带宽瓶颈场景带来 30% 以上吞吐提升。若节点总价中内存只占 15%~25%，那么用略高的内存成本换少买 1/4 的服务器，TCO 反而更低。反之，对几乎不碰内存的冷数据节点，多买大容量 RDIMM 堆容量更划算。</p>
 <p><strong>先确定瓶颈是容量还是带宽（第 10 章的方法），再谈选型</strong>，否则很容易花错钱。</p>
 <hr>
-<h2 id="97">9.7 采购与供应链：翻新条与颗粒来源</h2>
+<h2 id="97-采购与供应链翻新条与颗粒来源">9.7 采购与供应链：翻新条与颗粒来源</h2>
 <p>内存是二手与翻新流通量很大的部件，价格差异常常来自颗粒来源与渠道。采购时注意：</p>
 <ul>
 <li>核对原厂部件号、SPD 中的厂商与生产日期，与外观丝印是否一致；</li>
@@ -3608,12 +3762,12 @@ node   0   1
 </ul>
 <p>对于大批量采购，还可以要求供应商提供批次测试报告与 QVL 符合性说明，并在合同中明确兼容性验收标准。</p>
 <hr>
-<h2 id="98">9.8 国产颗粒进服务器：造得出、验得过、供得上</h2>
+<h2 id="98-国产颗粒进服务器造得出验得过供得上">9.8 国产颗粒进服务器：造得出、验得过、供得上</h2>
 <p>聊国产服务器内存，话题常停在「能不能做出来」；从近期公开披露看，这一步已经不是主要矛盾。真正的分水岭在后面：<strong>造出符合规格的颗粒和模组，和让它稳定跑在别人的服务器里，是两件事</strong>。这一节把中间隔着的几道门拆开看，也顺带说明为什么评估一颗新颗粒时，采购单之外还有一串更慢的动作。</p>
-<h3 id="_1">规格表上，差距已经明显收窄</h3>
+<h3 id="规格表上差距已经明显收窄">规格表上，差距已经明显收窄</h3>
 <p>据 2026 年三季度业绩说明会公开信息，长鑫科技 DDR5 颗粒已完成 16Gb、24Gb、32Gb 主流容量覆盖；RDIMM 模组覆盖 32GB 至 128GB 容量、5600Mbps 至 8000Mbps 速率段；面向数据中心的 MRDIMM 模组已落地 128GB、192GB 规格，最高速率达 12800Mbps。这组产品谱系对准的正是服务器主流需求，不再只是消费级、工控级的补充供应。</p>
 <p>但规格覆盖不等于规模进入。服务器采购从来不是照着数据手册下单：手册写的是单颗颗粒在规定条件下的表现，客户要买的是一整台机器连续几个月不出错的能力。</p>
-<h3 id="cpu-oem">真正卡人的，是横跨 CPU、主板和 OEM 的验证链</h3>
+<h3 id="真正卡人的是横跨-cpu主板和-oem-的验证链">真正卡人的，是横跨 CPU、主板和 OEM 的验证链</h3>
 <p><strong>服务器验收的是系统级稳定性，不是单点参数达标。</strong>一颗颗粒要变成数据中心敢用的 RDIMM，先要与 RCD、SPD、PMIC 等配套芯片做信号与时序协同（任一换料都可能重验），再和 CPU 内存控制器、主板走线、BIOS 训练兼容，之后进入整机厂商的长时间压力测试与高低温环境验证，最后才谈得上进入合格供应商清单。</p>
 <table>
 <thead>
@@ -3648,17 +3802,17 @@ node   0   1
 </table>
 <p>表 9-1 · 从颗粒到上线，要过的不是一道规格题</p>
 <p>服务器是 7×24 运行，验证关注的重点和消费级不同：高温下的电荷保持能力、长时间运行中的纠错计数曲线、不同批次之间的一致性。这些指标不会印在规格书首页，却直接决定运维敢不敢把业务放上去——这也正是 9.5 节 QVL 与固件两道硬关、以及第 5 章要求盯住 CE 趋势的原因。公开信息里也能看到这个节奏：采用 4F² 架构的首款 DDR5 RDIMM 计划于 2026 年底向客户送样，管理层同时明确量产时间取决于客户验证进度与市场需求；<strong>送样是技术里程碑，不是商用承诺</strong>，两者之间的距离正是这道验证链。</p>
-<h3 id="_2">过了验证，还有一道「供得上」</h3>
+<h3 id="过了验证还有一道供得上">过了验证，还有一道「供得上」</h3>
 <p>验证了「能用」之后，下一道问题是「能不能持续、可预期地供」。在供需偏紧的窗口里，服务器客户最担心的往往不是单价，而是排产不确定。据公开报道，长鑫正与多家头部客户协商长期供货协议（LTA），以锁定中长期需求、为产能规划和投资决策提供依据；协议尚未披露客户身份、数量与定价条款，仍处于协商阶段。</p>
 <p>LTA 改变的是交易逻辑：过去采购更接近随行就市、按季博弈；长协则把客户的采购计划与供应商下一轮产能投资绑在一起，这正是 1.13 节里「LTA 协议价传导最慢」的产业侧原因。对后来者尤其关键——没有确定性订单，很难为服务器产线投入重资产，也很难在服务器、移动端、车规之间优先给高附加值产品分配晶圆。所以从「造得出」走到「供得上」，靠的不只是良率爬坡，还有客户愿意用中长期订单分担扩产风险。对服务器客户来说，多一条可落地的备选供应渠道，价值不只是议价，更是供应韧性。</p>
-<h3 id="_3">别把「颗粒」和「接口芯片」混为一谈</h3>
+<h3 id="别把颗粒和接口芯片混为一谈">别把「颗粒」和「接口芯片」混为一谈</h3>
 <p>看国产化进度，先把内存链条上的两层分开：一层是上游接口芯片（RCD、SPD、PMIC 等），国内厂商已在部分品类取得领先份额，拼的是设计能力、平台认证和标准参与（见 4.6 节）；另一层是 DRAM 颗粒本身，属于重资产、强周期、长验证，拼的是制程良率、晶圆产能、批量一致性与长期供货记录。两层的追赶逻辑并不相同，进度也不会同步。</p>
 <p>因此判断「国产服务器内存走到哪一步」，不如拆成三个具体问题：接口芯片是谁的、颗粒是谁的、整机是谁验证并愿意长期采购的。三个答案不会一起改变，把它们分开看，才既不过度高估，也不低估正在发生的推进。</p>
 <blockquote>
 <p>资料口径：2026 年三季度业绩说明会公开信息、LTA 协商与 4F² 架构送样计划的公开报道。产品谱系、送样与协议状态均为特定时点的公开口径，量产节奏取决于客户验证与市场需求，选型前请回查平台 QVL 与厂商最新公告。</p>
 </blockquote>
 <hr>
-<h2 id="99">9.9 三种典型业务的选型决策树</h2>
+<h2 id="99-三种典型业务的选型决策树">9.9 三种典型业务的选型决策树</h2>
 <p>把前面的原则落到具体动作，可以用一棵决策树串起来：</p>
 <div class="mermaid">flowchart TB
     A["业务画像是什么？"] --> B["容量型<br/>数据集/缓冲池大"]
@@ -3679,7 +3833,7 @@ node   0   1
 </ul>
 <p><strong>共同的第一步都是画负载画像并用第 10 章的方法测出瓶颈</strong>，否则决策树会走错分支。</p>
 <hr>
-<h2 id="910">9.10 典型负载的配置倾向与五个常见误区</h2>
+<h2 id="910-典型负载的配置倾向与五个常见误区">9.10 典型负载的配置倾向与五个常见误区</h2>
 <p>把前面所有原则落到采购单上，不同业务的配置倾向可以这样对照：</p>
 <table>
 <thead>
@@ -3733,7 +3887,7 @@ node   0   1
 </ol>
 <p><strong>最后一条采购纪律</strong>：任何新规格在批量上线前，先用一台代表性机器跑满负载压测 72 小时以上，观察可纠正错误（CE）计数、温度与业务指标，再放量。</p>
 <hr>
-<h2 id="911">9.11 小结与思考题</h2>
+<h2 id="911-小结与思考题">9.11 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 标签给出速率、容量、Rank、位宽、ECC 与模组类型；SPD 与 <code>dmidecode</code> 能验证标称速率与实际运行速率是否一致。
 2. 容量规划从业务工作集倒推，并留足峰值与故障切换余量。
@@ -3748,22 +3902,22 @@ node   0   1
 4. 某业务内存占用长期只有 40%，但延迟高、CPU Util 低，此时该加容量还是改插法/换带宽型模组？如何验证判断？
 5. 某国产颗粒规格表已覆盖目标容量与速率，但尚未出现在你所用平台的 QVL 上。列出把它导入生产前必须完成的验证动作，并说明为什么「送样」不等于「可采购」。</p>
 <hr>
-<h2 id="_4">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>各服务器 OEM 内存配置指南与 QVL 实践</li>
 <li><code>dmidecode</code> / <code>decode-dimms</code> 工具文档</li>
 <li>公众号「存储观察员」《国产 DRAM 颗粒进服务器：从"造得出"到"验得过"，卡在哪一步》（2026-12）：产品谱系、CPU/主板/OEM 验证链、LTA 与供货确定性</li>
-</ul></section><section class="print-chapter" id="ch10"><h1 id="10">第10章　性能测试与基准</h1>
+</ul></section><section class="print-chapter" id="ch10"><h1 id="第10章-性能测试与基准">第10章　性能测试与基准</h1>
 <blockquote>
 <p>本章目标：学会用正确的指标和工具测出内存的真实带宽与延迟，并识别测试陷阱，让数字能指导选型与调优，而不是自我安慰。读完你应该能设计一套完整的内存验收测试，并判断业务瓶颈究竟在容量、带宽还是延迟。</p>
 </blockquote>
 <hr>
-<h2 id="101-stream">10.1 引子：为什么 STREAM 跑得很高，业务却还是很慢</h2>
+<h2 id="101-引子为什么-stream-跑得很高业务却还是很慢">10.1 引子：为什么 STREAM 跑得很高，业务却还是很慢</h2>
 <p>运维常拿 STREAM 测出"带宽 500 GB/s"，觉得内存没问题；可业务侧的随机点查依然慢得让人抓狂。这并不矛盾：STREAM 测的是<strong>大块顺序访问的峰值带宽</strong>，而点查类业务关心的是<strong>随机小访问的延迟</strong>。两者考察的是内存系统的不同侧面。</p>
 <p>反过来也成立：某数据库的 P99 延迟很低，但批量报表一跑就把整个节点拖垮，因为报表是流式扫描，吃的是带宽。只看一个指标，几乎必然会得出错误结论。</p>
 <p>这一章把"测什么、怎么测、怎么读"讲清楚，并给出一套可复用的验收流程。</p>
 <hr>
-<h2 id="102">10.2 四个核心指标与它们之间的关系</h2>
+<h2 id="102-四个核心指标与它们之间的关系">10.2 四个核心指标与它们之间的关系</h2>
 <table>
 <thead>
 <tr>
@@ -3803,7 +3957,7 @@ node   0   1
 <p>外加两个常被忽略的维度：<strong>NUMA 本地 vs 远端</strong>的差异（第 6 章），以及<strong>达成率</strong>（实测 ÷ 理论峰值）。</p>
 <p>带宽和延迟不是简单的倒数关系。可以用高速路类比：延迟是单车跑完全程的时间，带宽是整条路单位时间能通过多少车。拓宽车道（加通道、加 I/O 宽度）能提带宽，却几乎不缩短单车耗时；缩短路程（靠近计算、缓存命中）能降延迟，但路宽不变带宽也不一定涨。把这两件事分开度量，是内存性能分析的第一步。</p>
 <hr>
-<h2 id="103-stream">10.3 STREAM：测顺序峰值带宽</h2>
+<h2 id="103-stream测顺序峰值带宽">10.3 STREAM：测顺序峰值带宽</h2>
 <p>STREAM 是最经典的内存带宽基准，包含四项：</p>
 <table>
 <thead>
@@ -3862,7 +4016,7 @@ Triad:      389012.3      0.0309       0.0307       0.0314
 </ul>
 <p><strong>算一个达成率</strong>：12 通道 DDR5-6400 的理论带宽是 614.4 GB/s，若 Triad 测出 389 GB/s，达成率约 63%，属于正常区间；若只测出 200 GB/s，就要检查是否只启用了一半通道、落在 2DPC 降频、或线程/内存绑错了 NUMA 节点。</p>
 <hr>
-<h2 id="104-mlc-lmbenchnuma">10.4 MLC 与 lmbench：延迟、NUMA 矩阵与负载曲线</h2>
+<h2 id="104-mlc-与-lmbench延迟numa-矩阵与负载曲线">10.4 MLC 与 lmbench：延迟、NUMA 矩阵与负载曲线</h2>
 <p>Intel MLC（Memory Latency Checker）能同时给出延迟与带宽，并可测<strong>跨 NUMA 节点的延迟矩阵</strong>：</p>
 <pre><code class="language-bash">./mlc --latency_matrix          # 本地 vs 远端 socket 的延迟矩阵
 ./mlc --bandwidth_matrix        # 节点间带宽矩阵
@@ -3880,7 +4034,7 @@ Triad:      389012.3      0.0309       0.0307       0.0314
 </code></pre>
 <p>当工作集从小于 L2 一路增大到大于 L3，会看到延迟呈台阶式上升——这正是第 1 章那张存储金字塔的实测版本。</p>
 <hr>
-<h2 id="105-perf">10.5 用 perf 看应用层到底卡在哪</h2>
+<h2 id="105-用-perf-看应用层到底卡在哪">10.5 用 perf 看应用层到底卡在哪</h2>
 <p>基准测试之外，更该看真实业务的访存行为：</p>
 <pre><code class="language-bash"># 统计缓存未命中与内存访问
 perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
@@ -3928,7 +4082,7 @@ perf report
 <li><code>CPI 低 + CPU 利用率高</code> → 瓶颈在计算，换内存帮助不大。</li>
 </ul>
 <hr>
-<h2 id="106">10.6 测试陷阱清单</h2>
+<h2 id="106-测试陷阱清单">10.6 测试陷阱清单</h2>
 <ol>
 <li><strong>工作集小于 LLC</strong>：测到的是缓存性能，不是内存性能；</li>
 <li><strong>没绑 NUMA</strong>：跨 socket 访问让数字失真，用 <code>numactl --cpunodebind=0 --membind=0</code> 固定；三组对照（本地、跨节点、不绑）对比最有说服力；</li>
@@ -3939,7 +4093,7 @@ perf report
 <li><strong>虚拟化和容器嵌套</strong>：如果跑在虚拟机里，vCPU 与物理 NUMA 的映射可能被隐藏，测出的数字要注明环境。</li>
 </ol>
 <hr>
-<h2 id="107">10.7 从应用视角看内存：四种典型画像</h2>
+<h2 id="107-从应用视角看内存四种典型画像">10.7 从应用视角看内存：四种典型画像</h2>
 <table>
 <thead>
 <tr>
@@ -3978,7 +4132,7 @@ perf report
 </table>
 <p><strong>先画负载画像，再选测试工具与优化手段。</strong> 同一台服务器跑不同业务，内存瓶颈的表现完全不同；用错工具比不测更危险，因为它会给你一个虚假的"一切正常"。</p>
 <hr>
-<h2 id="108">10.8 一套可复用的验收流程</h2>
+<h2 id="108-一套可复用的验收流程">10.8 一套可复用的验收流程</h2>
 <p>新服务器上架或换完内存后，建议按以下顺序验收：</p>
 <ol>
 <li><strong>配置核对</strong>：<code>dmidecode -t memory</code> 核对条数、容量、Rank、标称与实际速率；<code>numactl -H</code> 核对节点对称；</li>
@@ -3990,7 +4144,7 @@ perf report
 </ol>
 <p>把 1~4 的基线存档，日后性能退化时才有对照物。</p>
 <hr>
-<h2 id="109">10.9 把基准变成验收阈值</h2>
+<h2 id="109-把基准变成验收阈值">10.9 把基准变成验收阈值</h2>
 <p>基准测试的价值在于可复用。把第 10.8 节的流程固化为验收标准时，建议按"硬件基线 + 业务基线"两层设阈值：</p>
 <table>
 <thead>
@@ -4037,7 +4191,7 @@ perf report
 <p><strong>阈值要按同型号节点横向对比，而不是和理论值死磕。</strong> 同一批硬件、同一套 BIOS 的节点之间，STREAM 成绩差异通常只有几个百分点；如果某台机器明显偏低，先怀疑配置或硬件，而不是环境波动。</p>
 <p><strong>测试 reproducibility 的三条纪律</strong>：同一频率策略、同一绑核方式、同一后台负载状态。把这三条写进测试脚本，比写在文档里更可靠。</p>
 <hr>
-<h2 id="1010">10.10 小结与思考题</h2>
+<h2 id="1010-小结与思考题">10.10 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 带宽和延迟是两个独立指标，STREAM 测顺序峰值带宽，MLC/lmbench 测延迟与延迟-带宽曲线。
 2. STREAM 数组必须远大于 LLC，且要绑好 NUMA、打满并发，否则数字无意义；达成率 60%~85% 属正常区间。
@@ -4050,17 +4204,17 @@ perf report
 3. 为什么测内存带宽时要把数组设得比 LLC 大很多？如果只测 16 MB 数组会看到什么现象？
 4. 为什么在线业务更应关注延迟-带宽曲线的拐点，而不是峰值带宽？</p>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>STREAM 基准测试项目文档</li>
 <li>Intel Memory Latency Checker（MLC）用户指南</li>
 <li>Linux <code>perf</code>、<code>lmbench</code>、<code>numactl</code> 文档</li>
-</ul></section><section class="print-chapter" id="ch11"><h1 id="11">第11章　故障诊断与运维</h1>
+</ul></section><section class="print-chapter" id="ch11"><h1 id="第11章-故障诊断与运维">第11章　故障诊断与运维</h1>
 <blockquote>
 <p>本章目标：建立一套从现象到定位、从日志到换件的内存故障排查流程，并给出日常预防性运维清单。读完你应该能在凌晨三点接到告警时，知道先抓什么证据、再拔哪一条内存。</p>
 </blockquote>
 <hr>
-<h2 id="111">11.1 引子：凌晨三点的主备切换</h2>
+<h2 id="111-引子凌晨三点的主备切换">11.1 引子：凌晨三点的主备切换</h2>
 <p>某晚，Redis 发生了一次主备切换，联机交易短时超时。应用日志无异常，Sentinel 日志显示是探活失败后的预期切换。继续查操作系统日志，发现：</p>
 <pre><code class="language-text">EDAC MC0: 1 CE memory read error on CPU_SrcID#0_MC#0_Chan#1_DIMM#0
 mce: [Hardware Error]: Machine check events logged
@@ -4068,7 +4222,7 @@ mce: [Hardware Error]: Machine check events logged
 <p>真正的起点是一条内存坏位：Redis 访问到该物理页时触发了内存错误，进程异常退出。这类故障的麻烦之处在于，硬件层面早已记下证据，却被埋在内核日志里，只有顺着 EDAC/MCE 才能找到根因。</p>
 <p>内存故障还有一个特点：它经常<strong>伪装成软件问题</strong>。进程莫名崩溃、虚拟机漂移、数据库偶发超时、机器隔几周重启一次——单看应用层都像玄学，但把 BMC SEL、EDAC 计数和地址分布摆在一条时间线上，往往立刻明朗。这一章把诊断路径标准化。</p>
 <hr>
-<h2 id="112">11.2 常见故障现象与首要怀疑对象</h2>
+<h2 id="112-常见故障现象与首要怀疑对象">11.2 常见故障现象与首要怀疑对象</h2>
 <table>
 <thead>
 <tr>
@@ -4117,14 +4271,14 @@ mce: [Hardware Error]: Machine check events logged
 </table>
 <p><strong>"随条走还是随槽留"是最朴素也最有效的判别法</strong>：把可疑条换到另一个已知良好的槽位，观察故障是否跟着内存条移动。跟着走 → 条的问题；留在原槽 → 查主板插槽、供电或 CPU 内存控制器。</p>
 <hr>
-<h2 id="113">11.3 工具箱：从固件到操作系统</h2>
-<h3 id="bmc-ipmi">BMC / IPMI 层（最底层、最可靠）</h3>
+<h2 id="113-工具箱从固件到操作系统">11.3 工具箱：从固件到操作系统</h2>
+<h3 id="bmc--ipmi-层最底层最可靠">BMC / IPMI 层（最底层、最可靠）</h3>
 <pre><code class="language-bash">ipmitool sel elist | tail -50                 # 系统事件日志，含硬件错误与温度事件
 ipmitool sensor list | grep -i &quot;temp\|dimm&quot;   # 温度与电压传感器
 ipmitool fru print                            # 查物理槽位与部件序列号
 </code></pre>
 <p>BMC 独立供电与运行，记录不受操作系统是否存活影响，是宕机后复盘的<strong>第一手材料</strong>。尤其是 UE 导致机器直接宕机、内核日志来不及落盘时，BMC SEL 往往是唯一证据。</p>
-<h3 id="linux-edac">Linux EDAC 层</h3>
+<h3 id="linux-edac-层">Linux EDAC 层</h3>
 <pre><code class="language-bash"># 确认 EDAC 驱动已加载
 lsmod | grep edac
 
@@ -4139,18 +4293,18 @@ systemctl status rasdaemon
 </code></pre>
 <p>EDAC 计数<strong>重启归零</strong>，所以生产环境必须部署 <code>rasdaemon</code> 之类的守护进程把错误事件持久化，否则一次重启就丢了全部趋势证据。理解了这一点，就能明白第 5 章为什么强调"CE 趋势"必须靠长期采集。</p>
 <p>排障时还要分清<strong>带内与带外两条路径</strong>（详见 5.10 节）：EDAC / <code>rasdaemon</code> 是带内视角，负责按页统计、在线隔离与 UE 后的 <code>memory-failure</code> 处理；BIOS / BMC 是带外视角，经阈值与漏斗过滤后触发 SMI，把出错 DIMM 位置与错误类型写入 SEL 并生成告警，不依赖操作系统是否活着。部分平台的状态寄存器读一次即清空，OS 与 BMC 谁先读会影响另一侧日志的完整性——因此遇到"OS 有报错但 BMC 没有"时，不要先怀疑传感器坏了，先核对平台的读取竞争与固件文档；宕机复盘则应以 BMC SEL 为第一手材料。</p>
-<h3 id="_1">硬件信息与日志</h3>
+<h3 id="硬件信息与日志">硬件信息与日志</h3>
 <pre><code class="language-bash">dmidecode -t memory | grep -E &quot;Locator|Size|Type|Speed|Configured|Manufacturer|Part Number&quot;
 journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days ago&quot;
 </code></pre>
 <p><code>journalctl -k</code> 比 <code>dmesg -T</code> 可靠：<code>dmesg</code> 的时间戳在长时间运行后可能与系统时钟有偏差，而 journald 的日志带有可靠时间线，便于与 BMC SEL 对齐。</p>
-<h3 id="_2">离线压力测试</h3>
+<h3 id="离线压力测试">离线压力测试</h3>
 <pre><code class="language-bash">memtester 16G 2        # 用户态简单测试，不覆盖全部内存
 # 或启动 MemTest86 / UEFI 诊断，做全地址覆盖测试
 </code></pre>
 <p>注意：在线业务机器上不要跑高强度全内存压测，可能诱发错误甚至影响服务；压测应安排在下线或维护窗口。而且 <code>memtester</code> 只覆盖它申请到的那部分内存，不是全量验证——真正要验全地址，得用 MemTest86 之类的启动盘工具。</p>
 <hr>
-<h2 id="114">11.4 定位方法论：四步收敛</h2>
+<h2 id="114-定位方法论四步收敛">11.4 定位方法论：四步收敛</h2>
 <div class="mermaid">flowchart LR
     A["1. 确认现象<br/>CE/UE? 不开机? 降频?"] --> B["2. 收集证据<br/>BMC SEL / EDAC / dmidecode / 内核日志"]
     B --> C["3. 对齐槽位<br/>EDAC 编号 → Locator → 主板丝印"]
@@ -4165,7 +4319,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </ul>
 <p><strong>最小配置法（针对不开机）</strong>：只留 CPU、单条已知良好的内存、必要外设，按手册指定主槽启动；成功后再逐条、逐槽加回，直到复现故障。这一步虽然慢，却能把"内存条故障 / 插槽故障 / 平台兼容问题"干净地分开。</p>
 <hr>
-<h2 id="115-ce">11.5 案例复盘：一次 CE 增长到换条的全过程</h2>
+<h2 id="115-案例复盘一次-ce-增长到换条的全过程">11.5 案例复盘：一次 CE 增长到换条的全过程</h2>
 <p><strong>背景</strong>：一台 2U 双路服务器，24 条 64 GB DDR5 RDIMM，运行虚拟化平台。</p>
 <p><strong>告警</strong>：监控发现 <code>mc1</code> 下某通道 <code>ce_count</code> 从 0 增至 300+，耗时约 18 小时，无 UE，业务无感。</p>
 <table>
@@ -4211,7 +4365,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </table>
 <p><strong>教训</strong>：如果只盯"业务没报错"而忽略 CE 趋势，几周后很可能演变成 UE 导致宿主机宕机、上面所有虚拟机一起中断。</p>
 <hr>
-<h2 id="116-ue">11.6 UE 应急处置：别急着重启</h2>
+<h2 id="116-ue-应急处置别急着重启">11.6 UE 应急处置：别急着重启</h2>
 <p>出现 UE 时，最本能的反应是"重启一下看看能不能恢复"，但这往往是<strong>最危险的操作</strong>：</p>
 <ol>
 <li>重启会清空 EDAC 计数与部分易失日志，破坏定位证据；</li>
@@ -4220,7 +4374,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </ol>
 <p>推荐顺序：<strong>先隔离（迁移流量/摘除节点）→ 保留原始证据（BMC SEL、内核日志、EDAC、MCE 寄存器）→ 定位槽位 → 更换 → 闭环验证</strong>。</p>
 <hr>
-<h2 id="117">11.7 预防性运维清单</h2>
+<h2 id="117-预防性运维清单">11.7 预防性运维清单</h2>
 <table>
 <thead>
 <tr>
@@ -4264,7 +4418,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 </table>
 <p>BIOS 中建议确认开启：<strong>ECC、Patrol Scrub、Demand Scrub</strong>，以及平台支持的页面隔离/故障 Rank 切换能力（具体名称随厂商而异）。同时把第 10 章的 STREAM / MLC 基线存档：硬件退化有时先表现为达成率下降，而不是直接报错。</p>
 <hr>
-<h2 id="118">11.8 内存健康度评分与备件策略</h2>
+<h2 id="118-内存健康度评分与备件策略">11.8 内存健康度评分与备件策略</h2>
 <p>把分散的观测信号汇总成一个可跟踪的健康度，能让运维从"救火"转向"预防"。一个简单的评分框架：</p>
 <table>
 <thead>
@@ -4319,7 +4473,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 <p>一个边界要记住：Google 的大规模现场研究（见 5.2 节）发现 70%～80% 的 UE 在当月或上月出现过 CE，但 CE 之后一个月内真出现 UE 的绝对概率仍只有 0.1%～2.3%。所以<strong>健康度评分用来排优先级，而不是"见到 CE 就换条"</strong>；只有停机成本极高的业务，才值得用较高的误报率换取提前更换。</p>
 <p>若平台支持预测性多页离线（见 5.10 节），处置可以按三层推进：先把共享同一故障电路的高风险页一起离线，再把健康评分持续下滑的 DIMM 列入计划更换，最后把错误日志对应到槽位、批次与运行时长，判断是单条个体差异还是同批次问题。Intel &amp; Samsung 联合白皮书在其测试配置下估算，这种策略可拦截约 49% 的 UE（精确值 48.78%），每拦截 1 次 UE 的容量代价约 60 MB（精确值 56 MB），优于单纯降低单页 CE 阈值；具体阈值仍以所用平台固件与厂商文档为准。</p>
 <hr>
-<h2 id="119">11.9 小结与思考题</h2>
+<h2 id="119-小结与思考题">11.9 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. 内存故障分"点不亮/降频"与"运行中 CE/UE/崩溃"两大类，排查起点不同。
 2. BMC SEL 是固件层第一手证据，EDAC 是操作系统层纠错计数入口，<code>rasdaemon</code> 解决计数重启归零的问题；带内与带外可能因读取竞争出现日志不一致。
@@ -4334,7 +4488,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 4. 某台机器每月偶发一次假死，应用与网络日志都无异常，你会按什么顺序排查到内存子系统？
 5. 某台机器出现"OS 日志有 CE、BMC SEL 却没有对应告警"的情况，可能是什么原因？应该先查哪一侧？</p>
 <hr>
-<h2 id="_3">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>Linux 内核 EDAC 框架、<code>rasdaemon</code>、<code>mcelog</code> 文档</li>
 <li>IPMI / BMC 系统事件日志运维实践</li>
@@ -4342,12 +4496,12 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error|Memory&quot; --since &quot;7 days
 <li>英特尔 Memory Resilience Technology 中文页、openEuler WayCa-Kunpeng《故障处理 - RAS 特性介绍》</li>
 <li>MemTest86、memtester 工具文档</li>
 <li>B. Schroeder, E. Pinheiro, W.-D. Weber, "DRAM Errors in the Wild: A Large-Scale Field Study"（SIGMETRICS 2009）：CE / UE 相关性与预防性更换的误报率口径</li>
-</ul></section><section class="print-chapter" id="ch12"><h1 id="12">第12章　动手实验</h1>
+</ul></section><section class="print-chapter" id="ch12"><h1 id="第12章-动手实验">第12章　动手实验</h1>
 <blockquote>
 <p>本章目标：用六组可在普通 Linux 服务器上完成的实验，把前十一章的概念变成看得见、测得到的数字。建议在测试机或维护窗口操作。纸上得来终觉浅，把下面这张记录表填满一两台真机，你对服务器内存的理解就会从"读来"变成"测来"。</p>
 </blockquote>
 <hr>
-<h2 id="_1">实验环境与注意事项</h2>
+<h2 id="实验环境与注意事项">实验环境与注意事项</h2>
 <p><strong>硬件</strong>：一台带 ECC RDIMM 的 Linux 服务器；双路平台更能体现 NUMA 效应，单路平台也能完成除"跨节点矩阵"外的多数实验。</p>
 <p><strong>软件</strong>：安装 <code>dmidecode</code>、<code>numactl</code>、<code>lmbench</code>、<code>edac-utils</code>、<code>rasdaemon</code>、<code>ipmitool</code>；STREAM 需自行编译，Intel MLC 从官网获取。</p>
 <pre><code class="language-bash"># RHEL / CentOS 系
@@ -4361,7 +4515,7 @@ sudo apt install -y dmidecode numactl lmbench edac-utils rasdaemon ipmitool linu
 - 每项测试至少运行 3 次取中位数，避免偶然抖动误导结论；
 - 记录测试时的 CPU 频率策略与后台负载，否则数据不可复现、不可对比。</p>
 <hr>
-<h2 id="121-spd">12.1 实验一：读取 SPD 与内存拓扑——看清内存条的身份证</h2>
+<h2 id="121-实验一读取-spd-与内存拓扑看清内存条的身份证">12.1 实验一：读取 SPD 与内存拓扑——看清内存条的身份证</h2>
 <p><strong>目的</strong>：把标签、SPD 与操作系统识别结果三方对齐，验证标称速率与实际运行速率，并确认通道与 NUMA 节点是否对称。</p>
 <pre><code class="language-bash"># 1. 逐条查看插槽、容量、类型、标称速率与实际速率
 sudo dmidecode -t memory | grep -E &quot;Handle|Locator|Size|Type:|Type Detail|Speed|Configured Clock Speed|Manufacturer|Part Number|Rank&quot;
@@ -4386,7 +4540,7 @@ decode-dimms | head -80
 2. 每条的 <code>Rank</code> 与 <code>Type Detail</code> 是否与物理标签一致？
 3. 两个 NUMA 节点的容量与 CPU 核心数是否对称？不对称会带来什么后果？</p>
 <hr>
-<h2 id="122-stream">12.2 实验二：用 STREAM 测顺序带宽</h2>
+<h2 id="122-实验二用-stream-测顺序带宽">12.2 实验二：用 STREAM 测顺序带宽</h2>
 <p><strong>目的</strong>：测量本地 NUMA 节点上的峰值内存带宽，并与理论值计算达成率，再量化 NUMA 放置的影响。</p>
 <pre><code class="language-bash"># 编译：按机器内存调整 STREAM_ARRAY_SIZE，确保三项数组远大于 LLC
 gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=200000000 stream.c -o stream
@@ -4410,7 +4564,7 @@ numactl --cpunodebind=0 --membind=1 ./stream
 2. B 组相较 A 组下降多少？这个百分比就是 NUMA 远端访问的直接代价；
 3. C 组通常介于 A 与 B 之间，说明默认策略并不总是最优——这也是数据库与 AI 框架普遍自己管 NUMA 绑定的原因。</p>
 <hr>
-<h2 id="123-mlc-lmbench-">12.3 实验三：用 MLC / lmbench 测延迟与延迟-带宽曲线</h2>
+<h2 id="123-实验三用-mlc--lmbench-测延迟与延迟-带宽曲线">12.3 实验三：用 MLC / lmbench 测延迟与延迟-带宽曲线</h2>
 <p><strong>目的</strong>：体会"带宽高不等于延迟低"，找到延迟开始陡升的拐点，并用 lmbench 观察存储金字塔的台阶。</p>
 <pre><code class="language-bash"># 延迟矩阵：本地 vs 远端 socket
 ./mlc --latency_matrix
@@ -4433,7 +4587,7 @@ lat_mem_rd -P 1 1024 64
 2. <code>--loaded_latency</code> 的拐点对应多大带宽？在线业务应把稳态运行点留在拐点之前，为什么？
 3. 如果这台机器是 2DPC 降频配置，本地延迟与 1DPC 机器相比变化大吗？这印证了第 3 章的哪个结论？</p>
 <hr>
-<h2 id="124-perf">12.4 实验四：用 perf 找应用的访存瓶颈</h2>
+<h2 id="124-实验四用-perf-找应用的访存瓶颈">12.4 实验四：用 perf 找应用的访存瓶颈</h2>
 <p><strong>目的</strong>：把硬件指标与真实业务连接起来，学会判断"是 CPU 算不过来，还是在等内存"。</p>
 <pre><code class="language-bash"># 对目标进程采样 10 秒
 sudo perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
@@ -4448,7 +4602,7 @@ sudo perf report
 3. <code>perf report</code> 里排名靠前的函数，是否存在可以改进数据局部性的机会——例如把"结构体数组"改成"数组结构体"、对大矩阵做分块（tiling）、避免随机指针跳转？</p>
 <p><strong>进阶</strong>：对同一个程序分别用 <code>numactl --membind=0</code> 和 <code>--membind=1</code> 运行，对比 IPC 与耗时，把第 6 章的 NUMA 理论落到具体业务上。</p>
 <hr>
-<h2 id="125-ecc">12.5 实验五：观察 ECC 计数与错误日志链路</h2>
+<h2 id="125-实验五观察-ecc-计数与错误日志链路">12.5 实验五：观察 ECC 计数与错误日志链路</h2>
 <p><strong>目的</strong>：熟悉 EDAC 与 <code>rasdaemon</code> 的完整监控链路（本实验通常只做配置与读数，不人为制造硬件错误）。</p>
 <pre><code class="language-bash"># 1. 确认驱动与守护进程
 lsmod | grep edac
@@ -4472,7 +4626,7 @@ ipmitool sel elist | tail -30
 2. 为什么需要 <code>rasdaemon</code> 落库，而不能只看 sysfs 计数？
 3. 如果为 CE 与 UE 设置监控告警，阈值该怎么定？结合第 5、11 章给出你的方案：UE 立即告警，CE 看同一 Rank 的增长率而非绝对值。</p>
 <hr>
-<h2 id="126-first-touch-numa">12.6 实验六（选做）：验证首次触碰（First-Touch）的 NUMA 效应</h2>
+<h2 id="126-实验六选做验证首次触碰first-touch的-numa-效应">12.6 实验六（选做）：验证首次触碰（First-Touch）的 NUMA 效应</h2>
 <p><strong>目的</strong>：亲眼看到"哪个 CPU 先写内存，页就落在哪个节点"，理解第 6 章埋下的初始化陷阱。</p>
 <pre><code class="language-bash">cat &gt; first_touch.c &lt;&lt;'EOF'
 #include &lt;stdio.h&gt;
@@ -4497,7 +4651,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p>可配合 <code>numastat -p &lt;PID&gt;</code> 观察进程 pages 在各 NUMA 节点的分布。</p>
 <p><strong>观察与思考</strong>：如果初始化线程全部跑在一个节点上，而业务线程分布在两个节点，会发生什么？这也是为什么许多高性能程序要按 NUMA 节点分片初始化数据。</p>
 <hr>
-<h2 id="127">12.7 实验记录模板</h2>
+<h2 id="127-实验记录模板">12.7 实验记录模板</h2>
 <table>
 <thead>
 <tr>
@@ -4555,7 +4709,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </table>
 <p>把这张表连同 <code>dmidecode</code>、<code>numactl -H</code> 与 STREAM/MLC 原始输出一起存档，就是一台服务器的<strong>内存基线档案</strong>。日后换件、升级 BIOS 或性能退化时，它是最好的对照物。</p>
 <hr>
-<h2 id="_2">小结</h2>
+<h2 id="小结">小结</h2>
 <p><strong>要点：</strong>
 1. <code>dmidecode</code> + <code>numactl -H</code> 建立硬件拓扑认知，重点比对标称与实际运行速率。
 2. STREAM 测顺序带宽并计算达成率，MLC/lmbench 测延迟与负载曲线，两者互补。
@@ -4563,21 +4717,21 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 4. EDAC + <code>rasdaemon</code> + BMC SEL 构成完整的错误观测链路。
 5. 所有实验都要控制 NUMA 绑定、工作集大小、频率策略与后台干扰，否则数字不可比。</p>
 <hr>
-<h2 id="_3">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>STREAM、Intel MLC、lmbench、Linux perf、edac-utils、rasdaemon 官方文档</li>
 <li><code>numactl</code> / <code>numastat</code> 工具文档与 Linux NUMA 内存分配机制</li>
-</ul></section><section class="print-chapter" id="ch13"><h1 id="13">第13章　持久化内存与新兴方向</h1>
+</ul></section><section class="print-chapter" id="ch13"><h1 id="第13章-持久化内存与新兴方向">第13章　持久化内存与新兴方向</h1>
 <blockquote>
 <p>本章目标：回望持久化内存的尝试与教训，看看近内存计算、新型介质和下一代标准会把服务器内存带向何处。技术史里最有价值的往往不是成功案例，而是"技术上做成了、商业上没成"的那些尝试。</p>
 </blockquote>
 <hr>
-<h2 id="131">13.1 引子：断电不丢的内存，为什么没能普及</h2>
+<h2 id="131-引子断电不丢的内存为什么没能普及">13.1 引子：断电不丢的内存，为什么没能普及</h2>
 <p>有一类需求一直存在：希望内存像 SSD 一样断电不丢数据，又像 DRAM 一样按字节随机访问、纳秒级延迟。这样数据库就不必在"内存里算"和"落盘持久化"之间来回搬运，重启后缓冲池还在，恢复时间从分钟级缩到秒级；分布式系统里那些为了持久化而反复写 WAL、刷 Checkpoint 的开销，也有机会大幅简化。</p>
 <p>这个想法催生了 NVDIMM 和 Intel Optane Persistent Memory。它们技术上确实做成了——标准 DIMM 形态、可按字节寻址、断电不丢、延迟介于 DRAM 与 SSD 之间——商业上却没能成为主流。理解其中的原因，比追新概念更有价值，因为它揭示了<strong>硬件创新要跨越的不只是物理门槛，还有软件生态与产业周期的门槛</strong>。</p>
 <hr>
-<h2 id="132-nvdimm-optane">13.2 NVDIMM 与 Optane：两条路线，一个教训</h2>
-<h3 id="nvdimm">NVDIMM 家族</h3>
+<h2 id="132-nvdimm-与-optane两条路线一个教训">13.2 NVDIMM 与 Optane：两条路线，一个教训</h2>
+<h3 id="nvdimm-家族">NVDIMM 家族</h3>
 <p><strong>NVDIMM（Non-Volatile DIMM）</strong> 有几个不同子类型，名字相近但原理差别很大：</p>
 <table>
 <thead>
@@ -4606,13 +4760,13 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tbody>
 </table>
 <p>NVDIMM-N 的好处是兼容性好、延迟与 DRAM 一致，坏处是电池有寿命与维护成本，且刷写过程需要可靠的电源管理；NVDIMM-F 则更像是"插在内存槽里的 SSD"，对应用透明性有限。</p>
-<h3 id="optane-persistent-memory">Optane Persistent Memory：走得最远的一次尝试</h3>
+<h3 id="optane-persistent-memory走得最远的一次尝试">Optane Persistent Memory：走得最远的一次尝试</h3>
 <p><strong>Intel Optane Persistent Memory（基于 3D XPoint 介质）</strong> 把这件事推进到了产品化：一种非易失、可按字节寻址的新型存储介质，做成标准 DDR4 DIMM 形态，插在服务器内存槽上，可与普通 DRAM 混插。它提供两种模式：</p>
 <ul>
 <li><strong>Memory Mode（内存模式）</strong>：把 Optane 当作易失大容量内存，普通 DRAM 作为其硬件管理的缓存。应用无需改造就能获得更大内存容量，但断电后内容不保留；</li>
 <li><strong>App Direct Mode（应用直连模式）</strong>：把 Optane 作为独立的持久化命名空间暴露给操作系统，应用通过 PMDK 等工具直接持久化数据结构，重启后数据仍在，实现秒级恢复。</li>
 </ul>
-<h3 id="_1">为什么最终退潮</h3>
+<h3 id="为什么最终退潮">为什么最终退潮</h3>
 <p>原因不是单一的，而是多重因素叠加：</p>
 <ol>
 <li><strong>成本与容量卡在夹缝里</strong>：单位容量价格远高于 DRAM，而容量又远不及 NAND SSD。对"需要大容量"的场景，SSD 更便宜；对"需要低延迟"的场景，DRAM 更快；</li>
@@ -4622,7 +4776,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </ol>
 <p><strong>留下的遗产并没有消失</strong>：持久化内存提出的数据分层、冷热迁移、按字节寻址的大容量内存池、故障隔离与恢复语义，如今大部分被 CXL 生态接了过去（第 8 章）。技术路线的退场，常常是商业与生态的退场，而非想法本身错了。</p>
 <hr>
-<h2 id="133-pim">13.3 近内存计算（PIM）：让计算去数据那边</h2>
+<h2 id="133-近内存计算pim让计算去数据那边">13.3 近内存计算（PIM）：让计算去数据那边</h2>
 <p>内存墙还有另一条解法：<strong>别搬运数据，把计算搬到数据旁边</strong>。</p>
 <p>数据搬运的能耗与耗时，在大规模访存场景里往往远超计算本身。以一次简单的列过滤为例：从 DRAM 读 1 bit 数据所消耗的能量，可能比在逻辑单元里对它做一次 AND 运算高出一两个数量级。如果能就地完成过滤，只把结果传回 CPU，收益非常可观。</p>
 <p><strong>PIM（Processing-In-Memory，存内 / 近内存计算）</strong> 有几条不同路线：</p>
@@ -4659,7 +4813,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p>典型受益场景是<strong>访存密集但计算简单</strong>的操作：数据库列扫描与过滤（"找出所有 status=1 的记录"）、图计算中的邻居遍历、推荐系统的嵌入向量近似检索、大规模归约与位图运算。这些场景数据量极大、每字节的计算很少，搬运本身才是瓶颈。</p>
 <p>难点也很实在：DRAM 工艺不适合做复杂逻辑电路、堆叠散热与良率挑战大、编程模型与编译器支持尚不成熟，且需要软硬件协同设计才能把算法映射到 PIM 原语上。目前 PIM 更多出现在特定加速器与研究中，尚未成为通用服务器主存的标准能力。但 HBM4 允许定制 Base Die 之后，这条路线在 AI 领域有了新的落脚点。</p>
 <hr>
-<h2 id="134-dram">13.4 新型介质：谁能接替或补充 DRAM</h2>
+<h2 id="134-新型介质谁能接替或补充-dram">13.4 新型介质：谁能接替或补充 DRAM</h2>
 <p>内存层级里一直不缺"下一代介质"的候选，每种都有诱人的特性与顽固的工程门槛：</p>
 <table>
 <thead>
@@ -4699,7 +4853,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </table>
 <p>一个值得记住的判断是：<strong>DRAM 的统治地位短期内不会被单一新介质取代</strong>。它赢的不只是单项指标，而是"密度 × 速度 × 成本 × 成熟度 × 全球产能"的综合平衡，以及几十年积累的控制器、接口、主板与软件生态。更可能的演进是"分层共存"——DRAM 继续做主存与缓存，新型介质填补特定空白，NAND 负责大容量持久化，CXL 负责把这些层灵活组织起来。</p>
 <hr>
-<h2 id="135">13.5 持久化内存留下的编程模型遗产</h2>
+<h2 id="135-持久化内存留下的编程模型遗产">13.5 持久化内存留下的编程模型遗产</h2>
 <p>Optane 退场了，但它逼迫业界回答的问题没有消失：<strong>当内存不再易失、当访问延迟出现多个层级，程序该怎么写才对？</strong></p>
 <p>持久化内存带来三个编程模型层面的挑战：</p>
 <ol>
@@ -4710,7 +4864,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p>这些挑战在 CXL 时代以另一种形式回归：CXL 分层内存同样是"多种延迟、多种容量"，只是不再要求非易失。应用与运行时需要知道"哪些页可以放在慢层"，并提供迁移策略——这正是第 8 章讨论的 demotion 机制与 <code>memkind</code> 一类库的价值所在。</p>
 <p><strong>技术路线会退潮，问题不会。</strong> 理解 Optane 为什么难用，比记住它的规格参数更能帮助判断 CXL 分层能不能在自己的业务里落地。</p>
 <hr>
-<h2 id="136-ddr6mrdimm-gen3-cxl-40">13.6 向前看：DDR6、MRDIMM Gen3 与 CXL 4.0</h2>
+<h2 id="136-向前看ddr6mrdimm-gen3-与-cxl-40">13.6 向前看：DDR6、MRDIMM Gen3 与 CXL 4.0</h2>
 <p>未来 2~4 年，服务器内存有几条清晰的主线，可以当成选型与技术路线的观察清单：</p>
 <ol>
 <li><strong>DDR5 持续成熟与 DDR6 启动</strong>：DDR5 接口芯片已迭代到更高子代，速率持续上探；JEDEC 在 2026 年 11 月 18 日预览了 DDR6 初步框架，改动是系统性的（见下表），但完整规范尚未定稿，规模商用仍需数年。</li>
@@ -4719,7 +4873,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <li><strong>AI 专用内存形态分化</strong>：HBM 继续向更高堆叠、更宽 I/O、更好散热演进；SOCAMM/LPDDR 类低功耗模组在能效敏感的 AI 节点上争取份额；MRDIMM 与 CXL 则补齐 CPU 侧的带宽与容量层（第 7 章）。</li>
 <li><strong>RAS 与可观测性升级</strong>：容量越大、节点越密，CE/UE 监控、页面隔离、故障预测与自动化运维就越是刚需，而不是加分项（第 5、11 章）。</li>
 </ol>
-<h3 id="ddr6">DDR6 预览：不只是更快，而是换骨架</h3>
+<h3 id="ddr6-预览不只是更快而是换骨架">DDR6 预览：不只是更快，而是换骨架</h3>
 <p>按 JEDEC 2026 年 11 月公开预览口径，DDR6 相对 DDR5 的主要变化如下（最终参数仍可能调整）：</p>
 <table>
 <thead>
@@ -4766,7 +4920,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p>133 mm 缩到 74 mm 是很容易被忽略、却非常务实的一处改动：AI 服务器主板被 GPU、网卡和供电挤得满满当当，短条意味着同样面积能排下更多内存插槽。业界普遍预期 DDR6 商用窗口落在 2028—2029 年，优先导入 AI 服务器，再向客户端渗透；三星、SK 海力士、美光均已启动原型开发，国内厂商也在同步预研。</p>
 <p>那么现在该等 DDR6 吗？对绝大多数正在做机房更新的人来说，答案是不必等：DDR6 需要新 CPU 平台配合，而 2026—2027 年落地的 DDR5-8000 RDIMM 与 MRDIMM Gen2 已经能把带宽再抬一大截，且能对接现有平台演进路线。把采购节奏对齐业务扩容窗口，比押注某一代标准更稳妥。也正因为 MRDIMM 能用 DDR5 插槽逼近同期 DDR6 的带宽水平，它与 DDR6 更像是并行互补的两条路线，而不是简单的"过渡品"与"继任者"。</p>
 <hr>
-<h2 id="137">13.7 小结与思考题</h2>
+<h2 id="137-小结与思考题">13.7 小结与思考题</h2>
 <p><strong>要点：</strong>
 1. NVDIMM 与 Optane 试图模糊内存与存储的边界，技术可行但受成本、生态与产业战略限制未能普及；其分层与池化思想被 CXL 继承。
 2. PIM 把计算搬到数据旁，适合访存密集、计算简单的场景，但受工艺与编程模型制约；HBM4 的定制 Base Die 带来了新机会。
@@ -4778,17 +4932,17 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 3. 结合第 7、8 章，推测一台 2028 年的 AI 推理节点里可能同时存在哪几种内存，各自承担什么角色？
 4. 从 Optane 的退潮中，如果要给 CXL 生态提一条"避免重蹈覆辙"的建议，你会提什么？</p>
 <hr>
-<h2 id="_2">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>Intel Optane Persistent Memory 与 NVDIMM 公开技术资料及产业复盘</li>
 <li>PIM / 近内存计算公开研究综述</li>
 <li>JEDEC 2026 年 4 月 30 日 DDR5 MRDIMM 生态与 Gen2 路线图公告（含 JESD82-552）、2026 年 11 月 18 日 DDR6 标准预览公告；MRDIMM 第三子代规划与 CXL 4.0 规范公开信息</li>
-</ul></section><section class="print-chapter" id="ch14"><h1 id="14">第14章　案例集</h1>
+</ul></section><section class="print-chapter" id="ch14"><h1 id="第14章-案例集">第14章　案例集</h1>
 <blockquote>
 <p>本章目标：把前十三章的知识放到五个完整的工程场景里跑一遍，展示"定位瓶颈 → 选择方案 → 验证收益 → 复盘改进"的完整思路。案例为基于公开实践与典型场景的综合性示例，数字用于建立量级直觉，具体项目需以实测为准。</p>
 </blockquote>
 <hr>
-<h2 id="141-cxl">14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</h2>
+<h2 id="141-案例一数据库服务器内存扩容与-cxl-分层改造">14.1 案例一：数据库服务器内存扩容与 CXL 分层改造</h2>
 <p><strong>背景</strong>：某电商公司的 Redis 集群承载全量商品数据，约 12 TB，内存成本占了数据库总预算的大头。同时，报表库常因 <code>shared_buffers</code> 设不大而频繁读盘，峰值查询超时。业务团队的第一反应是"再买一批机器加内存"，但预算已经见底。</p>
 <p><strong>诊断</strong>：</p>
 <ul>
@@ -4832,7 +4986,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p><strong>容易踩的坑</strong>：如果 BIOS 没有正确配置 HMAT（第 8 章），操作系统可能把 CXL 节点当成普通 NUMA 节点，热数据被错误分配过去，结果延迟全面恶化，反而得出"CXL 不好用"的结论。</p>
 <p><strong>对应章节</strong>：第 2、6、8、9、10 章。</p>
 <hr>
-<h2 id="142-ai-kv-cache">14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</h2>
+<h2 id="142-案例二ai-推理集群的-kv-cache-与内存带宽优化">14.2 案例二：AI 推理集群的 KV Cache 与内存带宽优化</h2>
 <p><strong>背景</strong>：某大模型推理服务在并发上升时，吞吐不再随 GPU 数量线性增长，GPU 利用率波动大，长上下文请求的尾延迟明显偏高。</p>
 <p><strong>诊断</strong>：</p>
 <ul>
@@ -4851,7 +5005,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p><strong>前提提醒</strong>：此方案成立的条件是业务确实受带宽 / 容量约束。若瓶颈在计算、NVLink 互联或调度策略，换内存不会有收益——先用第 10 章的方法定位瓶颈。</p>
 <p><strong>对应章节</strong>：第 1、4、7、8、10 章。</p>
 <hr>
-<h2 id="143-rdimm-mrdimm-tco">14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</h2>
+<h2 id="143-案例三从-rdimm-升级到-mrdimm-的收益与-tco-评估">14.3 案例三：从 RDIMM 升级到 MRDIMM 的收益与 TCO 评估</h2>
 <p><strong>背景</strong>：某 HPC 与科学计算集群，双路服务器配 12 通道 DDR5-6400 RDIMM，运行 HPCG、AMG 等求解器，CPU 核心利用率长期不高，用户怀疑内存带宽受限，想评估升级到 MRDIMM 是否划算。</p>
 <p><strong>评估步骤</strong>：</p>
 <ol>
@@ -4900,7 +5054,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p><strong>结论逻辑</strong>：第二子代 MRDIMM 主机侧速率 12800 MT/s，是 6400 MT/s RDIMM 的两倍；在带宽受限的求解器上，应用性能提升通常明显，若折算后每单位算力成本下降，则升级成立。若业务本身是延迟敏感或容量受限，则收益有限，应把预算投向更大容量 RDIMM 或 CXL。</p>
 <p><strong>对应章节</strong>：第 2、4、6、9、10 章。</p>
 <hr>
-<h2 id="144-ue">14.4 案例四：一次内存 UE 故障从告警到更换的全流程</h2>
+<h2 id="144-案例四一次内存-ue-故障从告警到更换的全流程">14.4 案例四：一次内存 UE 故障从告警到更换的全流程</h2>
 <p><strong>背景</strong>：某虚拟化宿主机白天突然宕机，上面数十台虚拟机同时中断。BMC SEL 与内核日志均已记录事件。</p>
 <p><strong>处置时间线</strong>：</p>
 <table>
@@ -4954,7 +5108,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p><strong>核心结论</strong>：UE 处置的重点不是"换条"，而是<strong>先恢复业务、保留证据、精准定位、闭环验证、并补上监控缺口</strong>。把一次事故变成一次体系改进，才算真正处理完毕。</p>
 <p><strong>对应章节</strong>：第 5、11 章。</p>
 <hr>
-<h2 id="145">14.5 案例五：新机上架验收发现"隐性降频"</h2>
+<h2 id="145-案例五新机上架验收发现隐性降频">14.5 案例五：新机上架验收发现"隐性降频"</h2>
 <p><strong>背景</strong>：某单位采购一批 2U 服务器，CPU 支持 DDR5-6400、12 通道，采购清单写着 24 × 64 GB DDR5-6400 RDIMM。上架后业务反馈性能不及预期。</p>
 <p><strong>排查</strong>：</p>
 <ol>
@@ -4967,7 +5121,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <p><strong>教训</strong>：<strong>"买够容量"和"买对插法"是两件事</strong>。采购时若只按每 GB 单价比较 64 GB 与 128 GB 单条，忽略了 2DPC 的降频代价，就会花同样的钱买到更低的带宽。第 6、9 章的插法推演在这里变成了真金白银。</p>
 <p><strong>对应章节</strong>：第 6、9、10 章。</p>
 <hr>
-<h2 id="146">14.6 五类案例的共同方法论</h2>
+<h2 id="146-五类案例的共同方法论">14.6 五类案例的共同方法论</h2>
 <p>把五个案例抽象一层，会发现它们遵循同一个循环：</p>
 <div class="mermaid">flowchart LR
     A["画负载画像"] --> B["用数据确认瓶颈"]
@@ -5026,7 +5180,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </table>
 <p><strong>共同教训</strong>：先测量再动手，先小样本再规模推广，先留基线再谈优化，先补监控再宣布闭环。这四条看似朴素，却能把绝大多数"凭直觉换硬件"的浪费省下来。</p>
 <hr>
-<h2 id="147">14.7 案例使用建议</h2>
+<h2 id="147-案例使用建议">14.7 案例使用建议</h2>
 <p>这五个案例覆盖了服务器内存工程里最常见的五类决策：<strong>容量与分层、AI 带宽分层、平台升级评估、故障处置、上架验收</strong>。把第 9、10、11 章的方法套进去，可以形成团队自己的选型与运维 checklist：</p>
 <ol>
 <li>先画负载画像（容量型 / 带宽型 / 延迟型 / 混合型）；</li>
@@ -5036,18 +5190,18 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 <li>把监控与告警建在故障之前，把基线档案建在上线之前。</li>
 </ol>
 <hr>
-<h2 id="_1">本章主要参考资料</h2>
+<h2 id="本章主要参考资料">本章主要参考资料</h2>
 <ul>
 <li>CXL 池化、MRDIMM 性能评估与 AI 推理内存优化相关公开产业资料</li>
 <li>Linux EDAC / rasdaemon 生产故障处置实践</li>
 <li>服务器 OEM 内存配置指南与上架验收实践</li>
-</ul></section><section class="print-chapter" id="appendix"><h1 id="_1">附录　术语表与速查资料</h1>
+</ul></section><section class="print-chapter" id="appendix"><h1 id="附录-术语表与速查资料">附录　术语表与速查资料</h1>
 <blockquote>
 <p>本附录把全书高频出现的缩写、公式、工具与资料集中在一处，方便写作与运维时随手查阅。</p>
 </blockquote>
 <hr>
-<h2 id="a">附录A　术语表</h2>
-<h3 id="_2">基础与器件</h3>
+<h2 id="附录a-术语表">附录A　术语表</h2>
+<h3 id="基础与器件">基础与器件</h3>
 <table>
 <thead>
 <tr>
@@ -5149,7 +5303,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tr>
 </tbody>
 </table>
-<h3 id="_3">模组与接口</h3>
+<h3 id="模组与接口">模组与接口</h3>
 <table>
 <thead>
 <tr>
@@ -5266,7 +5420,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tr>
 </tbody>
 </table>
-<h3 id="_4">系统、可靠性与新兴架构</h3>
+<h3 id="系统可靠性与新兴架构">系统、可靠性与新兴架构</h3>
 <table>
 <thead>
 <tr>
@@ -5433,7 +5587,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tr>
 </tbody>
 </table>
-<h3 id="_5">市场与采购</h3>
+<h3 id="市场与采购">市场与采购</h3>
 <table>
 <thead>
 <tr>
@@ -5481,7 +5635,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tbody>
 </table>
 <hr>
-<h2 id="b-ddr5">附录B　主流 DDR5 产品与带宽速查表</h2>
+<h2 id="附录b-主流-ddr5-产品与带宽速查表">附录B　主流 DDR5 产品与带宽速查表</h2>
 <blockquote>
 <p>以下为常见规格量级，具体产品以 JEDEC 标准、CPU 平台 QVL 与厂商规格书为准。</p>
 </blockquote>
@@ -5620,7 +5774,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 </tbody>
 </table>
 <hr>
-<h2 id="c">附录C　参考标准与资料清单</h2>
+<h2 id="附录c-参考标准与资料清单">附录C　参考标准与资料清单</h2>
 <p><strong>标准与规范</strong>
 - JEDEC JESD79-5（DDR5 SDRAM）及 DDR5 RDIMM / LRDIMM / MRDIMM 相关标准：https://www.jedec.org
 - CXL 联盟 1.1 / 2.0 / 3.0 / 4.0 规范与白皮书：https://www.computeexpresslink.org
@@ -5643,7 +5797,7 @@ gcc -O2 -o first_touch first_touch.c -lnuma
 - Intel Memory Latency Checker（MLC）
 - lmbench、numactl、perf、numastat 官方文档</p>
 <hr>
-<h2 id="d">附录D　工具速查与实验环境搭建</h2>
+<h2 id="附录d-工具速查与实验环境搭建">附录D　工具速查与实验环境搭建</h2>
 <table>
 <thead>
 <tr>
@@ -5734,7 +5888,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error&quot; --since &quot;7 days ago&qu
 perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
 </code></pre>
 <hr>
-<h2 id="e">附录E　写作与发布约定</h2>
+<h2 id="附录e-写作与发布约定">附录E　写作与发布约定</h2>
 <ul>
 <li><strong>书名（暂定）</strong>：《深入浅出服务器内存条——原理、架构、选型与实战》</li>
 <li><strong>目录</strong>：见 <code>深入浅出服务器内存-目录与主要内容.md</code>；导航入口见 <code>SUMMARY.md</code></li>

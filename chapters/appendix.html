@@ -42,24 +42,24 @@
 <div class="side-group">附录</div>
 <a class="side-item active" href="appendix.html">附录A～E　术语表与速查资料</a>
 </div>
-<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（168 页）</a>
+<a class="side-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载全书 PDF（173 页）</a>
 </nav>
 <main class="content">
 <div class="topbar">
   <span class="crumb">公众号「存储观察员」连载 · GitHub 开源书稿</span>
   <div class="topbar-actions">
-    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（168 页）</a>
+    <a class="btn-pdf" href="../pdf/server-memory-in-depth.pdf" download>下载 PDF（173 页）</a>
     <a class="btn-gh" href="https://github.com/ningwg/server-memory-in-depth" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 <article class="markdown-body">
-<h1 id="_1">附录　术语表与速查资料</h1>
+<h1 id="附录-术语表与速查资料">附录　术语表与速查资料</h1>
 <blockquote>
 <p>本附录把全书高频出现的缩写、公式、工具与资料集中在一处，方便写作与运维时随手查阅。</p>
 </blockquote>
 <hr>
-<h2 id="a">附录A　术语表</h2>
-<h3 id="_2">基础与器件</h3>
+<h2 id="附录a-术语表">附录A　术语表</h2>
+<h3 id="基础与器件">基础与器件</h3>
 <table>
 <thead>
 <tr>
@@ -161,7 +161,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_3">模组与接口</h3>
+<h3 id="模组与接口">模组与接口</h3>
 <table>
 <thead>
 <tr>
@@ -278,7 +278,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_4">系统、可靠性与新兴架构</h3>
+<h3 id="系统可靠性与新兴架构">系统、可靠性与新兴架构</h3>
 <table>
 <thead>
 <tr>
@@ -445,7 +445,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="_5">市场与采购</h3>
+<h3 id="市场与采购">市场与采购</h3>
 <table>
 <thead>
 <tr>
@@ -493,7 +493,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="b-ddr5">附录B　主流 DDR5 产品与带宽速查表</h2>
+<h2 id="附录b-主流-ddr5-产品与带宽速查表">附录B　主流 DDR5 产品与带宽速查表</h2>
 <blockquote>
 <p>以下为常见规格量级，具体产品以 JEDEC 标准、CPU 平台 QVL 与厂商规格书为准。</p>
 </blockquote>
@@ -632,7 +632,7 @@
 </tbody>
 </table>
 <hr>
-<h2 id="c">附录C　参考标准与资料清单</h2>
+<h2 id="附录c-参考标准与资料清单">附录C　参考标准与资料清单</h2>
 <p><strong>标准与规范</strong>
 - JEDEC JESD79-5（DDR5 SDRAM）及 DDR5 RDIMM / LRDIMM / MRDIMM 相关标准：https://www.jedec.org
 - CXL 联盟 1.1 / 2.0 / 3.0 / 4.0 规范与白皮书：https://www.computeexpresslink.org
@@ -655,7 +655,7 @@
 - Intel Memory Latency Checker（MLC）
 - lmbench、numactl、perf、numastat 官方文档</p>
 <hr>
-<h2 id="d">附录D　工具速查与实验环境搭建</h2>
+<h2 id="附录d-工具速查与实验环境搭建">附录D　工具速查与实验环境搭建</h2>
 <table>
 <thead>
 <tr>
@@ -746,7 +746,7 @@ journalctl -k -g &quot;EDAC|mce|Hardware Error&quot; --since &quot;7 days ago&qu
 perf stat -e cycles,instructions,cache-references,cache-misses,LLC-load-misses -p &lt;PID&gt; -- sleep 10
 </code></pre>
 <hr>
-<h2 id="e">附录E　写作与发布约定</h2>
+<h2 id="附录e-写作与发布约定">附录E　写作与发布约定</h2>
 <ul>
 <li><strong>书名（暂定）</strong>：《深入浅出服务器内存条——原理、架构、选型与实战》</li>
 <li><strong>目录</strong>：见 <code>深入浅出服务器内存-目录与主要内容.md</code>；导航入口见 <code>SUMMARY.md</code></li>
