@@ -22,8 +22,13 @@ a { color: #1f6feb; text-decoration: none; }
 .ptoc h2 { font-size: 20pt; text-align: center; border: 0; margin: 0 0 14px; }
 .ptoc-intro { font-size: 10.5pt; color: #646a73; border-bottom: 1px solid #e5e6eb; padding-bottom: 10px; margin-bottom: 12px; }
 .ptoc-group { font-size: 12pt; font-weight: 600; color: #1f6feb; margin: 11px 0 4px; }
-.ptoc-item { display: flex; align-items: baseline; font-size: 10.5pt; padding: 2.5px 0; }
+.ptoc-item { display: flex; align-items: baseline; font-size: 10.5pt; padding: 2.5px 0;
+  page-break-inside: avoid; }
 .ptoc-item .dots { flex: 1; border-bottom: 1px dotted #c9cdd4; margin: 0 8px; }
+.ptoc-sub { display: flex; align-items: baseline; font-size: 9.2pt; color: #4b5563;
+  padding: 1px 0 1px 7mm; line-height: 1.35; page-break-inside: avoid; }
+.ptoc-sub .dots { flex: 1; min-width: 8mm; border-bottom: 1px dotted #dcdfe4; margin: 0 8px; }
+.ptoc-sub span:last-child { font-size: 8.8pt; color: #8a9099; min-width: 7mm; text-align: right; }
 .print-chapter { page-break-before: always; }
 h1 { font-size: 22pt; border-bottom: 1.5px solid #1f6feb; padding-bottom: 8px; margin: 0 0 20px; line-height: 1.4; }
 h2 { font-size: 16pt; border-bottom: 1px solid #e5e6eb; padding-bottom: 6px; margin: 24px 0 12px;
